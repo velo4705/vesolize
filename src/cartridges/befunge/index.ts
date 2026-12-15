@@ -69,6 +69,13 @@ export const befungeCartridge: LanguageCartridge<BefungeMachineState> = {
       trySnippet: '~,@',
     },
   ],
+  concepts: [
+    {
+      id: 'wrapping',
+      title: 'The playfield wraps',
+      body: 'Moving past an edge wraps to the other side. A program can travel right forever and keep revisiting the same row, which is why direction and coordinates matter as much as the characters themselves.',
+    },
+  ],
   examples: [
     {
       id: 'hello-world',

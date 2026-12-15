@@ -45,6 +45,13 @@ export const subleqCartridge: LanguageCartridge<SubleqMachineState> = {
       trySnippet: '6 7 3 7 -1 -1 -3 62',
     },
   ],
+  concepts: [
+    {
+      id: 'subtract-everything',
+      title: 'Why subtraction is enough',
+      body: 'Subleq has no separate add, compare, or jump instruction. Subtracting a negative number adds it, and a result at or below zero doubles as a branch condition. Repeating that one operation is enough to build a computer.',
+    },
+  ],
   examples: [
     {
       id: 'say-hi',

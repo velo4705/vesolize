@@ -61,6 +61,13 @@ export const forthCartridge: LanguageCartridge<ForthMachineState> = {
       trySnippet: '3 0 DO I . LOOP',
     },
   ],
+  concepts: [
+    {
+      id: 'two-stacks',
+      title: 'Two stacks, two jobs',
+      body: 'The data stack carries values between words. The return stack carries loop bookkeeping: DO stores a limit and index, and LOOP updates them. Keeping the two separate is what lets a Forth word use the data stack without losing its place in a loop.',
+    },
+  ],
   examples: [
     {
       id: 'stack-math',

@@ -15,12 +15,13 @@
   --color-panel-strong: #f7f2e6;
   --color-ink: #1b1e19;
   --color-ink-soft: #62675d;
-  --color-ink-faint: #686d63;
+  --color-ink-faint: #666b61;
   --color-line: #cec7b7;
   --color-line-strong: #a9a293;
   --color-signal: #b8432a;
   --color-signal-dark: #8f2f1c;
-  --color-signal-soft: #f1d6cd;
+  --color-signal-soft: #f9e9e4;
+  --color-alert-text: #f1d6cd;
   --color-blueprint: #2f607c;
   --color-moss: #4f6b46;
   --color-ochre: #8e5f18;
@@ -33,6 +34,28 @@
 
 :root {
   color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #20241e;
+  --color-board: #11130f;
+  --color-panel: #191c17;
+  --color-panel-strong: #20241d;
+  --color-ink: #e8eadf;
+  --color-ink-soft: #aeb3a5;
+  --color-ink-faint: #878d7e;
+  --color-line: #343a30;
+  --color-line-strong: #4b5244;
+  --color-signal: #ff8a6d;
+  --color-signal-dark: #ffa088;
+  --color-signal-soft: #3a231d;
+  --color-alert-text: #ffb09a;
+  --color-blueprint: #8dc2df;
+  --color-moss: #a3c997;
+  --color-ochre: #e0b264;
+  --color-console: #0d0f0c;
+  --color-console-text: #d7e6c9;
 }
 
 html,
@@ -98,6 +121,12 @@ button:not(:disabled):active {
   outline-offset: 2px;
 }
 
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}
+
 .deck-bg {
   background-color: var(--color-board);
   background-image:
@@ -115,6 +144,8 @@ button:not(:disabled):active {
 }
 
 .drafting-grid {
+  display: flex;
+  flex-direction: column;
   background-color: var(--color-board);
   background-image:
     linear-gradient(
@@ -128,6 +159,11 @@ button:not(:disabled):active {
       transparent 1px
     );
   background-size: 20px 20px;
+}
+
+.drafting-grid > * {
+  flex: 1 0 auto;
+  min-height: 0;
 }
 
 .deck-range {

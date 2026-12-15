@@ -92,6 +92,10 @@ inspects the current snapshot as you move: it verifies the step index, the activ
 token span, cumulative output, the machine snapshot, and halt state, then reports
 how many steps in the whole trace pass.
 
+The header theme button switches between the light and dark palettes and stores
+the choice in `localStorage`. The info drawer also renders cartridge concept
+notes, including the full ASCII reference for Brainfuck.
+
 ## Sharing
 
 The Share button compresses `{ lang, code }` with

@@ -43,6 +43,13 @@ export const deadfishCartridge: LanguageCartridge<DeadfishMachineState> = {
       trySnippet: 'iiiisso',
     },
   ],
+  concepts: [
+    {
+      id: 'reset-window',
+      title: 'The reset window',
+      body: 'Deadfish does not use a fixed byte size. After each command, exactly -1 or 256 becomes 0. Other values, including values larger than 256, stay as they are until a later command lands on one of those two numbers.',
+    },
+  ],
   examples: [
     {
       id: 'count-to-five',

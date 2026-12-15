@@ -49,6 +49,13 @@ export const ves8Cartridge: LanguageCartridge<Ves8MachineState> = {
       trySnippet: 'LDA #65\nOUT\nHLT',
     },
   ],
+  concepts: [
+    {
+      id: 'flags',
+      title: 'Reading the flags',
+      body: 'Z turns on when a result is zero. N turns on when bit 7 is set. C turns on after a carry or borrow. JZ, JNZ, and JC read those flags to decide where execution goes next.',
+    },
+  ],
   examples: [
     {
       id: 'add-two',

@@ -81,7 +81,7 @@ export function PlaybackDock({
             aria-live="polite"
             className={cn(
               'mt-0.5 min-h-10 text-[13px] leading-5',
-              step.error ? 'text-signal-dark' : 'text-ink',
+              step.error ? 'text-signal' : 'text-ink',
             )}
           >
             {step.narration}

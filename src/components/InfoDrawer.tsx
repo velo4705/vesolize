@@ -77,6 +77,60 @@ export function InfoDrawer({ open, cartridge, onClose, onTrySnippet }: InfoDrawe
             <p className="mt-1.5 text-sm leading-6 text-ink">{cartridge.dsaTakeaway}</p>
           </section>
 
+          {cartridge.concepts?.map((concept) => (
+            <section key={concept.id} className="border-b border-line px-4 py-4">
+              <h3 className="text-[13px] font-medium text-ink">{concept.title}</h3>
+              <p className="mt-1 text-[12px] leading-5 text-ink-soft">{concept.body}</p>
+
+              {concept.table && (
+                <div className="mt-2 max-h-64 overflow-auto border border-line">
+                  <table className="w-full border-collapse text-left font-mono text-[10px]">
+                    <thead className="sticky top-0 bg-panel">
+                      <tr>
+                        {concept.table.columns.map((column) => (
+                          <th
+                            key={column}
+                            className="border-b border-line px-2 py-1.5 font-sans text-[10px] font-medium text-ink-soft"
+                          >
+                            {column}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {concept.table.rows.map((row, rowIndex) => (
+                        <tr
+                          key={`${concept.id}-${rowIndex}`}
+                          className="border-b border-line last:border-b-0"
+                        >
+                          {row.map((cell, cellIndex) => (
+                            <td
+                              key={`${concept.id}-${rowIndex}-${cellIndex}`}
+                              className="px-2 py-1 text-ink-soft"
+                            >
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {concept.link && (
+                <a
+                  href={concept.link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 inline-block text-[11px] text-signal underline decoration-line underline-offset-4 hover:decoration-signal"
+                >
+                  {concept.link.label}
+                </a>
+              )}
+            </section>
+          ))}
+
           <section className="px-4 py-4">
             <div className="flex items-end justify-between gap-3">
               <div>

@@ -41,7 +41,7 @@ export function ConsoleScreen({ output, previousOutput, error }: ConsoleScreenPr
         </span>
       </div>
       {error && (
-        <div className="mx-3 mb-2 flex items-start gap-2 border border-signal/50 bg-signal/15 px-2.5 py-2 text-[11px] text-signal-soft">
+        <div className="mx-3 mb-2 flex items-start gap-2 border border-signal/50 bg-signal/15 px-2.5 py-2 text-[11px] text-alert-text">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span className="leading-5">{error}</span>
         </div>

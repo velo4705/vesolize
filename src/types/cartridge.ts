@@ -36,6 +36,22 @@ export interface CodeExample {
   input?: string;
 }
 
+export interface ConceptTable {
+  columns: string[];
+  rows: Array<Array<string | number>>;
+}
+
+export interface ConceptNote {
+  id: string;
+  title: string;
+  body: string;
+  table?: ConceptTable;
+  link?: {
+    label: string;
+    href: string;
+  };
+}
+
 export type CartridgeCategory = 'esoteric' | 'low-level' | 'story';
 
 export interface LanguageCartridge<TState = unknown> {
@@ -49,6 +65,7 @@ export interface LanguageCartridge<TState = unknown> {
   /** How this machine relates to real-world CS/DSA concepts. */
   dsaTakeaway: string;
   cheatSheet: CheatSheetItem[];
+  concepts?: ConceptNote[];
   examples: CodeExample[];
   acceptsInput?: boolean;
   inputHint?: string;

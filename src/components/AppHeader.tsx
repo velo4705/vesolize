@@ -1,6 +1,7 @@
-import { Check, ChevronDown, Cpu, Info, Library, Share2 } from 'lucide-react';
+import { Check, ChevronDown, Cpu, Info, Library, Moon, Share2, Sun } from 'lucide-react';
 import { useState } from 'react';
 import type { AnyLanguageCartridge, CodeExample } from '../types/cartridge';
+import type { Theme } from '../hooks/useTheme';
 import type { LanguageGroup } from '../cartridges';
 import { cn } from '../utils/cn';
 import { useDismissable } from '../hooks/useDismissable';
@@ -9,8 +10,10 @@ interface AppHeaderProps {
   cartridge: AnyLanguageCartridge;
   languageGroups: LanguageGroup[];
   activeExample: CodeExample | null;
+  theme: Theme;
   onLanguageChange: (id: string) => void;
   onExampleChange: (id: string) => void;
+  onToggleTheme: () => void;
   onInfo: () => void;
   onShare: () => void;
 }
@@ -40,8 +43,10 @@ export function AppHeader({
   cartridge,
   languageGroups,
   activeExample,
+  theme,
   onLanguageChange,
   onExampleChange,
+  onToggleTheme,
   onInfo,
   onShare,
 }: AppHeaderProps) {
@@ -228,6 +233,16 @@ export function AppHeader({
             </div>
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          className="flex h-8 w-8 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
+        >
+          {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+        </button>
 
         <button
           type="button"

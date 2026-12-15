@@ -15,6 +15,7 @@ import type { ExecutionStep } from './types/cartridge';
 import { copyText } from './utils/clipboard';
 import { parseShareHash, shareHash } from './utils/shareUrl';
 import { checkStep, checkTrace } from './utils/stepCheck';
+import { useTheme } from './hooks/useTheme';
 
 export default function App() {
   const [initial] = useState(() => {
@@ -43,6 +44,7 @@ export default function App() {
   const [speed, setSpeed] = useState(4);
   const [infoOpen, setInfoOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const { theme, toggleTheme } = useTheme();
 
   const languageGroups = getLanguageGroups();
   const activeExample = cartridge.examples.find((example) => example.code === code) ?? null;
@@ -171,8 +173,10 @@ export default function App() {
           cartridge={cartridge}
           languageGroups={languageGroups}
           activeExample={activeExample}
+          theme={theme}
           onLanguageChange={handleLanguageChange}
           onExampleChange={handleExampleChange}
+          onToggleTheme={toggleTheme}
           onInfo={() => setInfoOpen(true)}
           onShare={handleShare}
         />
