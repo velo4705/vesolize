@@ -127,6 +127,12 @@ button:not(:disabled):active {
   transition: none !important;
 }
 
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: ease;
+}
+
 .deck-bg {
   background-color: var(--color-board);
   background-image:
@@ -381,5 +387,10 @@ button:not(:disabled):active {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
   }
 }

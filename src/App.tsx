@@ -166,6 +166,72 @@ export default function App() {
     setCurrentIndex(0);
   };
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (infoOpen || document.querySelector('[role="menu"]')) return;
+
+      const target = event.target as HTMLElement | null;
+      const inEditable = target?.closest(
+        'input, textarea, select, [contenteditable="true"], .cm-editor, [role="slider"]',
+      );
+      if (inEditable) return;
+
+      if (event.repeat && [' ', 't', 'T', '?'].includes(event.key)) return;
+
+      if (event.key === ' ') {
+        if (target?.closest('button, a, [role="button"], [role="menuitem"]')) return;
+        event.preventDefault();
+        handleTogglePlay();
+        return;
+      }
+
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        handleStepBack();
+        return;
+      }
+
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        handleStepForward();
+        return;
+      }
+
+      if (event.key === 'Home') {
+        event.preventDefault();
+        handleReset();
+        return;
+      }
+
+      if (event.key === '-' || event.key === '_') {
+        event.preventDefault();
+        setSpeed((current) => Math.max(0.5, current - 0.5));
+        return;
+      }
+
+      if (event.key === '=' || event.key === '+') {
+        event.preventDefault();
+        setSpeed((current) => Math.min(20, current + 0.5));
+        return;
+      }
+
+      if (event.key.toLowerCase() === 't') {
+        event.preventDefault();
+        toggleTheme();
+        return;
+      }
+
+      if (event.key === '?') {
+        event.preventDefault();
+        setInfoOpen(true);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [currentIndex, infoOpen, isPlaying, steps.length, theme]);
+
   return (
     <div className="deck-bg flex min-h-dvh flex-col p-0 text-ink sm:p-2 lg:h-dvh lg:overflow-hidden lg:p-3">
       <div className="flex flex-1 flex-col border-line bg-panel sm:border lg:min-h-0 lg:overflow-hidden">

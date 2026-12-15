@@ -93,8 +93,23 @@ token span, cumulative output, the machine snapshot, and halt state, then report
 how many steps in the whole trace pass.
 
 The header theme button switches between the light and dark palettes and stores
-the choice in `localStorage`. The info drawer also renders cartridge concept
-notes, including the full ASCII reference for Brainfuck.
+the choice in `localStorage`. It uses a View Transition crossfade where the API
+is supported, with an instant fallback. The info drawer also renders cartridge
+concept notes, including the full ASCII reference for Brainfuck.
+
+## Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| `Space` | Play or pause |
+| `Left` / `Right` | Step back or forward |
+| `Home` | Reset to step 0 |
+| `-` / `=` | Speed down or up |
+| `T` | Switch theme |
+| `?` | Open the info panel |
+
+Shortcuts are ignored while focus is in the editor, a text field, a slider, a
+menu, or the info panel.
 
 ## Sharing
 

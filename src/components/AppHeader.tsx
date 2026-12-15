@@ -238,7 +238,8 @@ export function AppHeader({
           type="button"
           onClick={onToggleTheme}
           aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          aria-keyshortcuts="T"
+          title={`${theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} (T)`}
           className="flex h-8 w-8 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
         >
           {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
@@ -251,6 +252,8 @@ export function AppHeader({
             onInfo();
           }}
           aria-label="Open info"
+          aria-keyshortcuts="?"
+          title="Open info (?)"
           className="flex h-8 w-8 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
         >
           <Info className="h-3.5 w-3.5" />

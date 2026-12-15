@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 export type Theme = 'light' | 'dark';
 
@@ -18,33 +19,69 @@ function readTheme(): Theme {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
+function applyTheme(theme: Theme) {
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+
+  try {
+    localStorage.setItem(STORAGE_KEY, theme);
+  } catch {
+    // Ignore storage failures.
+  }
+
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const board = getComputedStyle(root).getPropertyValue('--color-board').trim();
+  if (meta && board) meta.setAttribute('content', board);
+}
+
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(readTheme);
+  const previousTheme = useRef<Theme | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
-    root.setAttribute('data-theme-switching', '');
-    root.dataset.theme = theme;
+    const changed = previousTheme.current !== null && previousTheme.current !== theme;
+    previousTheme.current = theme;
 
-    try {
-      localStorage.setItem(STORAGE_KEY, theme);
-    } catch {
-      // Ignore storage failures.
+    if (!changed) {
+      applyTheme(theme);
+      return;
     }
 
-    const meta = document.querySelector('meta[name="theme-color"]');
-    const board = getComputedStyle(root).getPropertyValue('--color-board').trim();
-    if (meta && board) meta.setAttribute('content', board);
-
-    const frame = requestAnimationFrame(() => {
+    root.setAttribute('data-theme-switching', '');
+    applyTheme(theme);
+    const timer = window.setTimeout(() => {
       root.removeAttribute('data-theme-switching');
-    });
+    }, 260);
 
-    return () => cancelAnimationFrame(frame);
+    return () => window.clearTimeout(timer);
   }, [theme]);
 
-  return {
-    theme,
-    toggleTheme: () => setTheme((current) => (current === 'dark' ? 'light' : 'dark')),
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!document.startViewTransition || reduceMotion) {
+      setTheme(next);
+      return;
+    }
+
+    let applied = false;
+    let fallback = 0;
+
+    const apply = () => {
+      if (applied) return;
+      applied = true;
+      window.clearTimeout(fallback);
+      flushSync(() => setTheme(next));
+    };
+
+    const transition = document.startViewTransition(apply);
+    transition.ready.catch(() => {});
+    transition.finished.catch(() => {});
+    // Some embedded browsers expose the API but never run its callback.
+    fallback = window.setTimeout(apply, 120);
   };
+
+  return { theme, toggleTheme };
 }

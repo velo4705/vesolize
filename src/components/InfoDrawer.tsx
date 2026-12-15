@@ -173,6 +173,31 @@ export function InfoDrawer({ open, cartridge, onClose, onTrySnippet }: InfoDrawe
               ))}
             </div>
           </section>
+
+          <section className="border-t border-line px-4 py-4">
+            <h3 className="text-[13px] font-medium text-ink">Keyboard shortcuts</h3>
+            <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+              {[
+                ['Space', 'Play or pause'],
+                ['←', 'Step back'],
+                ['→', 'Step forward'],
+                ['Home', 'Reset to step 0'],
+                ['- / =', 'Speed down or up'],
+                ['T', 'Switch theme'],
+                ['?', 'Open this panel'],
+              ].map(([key, action]) => (
+                <div key={key} className="flex items-center gap-2 text-[11px] text-ink-soft">
+                  <kbd className="min-w-12 border border-line bg-paper px-1.5 py-0.5 text-center font-mono text-[10px] text-ink">
+                    {key}
+                  </kbd>
+                  <span>{action}</span>
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-[10px] leading-4 text-ink-faint">
+              Shortcuts pause while you type, use a menu, or have this panel open.
+            </p>
+          </section>
         </div>
       </aside>
     </div>

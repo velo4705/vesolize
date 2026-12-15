@@ -148,8 +148,9 @@ export function PlaybackDock({
             type="button"
             onClick={onReset}
             disabled={atStart}
-            title="Reset to the first step"
+            title="Reset to the first step (Home)"
             aria-label="Reset to the first step"
+            aria-keyshortcuts="Home"
             className={controlClass}
           >
             <SkipBack className="h-3.5 w-3.5" />
@@ -158,8 +159,9 @@ export function PlaybackDock({
             type="button"
             onClick={onStepBack}
             disabled={atStart}
-            title="Step back"
+            title="Step back (Left arrow)"
             aria-label="Step back"
+            aria-keyshortcuts="ArrowLeft"
             className={controlClass}
           >
             <ChevronLeft className="h-4 w-4" />
@@ -168,8 +170,9 @@ export function PlaybackDock({
             type="button"
             onClick={onTogglePlay}
             disabled={totalSteps <= 1}
-            title={isPlaying ? 'Pause' : 'Play'}
+            title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
             aria-label={isPlaying ? 'Pause' : 'Play'}
+            aria-keyshortcuts="Space"
             className="flex h-9 w-9 items-center justify-center rounded-[3px] border border-signal bg-signal text-panel transition-colors hover:border-signal-dark hover:bg-signal-dark disabled:cursor-not-allowed disabled:opacity-30"
           >
             {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="ml-0.5 h-4 w-4" />}
@@ -178,8 +181,9 @@ export function PlaybackDock({
             type="button"
             onClick={onStepForward}
             disabled={atEnd}
-            title="Step forward"
+            title="Step forward (Right arrow)"
             aria-label="Step forward"
+            aria-keyshortcuts="ArrowRight"
             className={controlClass}
           >
             <ChevronRight className="h-4 w-4" />
