@@ -58,6 +58,12 @@ export interface ConceptNote {
 
 export type CartridgeCategory = 'esoteric' | 'low-level' | 'story';
 
+export interface CustomEditorProps {
+  code: string;
+  onChange: (code: string) => void;
+  activeSpan: TokenSpan | null;
+}
+
 export interface LanguageCartridge<TState = unknown> {
   id: string;
   name: string;
@@ -78,6 +84,7 @@ export interface LanguageCartridge<TState = unknown> {
   defaultInputOpen?: boolean;
   compileTrace: (code: string, input?: string, maxSteps?: number) => ExecutionStep<TState>[];
   StageComponent: FC<{ state: TState; output: string }>;
+  CustomEditorComponent?: FC<CustomEditorProps>;
 }
 
 /**

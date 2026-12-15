@@ -5,10 +5,16 @@ import type {
 import { bctCartridge } from './bct';
 import { befungeCartridge } from './befunge';
 import { brainfuckCartridge } from './brainfuck';
+import { chefCartridge } from './chef';
 import { deadfishCartridge } from './deadfish';
 import { forthCartridge } from './forth';
+import { fractranCartridge } from './fractran';
+import { jqCartridge } from './jq';
+import { lambdaCartridge } from './lambda';
+import { logicCartridge } from './logic';
 import { lolcodeCartridge } from './lolcode';
 import { minisqlCartridge } from './minisql';
+import { pietCartridge } from './piet';
 import { regexCartridge } from './regex';
 import { subleqCartridge } from './subleq';
 import { turingCartridge } from './turing';
@@ -22,12 +28,18 @@ export const cartridges: AnyLanguageCartridge[] = [
   whitespaceCartridge,
   lolcodeCartridge,
   bctCartridge,
+  pietCartridge,
+  chefCartridge,
+  fractranCartridge,
   forthCartridge,
   ves8Cartridge,
   subleqCartridge,
   turingCartridge,
   minisqlCartridge,
   regexCartridge,
+  lambdaCartridge,
+  jqCartridge,
+  logicCartridge,
 ];
 
 export const DEFAULT_CARTRIDGE_ID = brainfuckCartridge.id;

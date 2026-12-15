@@ -87,7 +87,9 @@ export function ControllerPane({
           {cartridge.name}
         </span>
         <span className="ml-auto font-mono text-[10px] text-ink-faint">
-          {lineCount} {lineCount === 1 ? 'line' : 'lines'}
+          {cartridge.CustomEditorComponent
+            ? 'canvas'
+            : `${lineCount} ${lineCount === 1 ? 'line' : 'lines'}`}
         </span>
       </header>
 
@@ -127,32 +129,40 @@ export function ControllerPane({
       )}
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-paper">
-        <CodeMirror
-          key={cartridge.id}
-          value={code}
-          height="100%"
-          theme={controllerTheme}
-          extensions={extensions}
-          onChange={onCodeChange}
-          onCreateEditor={setEditorView}
-          basicSetup={{
-            lineNumbers: true,
-            highlightActiveLineGutter: true,
-            highlightActiveLine: true,
-            foldGutter: false,
-            dropCursor: true,
-            allowMultipleSelections: false,
-            indentOnInput: true,
-            bracketMatching: true,
-            closeBrackets: true,
-            autocompletion: false,
-            rectangularSelection: false,
-            crosshairCursor: false,
-            highlightSelectionMatches: false,
-            searchKeymap: true,
-            tabSize: 2,
-          }}
-        />
+        {cartridge.CustomEditorComponent ? (
+          <cartridge.CustomEditorComponent
+            code={code}
+            onChange={onCodeChange}
+            activeSpan={activeSpan}
+          />
+        ) : (
+          <CodeMirror
+            key={cartridge.id}
+            value={code}
+            height="100%"
+            theme={controllerTheme}
+            extensions={extensions}
+            onChange={onCodeChange}
+            onCreateEditor={setEditorView}
+            basicSetup={{
+              lineNumbers: true,
+              highlightActiveLineGutter: true,
+              highlightActiveLine: true,
+              foldGutter: false,
+              dropCursor: true,
+              allowMultipleSelections: false,
+              indentOnInput: true,
+              bracketMatching: true,
+              closeBrackets: true,
+              autocompletion: false,
+              rectangularSelection: false,
+              crosshairCursor: false,
+              highlightSelectionMatches: false,
+              searchKeymap: true,
+              tabSize: 2,
+            }}
+          />
+        )}
       </div>
 
       <footer className="flex shrink-0 items-center gap-2 border-t border-line bg-panel px-3 py-1.5 text-[10px] text-ink-faint">

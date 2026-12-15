@@ -79,6 +79,13 @@ The cartridges:
   variable cards, a decision gate, branches, loops, and a terminal stage.
 - **Bitwise Cyclic Tag** (`FIFO Queues & Bit Streams`, Esoteric Languages): a
   cyclic program ring above a FIFO data queue.
+- **Piet** (`2D Color Regions & Stack`, Esoteric Languages): a pixel-canvas
+  painter with a custom editor, color-transition opcodes, direction pointer,
+  codel chooser, and stack stage.
+- **Chef** (`Multi-Stack Manipulation`, Esoteric Languages): recipe parsing,
+  ingredient jars, numbered mixing bowls, and baking dishes.
+- **Fractran** (`Prime-Exponent Registers`, Esoteric Languages): a fraction
+  program with an integer N and a live prime-factorization register board.
 - **Forth** (`LIFO Stacks`, Low-level Languages): a data-stack tower,
   return-stack loop frames, and a custom dictionary. It supports arithmetic,
   stack words, `.` output, colon definitions, and `DO ... LOOP`.
@@ -94,6 +101,13 @@ The cartridges:
 - **Regex Engine** (`NFA State Graphs & Backtracking`, Low-level Languages): a
   Thompson NFA matcher with a pattern rail, character strip, and backtracking
   counter.
+- **Lambda Calculus** (`AST Trees & Beta-Reduction`, Low-level Languages):
+  normal-order beta reduction with alpha-renaming and a live expression tree.
+- **jq Stream** (`JSON Tree & Pipe Filters`, Low-level Languages): JSON pipeline
+  stages with field access, iteration, slicing, select, map, length, and keys.
+- **Logic Gate HDL** (`Boolean Circuits & Timing`, Low-level Languages): a
+  netlist parser with input sequences, gate propagation, DFF state, and a
+  waveform history.
 
 The language menu keeps the Esoteric Languages and Low-level Languages groups
 separate.
