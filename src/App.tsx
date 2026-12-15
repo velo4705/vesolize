@@ -1,0 +1,230 @@
+import { CheckCircle2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { AppHeader } from './components/AppHeader';
+import { ControllerPane } from './components/ControllerPane';
+import { InfoDrawer } from './components/InfoDrawer';
+import { MachinePane } from './components/MachinePane';
+import { PlaybackDock } from './components/PlaybackDock';
+import {
+  DEFAULT_CARTRIDGE_ID,
+  findCartridge,
+  getCartridge,
+  getLanguageGroups,
+} from './cartridges';
+import type { ExecutionStep } from './types/cartridge';
+import { copyText } from './utils/clipboard';
+import { parseShareHash, shareHash } from './utils/shareUrl';
+import { checkStep, checkTrace } from './utils/stepCheck';
+
+export default function App() {
+  const [initial] = useState(() => {
+    const shared = parseShareHash(window.location.hash);
+    if (shared) {
+      const sharedCartridge = findCartridge(shared.lang);
+      if (sharedCartridge) {
+        return { cartridge: sharedCartridge, code: shared.code, stdin: '' };
+      }
+    }
+
+    const cartridge = getCartridge(DEFAULT_CARTRIDGE_ID);
+    const example = cartridge.examples[0];
+    return { cartridge, code: example?.code ?? '', stdin: example?.input ?? '' };
+  });
+
+  const [cartridgeId, setCartridgeId] = useState(initial.cartridge.id);
+  const cartridge = getCartridge(cartridgeId);
+  const [code, setCode] = useState(initial.code);
+  const [stdin, setStdin] = useState(initial.stdin);
+  const [steps, setSteps] = useState<ExecutionStep<unknown>[]>(() =>
+    initial.cartridge.compileTrace(initial.code, initial.stdin),
+  );
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [speed, setSpeed] = useState(4);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const languageGroups = getLanguageGroups();
+  const activeExample = cartridge.examples.find((example) => example.code === code) ?? null;
+  const currentStep = steps[Math.min(currentIndex, steps.length - 1)] ?? steps[0];
+  const previousOutput = currentIndex > 0 ? (steps[currentIndex - 1]?.output ?? '') : '';
+  const liveCheck = useMemo(
+    () => checkStep(steps, currentIndex, code),
+    [steps, currentIndex, code],
+  );
+  const traceCheck = useMemo(() => checkTrace(steps, code), [steps, code]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setSteps(cartridge.compileTrace(code, stdin));
+    }, 200);
+
+    return () => window.clearTimeout(timer);
+  }, [cartridge, code, stdin]);
+
+  useEffect(() => {
+    setCurrentIndex((index) => Math.min(index, Math.max(0, steps.length - 1)));
+  }, [steps.length]);
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    if (currentIndex >= steps.length - 1) {
+      setIsPlaying(false);
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setCurrentIndex((index) => Math.min(index + 1, steps.length - 1));
+    }, 1000 / speed);
+
+    return () => window.clearTimeout(timer);
+  }, [currentIndex, isPlaying, speed, steps.length]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 2600);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  const handleCodeChange = (nextCode: string) => {
+    setCode(nextCode);
+    setCurrentIndex(0);
+    setIsPlaying(false);
+  };
+
+  const handleStdinChange = (nextInput: string) => {
+    setStdin(nextInput);
+    setCurrentIndex(0);
+    setIsPlaying(false);
+  };
+
+  const handleLanguageChange = (id: string) => {
+    const next = getCartridge(id);
+    const example = next.examples[0];
+    const nextCode = example?.code ?? '';
+    const nextInput = example?.input ?? '';
+
+    setCartridgeId(next.id);
+    setCode(nextCode);
+    setStdin(nextInput);
+    setSteps(next.compileTrace(nextCode, nextInput));
+    setCurrentIndex(0);
+    setIsPlaying(false);
+  };
+
+  const handleExampleChange = (id: string) => {
+    const example = cartridge.examples.find((item) => item.id === id);
+    if (!example) return;
+
+    setCode(example.code);
+    setStdin(example.input ?? '');
+    setSteps(cartridge.compileTrace(example.code, example.input ?? ''));
+    setCurrentIndex(0);
+    setIsPlaying(false);
+  };
+
+  const handleTrySnippet = (snippet: string) => {
+    setInfoOpen(false);
+    setCode(snippet);
+    setSteps(cartridge.compileTrace(snippet, stdin));
+    setCurrentIndex(0);
+    setIsPlaying(false);
+  };
+
+  const handleShare = async () => {
+    const hash = shareHash({ lang: cartridge.id, code });
+    const url = `${window.location.origin}${window.location.pathname}${hash}`;
+    window.history.replaceState(null, '', hash);
+    const copied = await copyText(url);
+    setToast(copied ? 'Shareable link copied!' : 'Shareable link is ready in the address bar.');
+  };
+
+  const handleTogglePlay = () => {
+    if (isPlaying) {
+      setIsPlaying(false);
+      return;
+    }
+
+    if (currentIndex >= steps.length - 1) setCurrentIndex(0);
+    setIsPlaying(true);
+  };
+
+  const handleStepBack = () => {
+    setIsPlaying(false);
+    setCurrentIndex((index) => Math.max(0, index - 1));
+  };
+
+  const handleStepForward = () => {
+    setIsPlaying(false);
+    setCurrentIndex((index) => Math.min(steps.length - 1, index + 1));
+  };
+
+  const handleReset = () => {
+    setIsPlaying(false);
+    setCurrentIndex(0);
+  };
+
+  return (
+    <div className="deck-bg flex min-h-dvh flex-col p-0 text-ink sm:p-2 lg:h-dvh lg:overflow-hidden lg:p-3">
+      <div className="flex flex-1 flex-col border-line bg-panel sm:border lg:min-h-0 lg:overflow-hidden">
+        <AppHeader
+          cartridge={cartridge}
+          languageGroups={languageGroups}
+          activeExample={activeExample}
+          onLanguageChange={handleLanguageChange}
+          onExampleChange={handleExampleChange}
+          onInfo={() => setInfoOpen(true)}
+          onShare={handleShare}
+        />
+
+        <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
+          <ControllerPane
+            cartridge={cartridge}
+            code={code}
+            stdin={stdin}
+            activeSpan={currentStep.activeSpan}
+            onCodeChange={handleCodeChange}
+            onStdinChange={handleStdinChange}
+          />
+          <MachinePane cartridge={cartridge} step={currentStep} previousOutput={previousOutput} />
+        </main>
+
+        <PlaybackDock
+          step={currentStep}
+          currentIndex={currentIndex}
+          totalSteps={steps.length}
+          isPlaying={isPlaying}
+          speed={speed}
+          liveCheck={liveCheck}
+          traceCheck={traceCheck}
+          onTogglePlay={handleTogglePlay}
+          onStepBack={handleStepBack}
+          onStepForward={handleStepForward}
+          onReset={handleReset}
+          onSpeedChange={setSpeed}
+          onScrub={(index) => {
+            setIsPlaying(false);
+            setCurrentIndex(index);
+          }}
+        />
+      </div>
+
+      <InfoDrawer
+        open={infoOpen}
+        cartridge={cartridge}
+        onClose={() => setInfoOpen(false)}
+        onTrySnippet={handleTrySnippet}
+      />
+
+      {toast && (
+        <div
+          role="status"
+          className="animate-toast-in fixed right-4 top-20 z-[70] flex items-center gap-2 rounded-[3px] border border-line bg-panel px-3 py-2 text-xs text-ink shadow-[var(--shadow-popover)]"
+        >
+          <CheckCircle2 className="h-3.5 w-3.5 text-moss" />
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}

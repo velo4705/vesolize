@@ -1,0 +1,349 @@
+/* Hallmark · checked: 2026-12-15 · genre: modern-minimal (inferred) · scope: app
+ * shape: app screen · posture: restrained
+ * floor: 0 FAIL · reflex: 0 · structural: 0
+ * built: the project · redesign: restyle · v2.0.0 */
+
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: #f3eee2;
+  --color-board: #e9e3d5;
+  --color-panel: #fbf8ef;
+  --color-panel-strong: #f7f2e6;
+  --color-ink: #1b1e19;
+  --color-ink-soft: #62675d;
+  --color-ink-faint: #686d63;
+  --color-line: #cec7b7;
+  --color-line-strong: #a9a293;
+  --color-signal: #b8432a;
+  --color-signal-dark: #8f2f1c;
+  --color-signal-soft: #f1d6cd;
+  --color-blueprint: #2f607c;
+  --color-moss: #4f6b46;
+  --color-ochre: #8e5f18;
+  --color-console: #181b17;
+  --color-console-text: #d7e6c9;
+
+  --shadow-popover: 0 18px 50px -30px #1b1e1955;
+  --shadow-drawer: -18px 0 50px -34px #1b1e1966;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-board);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-signal) 22%, transparent);
+  color: var(--color-ink);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-ink) 22%, transparent) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-ink) 20%, transparent);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}
+
+.deck-bg {
+  background-color: var(--color-board);
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-ink) 6%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-ink) 6%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 24px 24px;
+}
+
+.drafting-grid {
+  background-color: var(--color-board);
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-ink) 5%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-ink) 5%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 20px 20px;
+}
+
+.deck-range {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--color-signal) var(--range-fill, 0%),
+    color-mix(in srgb, var(--color-ink) 14%, transparent) var(--range-fill, 0%)
+  );
+  cursor: pointer;
+}
+
+.deck-range::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-signal);
+  border: 2px solid var(--color-panel);
+  box-shadow: 0 0 0 1px var(--color-signal);
+}
+
+.deck-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-signal);
+  border: 2px solid var(--color-panel);
+  box-shadow: 0 0 0 1px var(--color-signal);
+}
+
+.deck-range:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.cm-theme {
+  display: grid;
+  flex: 1 1 0%;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.cm-theme .cm-editor {
+  min-height: 0;
+}
+
+.cm-active-token {
+  background: var(--color-signal);
+  color: var(--color-panel);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--color-signal);
+}
+
+.cm-bf-move {
+  color: var(--color-blueprint);
+}
+
+.cm-bf-change {
+  color: var(--color-moss);
+}
+
+.cm-bf-io {
+  color: var(--color-signal);
+}
+
+.cm-bf-loop {
+  color: var(--color-ochre);
+  font-weight: 600;
+}
+
+.cm-syn-comment {
+  color: var(--color-ink-faint);
+  font-style: italic;
+}
+
+.cm-syn-number {
+  color: var(--color-blueprint);
+}
+
+.cm-syn-def {
+  color: var(--color-signal);
+  font-weight: 600;
+}
+
+.cm-syn-control {
+  color: var(--color-ochre);
+  font-weight: 600;
+}
+
+.cm-syn-op {
+  color: var(--color-moss);
+}
+
+.cm-syn-io {
+  color: var(--color-signal);
+}
+
+.cm-syn-word {
+  color: var(--color-ink);
+}
+
+@keyframes cell-pop {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes stack-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes menu-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drawer-in {
+  0% {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes toast-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes output-in {
+  0% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes caret-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.2;
+  }
+}
+
+.animate-cell-pop {
+  animation: cell-pop 160ms ease-out both;
+}
+
+.animate-stack-drop {
+  animation: stack-drop 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-menu-in {
+  animation: menu-in 120ms ease-out both;
+}
+
+.animate-drawer-in {
+  animation: drawer-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-toast-in {
+  animation: toast-in 150ms ease-out both;
+}
+
+.animate-output-in {
+  animation: output-in 180ms ease-out both;
+}
+
+.animate-caret-blink {
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

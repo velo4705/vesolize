@@ -1,0 +1,65 @@
+import type { FC } from 'react';
+
+export interface TokenSpan {
+  /** Character start offset in the source code. */
+  from: number;
+  /** Character end offset in the source code. */
+  to: number;
+}
+
+export interface ExecutionStep<TState = unknown> {
+  stepIndex: number;
+  activeSpan: TokenSpan | null;
+  /** Plain-English explanation, written for a non-technical reader. */
+  narration: string;
+  /** Cumulative console/stdout text up to this step. */
+  output: string;
+  /** Immutable snapshot for the visual stage. */
+  machineState: TState;
+  isHalted?: boolean;
+  error?: string;
+}
+
+export interface CheatSheetItem {
+  command: string;
+  label: string;
+  description: string;
+  /** Clicking loads this mini-example into the controller. */
+  trySnippet: string;
+}
+
+export interface CodeExample {
+  id: string;
+  title: string;
+  description: string;
+  code: string;
+  input?: string;
+}
+
+export type CartridgeCategory = 'esoteric' | 'low-level' | 'story';
+
+export interface LanguageCartridge<TState = unknown> {
+  id: string;
+  name: string;
+  category: CartridgeCategory;
+  /** e.g. "Arrays & Pointers", "LIFO Stacks", "2D Matrix & Stack" */
+  dsaConceptTag: string;
+  /** Two-sentence plain-English overview of the starting machine. */
+  summary: string;
+  /** How this machine relates to real-world CS/DSA concepts. */
+  dsaTakeaway: string;
+  cheatSheet: CheatSheetItem[];
+  examples: CodeExample[];
+  acceptsInput?: boolean;
+  inputHint?: string;
+  compileTrace: (code: string, input?: string, maxSteps?: number) => ExecutionStep<TState>[];
+  StageComponent: FC<{ state: TState; output: string }>;
+}
+
+/**
+ * The registry stores cartridges whose stage state is already type-erased by
+ * their own compileTrace. Keeping `any` at this single boundary lets each
+ * cartridge stay fully typed internally.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type AnyLanguageCartridge = LanguageCartridge<any>;

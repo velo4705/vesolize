@@ -1,0 +1,126 @@
+import { BookOpen, X } from 'lucide-react';
+import { useEffect } from 'react';
+import type { AnyLanguageCartridge } from '../types/cartridge';
+import { getCategoryLabel } from '../cartridges';
+
+interface InfoDrawerProps {
+  open: boolean;
+  cartridge: AnyLanguageCartridge;
+  onClose: () => void;
+  onTrySnippet: (snippet: string) => void;
+}
+
+export function InfoDrawer({ open, cartridge, onClose, onTrySnippet }: InfoDrawerProps) {
+  useEffect(() => {
+    if (!open) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50">
+      <div
+        className="absolute inset-0 bg-ink/40"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="info-drawer-title"
+        className="animate-drawer-in absolute right-0 top-0 flex h-full w-full max-w-lg flex-col border-l border-line bg-panel shadow-[var(--shadow-drawer)]"
+      >
+        <header className="flex shrink-0 items-start gap-3 border-b border-line px-4 py-3.5">
+          <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-ink-soft" />
+          <div className="min-w-0 flex-1">
+            <h2 id="info-drawer-title" className="text-[15px] font-semibold text-ink">
+              {cartridge.name}
+            </h2>
+            <p className="mt-0.5 text-[10px] text-ink-soft">
+              {getCategoryLabel(cartridge.category)}, {cartridge.dsaConceptTag}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close info panel"
+            className="rounded-[3px] border border-line bg-panel p-1.5 text-ink-soft transition-colors hover:bg-board hover:text-ink"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </header>
+
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <section className="border-b border-line px-4 py-4">
+            <h3 className="text-[11px] font-medium text-ink-soft">How it works</h3>
+            <p className="mt-1.5 text-sm leading-6 text-ink">{cartridge.summary}</p>
+          </section>
+
+          <section className="border-b border-line px-4 py-4">
+            <h3 className="text-[11px] font-medium text-ink-soft">What it teaches</h3>
+            <p className="mt-1.5 text-sm leading-6 text-ink">{cartridge.dsaTakeaway}</p>
+          </section>
+
+          <section className="px-4 py-4">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <h3 className="text-[13px] font-medium text-ink">Commands</h3>
+                <p className="mt-0.5 text-[11px] text-ink-soft">
+                  Try it loads a runnable snippet into the controller.
+                </p>
+              </div>
+              <span className="text-[10px] text-ink-faint">
+                {cartridge.cheatSheet.length} total
+              </span>
+            </div>
+
+            <div className="mt-2 border-t border-line">
+              {cartridge.cheatSheet.map((item) => (
+                <div
+                  key={`${item.command}-${item.label}`}
+                  className="grid grid-cols-[minmax(3.5rem,auto)_1fr_auto] items-start gap-3 border-b border-line py-3"
+                >
+                  <code className="font-mono text-[11px] leading-5 text-blueprint">
+                    {item.command}
+                  </code>
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-ink">{item.label}</p>
+                    <p className="mt-0.5 text-[11px] leading-5 text-ink-soft">
+                      {item.description}
+                    </p>
+                    <pre className="mt-1 overflow-x-auto font-mono text-[10px] text-ink-faint">
+                      {item.trySnippet}
+                    </pre>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onTrySnippet(item.trySnippet)}
+                    className="mt-0.5 text-[11px] text-ink-soft underline decoration-line underline-offset-4 transition-colors hover:text-signal hover:decoration-signal"
+                  >
+                    Try it
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      </aside>
+    </div>
+  );
+}
