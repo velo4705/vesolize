@@ -41,6 +41,15 @@ Vite uses `base: './'`, so the build works at a project URL such as
 `public/.nojekyll` is copied into the build so GitHub Pages serves the Vite
 asset files as-is.
 
+If the workflow fails at `actions/configure-pages` with `Get Pages site failed`,
+Pages is still set to deploy from a branch. In the repository, open Settings,
+then Pages, then set Build and deployment to GitHub Actions. The Jekyll build
+that GitHub runs for branch-based Pages is not used by this project.
+
+Keep only `.github/workflows/deploy.yml` as the Pages workflow. A Jekyll Pages
+workflow publishes the raw repository root, which serves `index.html` with an
+unprocessed `/src/main.tsx` reference and leaves the app on a white screen.
+
 ## Cartridges
 
 Each language lives in `src/cartridges/<lang>/` and implements
