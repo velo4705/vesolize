@@ -1,5 +1,5 @@
 import { CheckCircle2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from './components/AppHeader';
 import { ControllerPane } from './components/ControllerPane';
 import { InfoDrawer } from './components/InfoDrawer';
@@ -14,7 +14,6 @@ import {
 import type { ExecutionStep } from './types/cartridge';
 import { copyText } from './utils/clipboard';
 import { parseShareHash, shareHash } from './utils/shareUrl';
-import { checkStep, checkTrace } from './utils/stepCheck';
 import { useTheme } from './hooks/useTheme';
 
 export default function App() {
@@ -45,20 +44,24 @@ export default function App() {
   const [infoOpen, setInfoOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const { theme, toggleTheme } = useTheme();
+  const liveTypingRef = useRef(false);
 
   const languageGroups = getLanguageGroups();
   const activeExample = cartridge.examples.find((example) => example.code === code) ?? null;
   const currentStep = steps[Math.min(currentIndex, steps.length - 1)] ?? steps[0];
   const previousOutput = currentIndex > 0 ? (steps[currentIndex - 1]?.output ?? '') : '';
-  const liveCheck = useMemo(
-    () => checkStep(steps, currentIndex, code),
-    [steps, currentIndex, code],
-  );
-  const traceCheck = useMemo(() => checkTrace(steps, code), [steps, code]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setSteps(cartridge.compileTrace(code, stdin));
+      const trace = cartridge.compileTrace(code, stdin);
+      setSteps(trace);
+
+      if (liveTypingRef.current) {
+        let liveIndex = trace.length - 1;
+        while (liveIndex > 0 && trace[liveIndex].activeSpan === null) liveIndex -= 1;
+        setCurrentIndex(liveIndex);
+        liveTypingRef.current = false;
+      }
     }, 200);
 
     return () => window.clearTimeout(timer);
@@ -89,14 +92,14 @@ export default function App() {
   }, [toast]);
 
   const handleCodeChange = (nextCode: string) => {
+    liveTypingRef.current = true;
     setCode(nextCode);
-    setCurrentIndex(0);
     setIsPlaying(false);
   };
 
   const handleStdinChange = (nextInput: string) => {
+    liveTypingRef.current = true;
     setStdin(nextInput);
-    setCurrentIndex(0);
     setIsPlaying(false);
   };
 
@@ -106,6 +109,7 @@ export default function App() {
     const nextCode = example?.code ?? '';
     const nextInput = example?.input ?? '';
 
+    liveTypingRef.current = false;
     setCartridgeId(next.id);
     setCode(nextCode);
     setStdin(nextInput);
@@ -118,6 +122,7 @@ export default function App() {
     const example = cartridge.examples.find((item) => item.id === id);
     if (!example) return;
 
+    liveTypingRef.current = false;
     setCode(example.code);
     setStdin(example.input ?? '');
     setSteps(cartridge.compileTrace(example.code, example.input ?? ''));
@@ -126,6 +131,7 @@ export default function App() {
   };
 
   const handleTrySnippet = (snippet: string) => {
+    liveTypingRef.current = false;
     setInfoOpen(false);
     setCode(snippet);
     setSteps(cartridge.compileTrace(snippet, stdin));
@@ -265,8 +271,6 @@ export default function App() {
           totalSteps={steps.length}
           isPlaying={isPlaying}
           speed={speed}
-          liveCheck={liveCheck}
-          traceCheck={traceCheck}
           onTogglePlay={handleTogglePlay}
           onStepBack={handleStepBack}
           onStepForward={handleStepForward}

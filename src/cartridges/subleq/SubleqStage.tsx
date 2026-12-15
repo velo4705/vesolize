@@ -79,10 +79,13 @@ export function SubleqStage({ state }: SubleqStageProps) {
             </span>
           </div>
 
-          <div className="mt-2 overflow-x-auto pb-1">
+          <div className="mt-2 flex min-h-0 flex-1 flex-col">
             <div
-              className="grid min-w-[560px] gap-1"
-              style={{ gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))` }}
+              className="grid flex-1 gap-1"
+              style={{
+                gridTemplateColumns: 'repeat(9, minmax(0, 1fr))',
+                gridAutoRows: 'minmax(68px, 1fr)',
+              }}
             >
               {cells.map(({ address, value }) => {
                 const tags = operandTags(address);
@@ -94,7 +97,7 @@ export function SubleqStage({ state }: SubleqStageProps) {
                   <div
                     key={address}
                     className={cn(
-                      'flex h-[68px] min-w-0 flex-col items-center justify-between border px-0.5 py-1',
+                      'flex min-h-[68px] min-w-0 flex-col items-center justify-between border px-0.5 py-1',
                       isPc
                         ? 'border-signal bg-signal-soft'
                         : isB

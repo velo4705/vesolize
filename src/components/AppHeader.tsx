@@ -18,22 +18,6 @@ interface AppHeaderProps {
   onShare: () => void;
 }
 
-const groupBarClass: Record<string, string> = {
-  esoteric: 'bg-signal',
-  'low-level': 'bg-blueprint',
-  story: 'bg-moss',
-};
-
-const groupTextClass: Record<string, string> = {
-  esoteric: 'text-signal',
-  'low-level': 'text-blueprint',
-  story: 'text-moss',
-};
-
-function formatShare(share: number): string {
-  return `${Math.round(share * 100)}%`;
-}
-
 type OpenMenu = 'language' | 'examples' | null;
 
 const triggerClass =
@@ -53,8 +37,6 @@ export function AppHeader({
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const menuRef = useDismissable<HTMLDivElement>(openMenu !== null, () => setOpenMenu(null));
   const visibleGroups = languageGroups.filter((group) => group.count > 0);
-  const requiredGroups = languageGroups.filter((group) => group.requiredForMix);
-  const mixMeetsTarget = requiredGroups.every((group) => group.meetsMinimum);
 
   return (
     <header className="relative z-30 flex shrink-0 flex-wrap items-center gap-3 border-b border-line bg-panel px-3 py-2.5 lg:px-4">
@@ -147,31 +129,6 @@ export function AppHeader({
                     })}
                   </div>
                 ))}
-                </div>
-              </div>
-
-              <div className="mt-1 border-t border-line px-2.5 py-2">
-                <div className="flex items-center justify-between text-[10px] text-ink-soft">
-                  <span>Catalog mix</span>
-                  <span className={mixMeetsTarget ? 'text-moss' : 'text-signal'}>
-                    {mixMeetsTarget ? '30% target met' : 'below 30% target'}
-                  </span>
-                </div>
-                <div className="mt-1.5 flex h-1.5 overflow-hidden bg-line">
-                  {visibleGroups.map((group) => (
-                    <div
-                      key={group.id}
-                      className={cn('h-full', groupBarClass[group.id])}
-                      style={{ width: `${group.share * 100}%` }}
-                    />
-                  ))}
-                </div>
-                <div className="mt-1 flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-[10px]">
-                  {visibleGroups.map((group) => (
-                    <span key={group.id} className={groupTextClass[group.id]}>
-                      {group.shortLabel} {formatShare(group.share)}
-                    </span>
-                  ))}
                 </div>
               </div>
             </div>

@@ -81,16 +81,15 @@ The cartridges:
 - **Subleq** (`Memory Arrays & Program Counters`, Low-level Languages): a
   one-instruction computer where code and data share one memory array.
 
-The language menu keeps the groups separate. The catalog requires at least 30%
-of its languages in Esoteric Languages and at least 30% in Low-level Languages.
-With six cartridges, each required group is 50%.
+The language menu keeps the Esoteric Languages and Low-level Languages groups
+separate.
 
-## Playback and checks
+## Playback and live trace
 
-The bottom dock steps, plays, scrubs, and changes speed. The live step check
-inspects the current snapshot as you move: it verifies the step index, the active
-token span, cumulative output, the machine snapshot, and halt state, then reports
-how many steps in the whole trace pass.
+The bottom dock steps, plays, scrubs, and changes speed. Typing in the controller
+recompiles the trace after 200 ms and jumps to the latest executed step, so an
+edit shows its effect on the machine immediately. Manual transport controls take
+over from there.
 
 The header theme button switches between the light and dark palettes and stores
 the choice in `localStorage`. It uses a View Transition crossfade where the API

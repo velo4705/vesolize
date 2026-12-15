@@ -141,7 +141,7 @@ export function ControllerPane({
       </div>
 
       <footer className="flex shrink-0 items-center gap-2 border-t border-line bg-panel px-3 py-1.5 text-[10px] text-ink-faint">
-        <span>Recompiles 200 ms after you stop typing</span>
+        <span>Trace runs live, 200 ms after the last key</span>
         <span className="ml-auto">{getCategoryLabel(cartridge.category)}</span>
       </footer>
     </section>

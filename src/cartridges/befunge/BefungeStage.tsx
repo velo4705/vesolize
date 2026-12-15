@@ -3,7 +3,7 @@ import { cn } from '../../utils/cn';
 import type { BefungeMachineState } from './interpreter';
 
 const VIEW_WIDTH = 21;
-const VIEW_HEIGHT = 9;
+const VIEW_HEIGHT = 15;
 
 interface BefungeStageProps {
   state: BefungeMachineState;
@@ -46,10 +46,13 @@ export function BefungeStage({ state }: BefungeStageProps) {
             </span>
           </div>
 
-          <div className="mt-2 overflow-x-auto">
+          <div className="mt-2 flex min-h-0 flex-1 flex-col overflow-hidden">
             <div
-              className="grid gap-0.5"
-              style={{ gridTemplateColumns: `repeat(${VIEW_WIDTH}, 22px)` }}
+              className="grid min-h-[220px] flex-1 gap-0.5"
+              style={{
+                gridTemplateColumns: `repeat(${VIEW_WIDTH}, minmax(0, 1fr))`,
+                gridTemplateRows: `repeat(${VIEW_HEIGHT}, minmax(0, 1fr))`,
+              }}
             >
               {Array.from({ length: VIEW_HEIGHT }, (_, row) =>
                 Array.from({ length: VIEW_WIDTH }, (_, column) => {
@@ -63,7 +66,7 @@ export function BefungeStage({ state }: BefungeStageProps) {
                     <div
                       key={`${x}-${y}`}
                       className={cn(
-                        'relative flex h-[22px] items-center justify-center border font-mono text-[10px]',
+                        'relative flex min-h-5 items-center justify-center border font-mono text-[10px]',
                         isLast
                           ? 'border-signal bg-signal text-panel'
                           : isIp
@@ -107,9 +110,9 @@ export function BefungeStage({ state }: BefungeStageProps) {
             </div>
             <div className="mt-1.5 min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
               {reversedStack.length === 0 ? (
-                <p className="border border-dashed border-line px-2 py-2 text-[10px] text-ink-faint">
+                <div className="flex h-full items-center justify-center border border-dashed border-line px-3 text-center text-[10px] text-ink-faint">
                   The stack is empty.
-                </p>
+                </div>
               ) : (
                 reversedStack.map((value, index) => (
                   <div

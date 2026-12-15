@@ -1,18 +1,13 @@
 import type { CSSProperties } from 'react';
-import { useState } from 'react';
 import {
-  Check,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Gauge,
   Pause,
   Play,
   SkipBack,
-  X,
 } from 'lucide-react';
 import type { ExecutionStep } from '../types/cartridge';
-import type { StepCheckResult, TraceCheckResult } from '../utils/stepCheck';
 import { cn } from '../utils/cn';
 
 interface PlaybackDockProps {
@@ -21,8 +16,6 @@ interface PlaybackDockProps {
   totalSteps: number;
   isPlaying: boolean;
   speed: number;
-  liveCheck: StepCheckResult;
-  traceCheck: TraceCheckResult;
   onTogglePlay: () => void;
   onStepBack: () => void;
   onStepForward: () => void;
@@ -41,8 +34,6 @@ export function PlaybackDock({
   totalSteps,
   isPlaying,
   speed,
-  liveCheck,
-  traceCheck,
   onTogglePlay,
   onStepBack,
   onStepForward,
@@ -50,7 +41,6 @@ export function PlaybackDock({
   onSpeedChange,
   onScrub,
 }: PlaybackDockProps) {
-  const [checkOpen, setCheckOpen] = useState(false);
   const lastIndex = Math.max(0, totalSteps - 1);
   const atStart = currentIndex <= 0;
   const atEnd = currentIndex >= lastIndex;
@@ -63,84 +53,29 @@ export function PlaybackDock({
 
   return (
     <section className="shrink-0 border-t border-line bg-panel px-3 py-2.5 lg:px-4">
-      <div className="flex items-start gap-3">
-        <div
-          className={cn(
-            'min-w-0 flex-1 border-l-2 pl-3',
-            step.error ? 'border-signal' : 'border-ink',
+      <div
+        className={cn(
+          'min-w-0 border-l-2 pl-3',
+          step.error ? 'border-signal' : 'border-ink',
+        )}
+      >
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] text-ink-soft">Narrator</span>
+          {step.error && <span className="text-[10px] text-signal">halted</span>}
+          {!step.error && step.isHalted && (
+            <span className="text-[10px] text-moss">complete</span>
           )}
-        >
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] text-ink-soft">Narrator</span>
-            {step.error && <span className="text-[10px] text-signal">halted</span>}
-            {!step.error && step.isHalted && (
-              <span className="text-[10px] text-moss">complete</span>
-            )}
-          </div>
-          <p
-            aria-live="polite"
-            className={cn(
-              'mt-0.5 min-h-10 text-[13px] leading-5',
-              step.error ? 'text-signal' : 'text-ink',
-            )}
-          >
-            {step.narration}
-          </p>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setCheckOpen((open) => !open)}
-          aria-pressed={checkOpen}
+        <p
+          aria-live="polite"
           className={cn(
-            'flex shrink-0 items-center gap-1.5 rounded-[3px] border px-2 py-1.5 text-[10px] transition-colors',
-            checkOpen
-              ? 'border-ink bg-board text-ink'
-              : 'border-line bg-panel text-ink-soft hover:bg-board hover:text-ink',
+            'mt-0.5 min-h-10 text-[13px] leading-5',
+            step.error ? 'text-signal' : 'text-ink',
           )}
         >
-          {liveCheck.ok ? (
-            <CheckCircle2 className="h-3 w-3 text-moss" />
-          ) : (
-            <X className="h-3 w-3 text-signal" />
-          )}
-          Live step check
-          <span className="font-mono text-ink-faint">
-            {liveCheck.passed}/{liveCheck.total}
-          </span>
-        </button>
+          {step.narration}
+        </p>
       </div>
-
-      {checkOpen && (
-        <div className="mt-2 border-t border-line pt-2">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-            <span className="text-[10px] text-ink-soft">
-              live at step {currentIndex}
-            </span>
-            {liveCheck.items.map((item) => (
-              <span
-                key={item.id}
-                className={cn(
-                  'inline-flex items-center gap-1 text-[10px]',
-                  item.ok ? 'text-moss' : 'text-signal',
-                )}
-              >
-                {item.ok ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
-                <span className="font-medium">{item.label}</span>
-                <span className="text-ink-faint">({item.detail})</span>
-              </span>
-            ))}
-            <span
-              className={cn(
-                'ml-auto text-[10px] tabular-nums',
-                traceCheck.ok ? 'text-moss' : 'text-signal',
-              )}
-            >
-              trace {traceCheck.valid}/{traceCheck.total} steps pass
-            </span>
-          </div>
-        </div>
-      )}
 
       <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2.5 border-t border-line pt-2.5">
         <div className="flex items-center gap-1">
