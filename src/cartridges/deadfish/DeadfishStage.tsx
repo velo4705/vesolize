@@ -72,28 +72,30 @@ export function DeadfishStage({ state }: DeadfishStageProps) {
             </span>
           </div>
 
-          <div className="mt-2 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-1">
-            {newestFirst.map((entry, index) => (
-              <div
-                key={`${state.history.length - index}-${entry}`}
-                className={cn(
-                  'flex items-center gap-2 border px-2 py-1.5 font-mono text-[11px]',
-                  index === 0
-                    ? 'border-signal bg-signal text-panel'
-                    : 'border-line bg-paper text-ink-soft',
-                )}
-              >
-                <span
+          <div className="mt-2 min-h-0 flex-1 overflow-y-auto pr-1">
+            <div className="flex min-h-full flex-col justify-center gap-1">
+              {newestFirst.map((entry, index) => (
+                <div
+                  key={`${state.history.length - index}-${entry}`}
                   className={cn(
-                    'w-4 text-[9px]',
-                    index === 0 ? 'text-panel' : 'text-ink-faint',
+                    'flex items-center gap-2 border px-2 py-1.5 font-mono text-[11px]',
+                    index === 0
+                      ? 'border-signal bg-signal text-panel'
+                      : 'border-line bg-paper text-ink-soft',
                   )}
                 >
-                  {index === 0 ? 'now' : `-${index}`}
-                </span>
-                <span className="tabular-nums">{entry}</span>
-              </div>
-            ))}
+                  <span
+                    className={cn(
+                      'w-4 text-[9px]',
+                      index === 0 ? 'text-panel' : 'text-ink-faint',
+                    )}
+                  >
+                    {index === 0 ? 'now' : `-${index}`}
+                  </span>
+                  <span className="tabular-nums">{entry}</span>
+                </div>
+              ))}
+            </div>
           </div>
 
           <p className="mt-2 border-t border-line pt-1.5 text-[10px] leading-4 text-ink-faint">

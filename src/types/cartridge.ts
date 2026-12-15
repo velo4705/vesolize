@@ -26,6 +26,10 @@ export interface CheatSheetItem {
   description: string;
   /** Clicking loads this mini-example into the controller. */
   trySnippet: string;
+  /** Optional stdin loaded with the snippet. */
+  tryInput?: string;
+  /** Optional readable version for snippets that are invisible, such as Whitespace. */
+  displaySnippet?: string;
 }
 
 export interface CodeExample {
@@ -68,7 +72,10 @@ export interface LanguageCartridge<TState = unknown> {
   concepts?: ConceptNote[];
   examples: CodeExample[];
   acceptsInput?: boolean;
+  inputLabel?: string;
+  inputPlaceholder?: string;
   inputHint?: string;
+  defaultInputOpen?: boolean;
   compileTrace: (code: string, input?: string, maxSteps?: number) => ExecutionStep<TState>[];
   StageComponent: FC<{ state: TState; output: string }>;
 }

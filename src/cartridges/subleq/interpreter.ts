@@ -273,7 +273,7 @@ export function compileSubleqTrace(
   }
 
   if (executed >= limit && pc >= 0 && pc + 2 < memory.length) {
-    const message = `Stopped after ${limit} steps to keep the browser responsive. This program may contain an infinite loop.`;
+    const message = `Stopped at ${limit.toLocaleString()} steps to prevent an infinite loop. Step back or edit to try a different path.`;
     pushStep(null, message, { isHalted: true, error: message });
     return steps;
   }

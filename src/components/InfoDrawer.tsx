@@ -7,7 +7,7 @@ interface InfoDrawerProps {
   open: boolean;
   cartridge: AnyLanguageCartridge;
   onClose: () => void;
-  onTrySnippet: (snippet: string) => void;
+  onTrySnippet: (snippet: string, input?: string) => void;
 }
 
 export function InfoDrawer({ open, cartridge, onClose, onTrySnippet }: InfoDrawerProps) {
@@ -159,12 +159,17 @@ export function InfoDrawer({ open, cartridge, onClose, onTrySnippet }: InfoDrawe
                       {item.description}
                     </p>
                     <pre className="mt-1 overflow-x-auto font-mono text-[10px] text-ink-faint">
-                      {item.trySnippet}
+                      {item.displaySnippet ?? item.trySnippet}
                     </pre>
+                    {item.tryInput !== undefined && (
+                      <p className="mt-0.5 text-[10px] text-ink-faint">
+                        input: <span className="font-mono">{item.tryInput}</span>
+                      </p>
+                    )}
                   </div>
                   <button
                     type="button"
-                    onClick={() => onTrySnippet(item.trySnippet)}
+                    onClick={() => onTrySnippet(item.trySnippet, item.tryInput)}
                     className="mt-0.5 text-[11px] text-ink-soft underline decoration-line underline-offset-4 transition-colors hover:text-signal hover:decoration-signal"
                   >
                     Try it

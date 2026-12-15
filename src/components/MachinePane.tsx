@@ -2,6 +2,7 @@ import { Monitor } from 'lucide-react';
 import type { AnyLanguageCartridge, ExecutionStep } from '../types/cartridge';
 import { cn } from '../utils/cn';
 import { ConsoleScreen } from './ConsoleScreen';
+import { StageErrorBoundary } from './StageErrorBoundary';
 
 interface MachinePaneProps {
   cartridge: AnyLanguageCartridge;
@@ -42,7 +43,9 @@ export function MachinePane({ cartridge, step, previousOutput }: MachinePaneProp
       </header>
 
       <div className="drafting-grid min-h-0 flex-1 overflow-auto p-3 lg:p-4">
-        <Stage state={step.machineState} output={step.output} />
+        <StageErrorBoundary resetKey={`${cartridge.id}:${step.stepIndex}:${step.output.length}`}>
+          <Stage state={step.machineState} output={step.output} />
+        </StageErrorBoundary>
       </div>
 
       <ConsoleScreen output={step.output} previousOutput={previousOutput} error={step.error} />

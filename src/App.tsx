@@ -58,7 +58,13 @@ export default function App() {
 
       if (liveTypingRef.current) {
         let liveIndex = trace.length - 1;
-        while (liveIndex > 0 && trace[liveIndex].activeSpan === null) liveIndex -= 1;
+        while (
+          liveIndex > 0 &&
+          trace[liveIndex].activeSpan === null &&
+          !trace[liveIndex].error
+        ) {
+          liveIndex -= 1;
+        }
         setCurrentIndex(liveIndex);
         liveTypingRef.current = false;
       }
@@ -130,11 +136,12 @@ export default function App() {
     setIsPlaying(false);
   };
 
-  const handleTrySnippet = (snippet: string) => {
+  const handleTrySnippet = (snippet: string, tryInput?: string) => {
     liveTypingRef.current = false;
     setInfoOpen(false);
     setCode(snippet);
-    setSteps(cartridge.compileTrace(snippet, stdin));
+    if (tryInput !== undefined) setStdin(tryInput);
+    setSteps(cartridge.compileTrace(snippet, tryInput ?? stdin));
     setCurrentIndex(0);
     setIsPlaying(false);
   };
@@ -259,6 +266,7 @@ export default function App() {
             code={code}
             stdin={stdin}
             activeSpan={currentStep.activeSpan}
+            isPlaying={isPlaying}
             onCodeChange={handleCodeChange}
             onStdinChange={handleStdinChange}
           />

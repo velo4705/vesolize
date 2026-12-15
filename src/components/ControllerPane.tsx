@@ -17,6 +17,7 @@ interface ControllerPaneProps {
   code: string;
   stdin: string;
   activeSpan: TokenSpan | null;
+  isPlaying: boolean;
   onCodeChange: (code: string) => void;
   onStdinChange: (input: string) => void;
 }
@@ -26,11 +27,14 @@ export function ControllerPane({
   code,
   stdin,
   activeSpan,
+  isPlaying,
   onCodeChange,
   onStdinChange,
 }: ControllerPaneProps) {
   const [editorView, setEditorView] = useState<EditorView | null>(null);
-  const [inputOpen, setInputOpen] = useState(false);
+  const [inputOpen, setInputOpen] = useState(() =>
+    Boolean(cartridge.acceptsInput && cartridge.defaultInputOpen),
+  );
   const extensions = useMemo(() => controllerExtensions(cartridge.id), [cartridge.id]);
   const lineCount = code.split('\n').length;
 
@@ -51,20 +55,31 @@ export function ControllerPane({
       return;
     }
 
-    editorView.dispatch({
-      effects: [
-        setActiveSpan.of({ from, to }),
-        EditorViewValue.scrollIntoView(from, { y: 'center' }),
-      ],
-    });
-  }, [activeSpan, editorView]);
+    editorView.dispatch({ effects: setActiveSpan.of({ from, to }) });
+
+    const scrollToActive = (behavior: ScrollBehavior) => {
+      const active = editorView.dom.querySelector('.cm-active-token');
+      if (active instanceof HTMLElement) {
+        active.scrollIntoView({ block: 'center', inline: 'nearest', behavior });
+      } else {
+        editorView.dispatch({
+          effects: EditorViewValue.scrollIntoView(from, { y: 'center' }),
+        });
+      }
+    };
+
+    scrollToActive(isPlaying ? 'auto' : 'smooth');
+    const fallback = window.setTimeout(() => scrollToActive('auto'), 450);
+
+    return () => window.clearTimeout(fallback);
+  }, [activeSpan, editorView, isPlaying]);
 
   useEffect(() => {
-    if (!cartridge.acceptsInput) setInputOpen(false);
-  }, [cartridge.acceptsInput]);
+    setInputOpen(Boolean(cartridge.acceptsInput && cartridge.defaultInputOpen));
+  }, [cartridge.id, cartridge.acceptsInput, cartridge.defaultInputOpen]);
 
   return (
-    <section className="flex min-h-[420px] flex-col overflow-hidden border-b border-line bg-panel lg:min-h-0 lg:w-[43%] lg:border-b-0 lg:border-r">
+    <section className="flex h-[420px] shrink-0 flex-col overflow-hidden border-b border-line bg-panel lg:h-auto lg:min-h-0 lg:w-[43%] lg:border-b-0 lg:border-r">
       <header className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
         <Code2 className="h-3.5 w-3.5 text-ink-soft" />
         <span className="text-[13px] font-medium text-ink">Controller</span>
@@ -84,7 +99,7 @@ export function ControllerPane({
             className="flex w-full items-center gap-2 whitespace-nowrap px-3 py-1.5 text-left text-[11px] text-ink-soft transition-colors hover:bg-board hover:text-ink"
           >
             <Terminal className="h-3.5 w-3.5" />
-            <span className="whitespace-nowrap">Program input</span>
+            <span className="whitespace-nowrap">{cartridge.inputLabel ?? 'Program input'}</span>
             <span className="text-[10px] text-ink-faint">{stdin.length} chars</span>
             <ChevronDown
               className={cn(
@@ -100,7 +115,7 @@ export function ControllerPane({
                 onChange={(event) => onStdinChange(event.target.value)}
                 spellCheck={false}
                 rows={3}
-                placeholder="Type characters for the program to read..."
+                placeholder={cartridge.inputPlaceholder ?? 'Type characters for the program to read...'}
                 className="w-full resize-y rounded-[3px] border border-line bg-paper px-2.5 py-2 font-mono text-xs text-ink placeholder:text-ink-faint focus:border-signal focus:outline-none"
               />
               <p className="mt-1 text-[10px] text-ink-faint">

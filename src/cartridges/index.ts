@@ -2,20 +2,32 @@ import type {
   AnyLanguageCartridge,
   CartridgeCategory,
 } from '../types/cartridge';
+import { bctCartridge } from './bct';
 import { befungeCartridge } from './befunge';
 import { brainfuckCartridge } from './brainfuck';
 import { deadfishCartridge } from './deadfish';
 import { forthCartridge } from './forth';
+import { lolcodeCartridge } from './lolcode';
+import { minisqlCartridge } from './minisql';
+import { regexCartridge } from './regex';
 import { subleqCartridge } from './subleq';
+import { turingCartridge } from './turing';
 import { ves8Cartridge } from './ves8';
+import { whitespaceCartridge } from './whitespace';
 
 export const cartridges: AnyLanguageCartridge[] = [
   brainfuckCartridge,
   befungeCartridge,
   deadfishCartridge,
+  whitespaceCartridge,
+  lolcodeCartridge,
+  bctCartridge,
   forthCartridge,
   ves8Cartridge,
   subleqCartridge,
+  turingCartridge,
+  minisqlCartridge,
+  regexCartridge,
 ];
 
 export const DEFAULT_CARTRIDGE_ID = brainfuckCartridge.id;

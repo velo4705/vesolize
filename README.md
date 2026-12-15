@@ -72,6 +72,13 @@ The cartridges:
   playfield, direction pointer, string mode, stack, and grid read/write.
 - **Deadfish** (`Accumulators & State Machines`, Esoteric Languages): one
   accumulator, four commands, a reset window, and a history trail.
+- **Whitespace** (`Invisible Lexing + Stack & Heap`, Esoteric Languages):
+  visible [SPC], [TAB], and [LF] overlays in the editor, with a LIFO stack and a
+  key-value heap stage.
+- **LOLCODE** (`Dynamic Variables & Branching`, Esoteric Languages): dynamic
+  variable cards, a decision gate, branches, loops, and a terminal stage.
+- **Bitwise Cyclic Tag** (`FIFO Queues & Bit Streams`, Esoteric Languages): a
+  cyclic program ring above a FIFO data queue.
 - **Forth** (`LIFO Stacks`, Low-level Languages): a data-stack tower,
   return-stack loop frames, and a custom dictionary. It supports arithmetic,
   stack words, `.` output, colon definitions, and `DO ... LOOP`.
@@ -80,6 +87,13 @@ The cartridges:
   program listing.
 - **Subleq** (`Memory Arrays & Program Counters`, Low-level Languages): a
   one-instruction computer where code and data share one memory array.
+- **Turing Machine** (`Finite State Automata`, Low-level Languages): a state
+  graph, transition table, and a bidirectional symbolic tape.
+- **Mini-SQL** (`Relational Table Pipelines`, Low-level Languages): SELECT,
+  WHERE, ORDER BY, projection, and LIMIT over preloaded users and orders tables.
+- **Regex Engine** (`NFA State Graphs & Backtracking`, Low-level Languages): a
+  Thompson NFA matcher with a pattern rail, character strip, and backtracking
+  counter.
 
 The language menu keeps the Esoteric Languages and Low-level Languages groups
 separate.

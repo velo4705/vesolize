@@ -64,134 +64,135 @@ export function Ves8Stage({ state }: Ves8StageProps) {
         )}
       </div>
 
-      <div className="grid min-h-0 flex-1 gap-2.5 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-        <section className="flex min-h-[220px] flex-col border border-line bg-panel p-2.5">
+      <section className="flex h-[180px] shrink-0 flex-col border border-line bg-panel p-2.5">
+        <div className="flex items-center gap-2">
+          <List className="h-3.5 w-3.5 text-ink-faint" />
+          <span className="text-[11px] font-medium text-ink">Program</span>
+          <span className="ml-auto text-[10px] text-ink-faint">
+            {state.program.length} instructions
+          </span>
+        </div>
+
+        <div className="mt-1.5 min-h-0 flex-1 overflow-y-auto pr-1">
+          {state.program.length === 0 ? (
+            <p className="border border-dashed border-line px-2.5 py-3 text-[11px] text-ink-faint">
+              Nothing assembled.
+            </p>
+          ) : (
+            state.program.map((line) => {
+              const active = state.lastInstructionIndex === line.index;
+              const next = state.pc === line.index;
+              return (
+                <div
+                  key={line.index}
+                  className={cn(
+                    'flex items-start gap-2 border-b border-line px-1.5 py-1.5 text-[11px] last:border-b-0',
+                    active
+                      ? 'border-l-2 border-l-signal bg-signal-soft text-signal'
+                      : 'text-ink-soft',
+                  )}
+                >
+                  <span className="w-4 shrink-0 text-[9px] text-ink-faint">{line.index}</span>
+                  {line.label && <span className="text-ochre">{line.label}:</span>}
+                  <span className={cn('min-w-0 flex-1 font-mono', active && 'text-signal')}>
+                    {line.text}
+                  </span>
+                  {next && (
+                    <span className="border border-line px-1 text-[8px] text-ink-faint">pc</span>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </section>
+
+      <div className="grid min-h-0 flex-1 gap-2.5 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+        <section className="flex min-h-[170px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2">
-            <List className="h-3.5 w-3.5 text-ink-faint" />
-            <span className="text-[11px] font-medium text-ink">Program</span>
-            <span className="ml-auto text-[10px] text-ink-faint">
-              {state.program.length} instructions
-            </span>
+            <Cpu className="h-3.5 w-3.5 text-ink-faint" />
+            <span className="text-[11px] font-medium text-ink">Registers</span>
           </div>
 
-          <div className="mt-1.5 min-h-0 flex-1 overflow-y-auto pr-1">
-            {state.program.length === 0 ? (
-              <p className="border border-dashed border-line px-2.5 py-3 text-[11px] text-ink-faint">
-                Nothing assembled.
-              </p>
-            ) : (
-              state.program.map((line) => {
-                const active = state.lastInstructionIndex === line.index;
-                const next = state.pc === line.index;
-                return (
-                  <div
-                    key={line.index}
-                    className={cn(
-                      'flex items-start gap-2 border-b border-line px-1.5 py-1.5 text-[11px] last:border-b-0',
-                      active
-                        ? 'border-l-2 border-l-signal bg-signal-soft text-signal'
-                        : 'text-ink-soft',
-                    )}
-                  >
-                    <span className="w-4 shrink-0 text-[9px] text-ink-faint">{line.index}</span>
-                    {line.label && <span className="text-ochre">{line.label}:</span>}
-                    <span className={cn('min-w-0 flex-1 font-mono', active && 'text-signal')}>
-                      {line.text}
-                    </span>
-                    {next && (
-                      <span className="border border-line px-1 text-[8px] text-ink-faint">pc</span>
-                    )}
-                  </div>
-                );
-              })
-            )}
+          <div className="mt-2 grid flex-1 grid-cols-[1.1fr_0.9fr] gap-px border border-line bg-line">
+            <div className="flex flex-col justify-center bg-paper px-2.5 py-2">
+              <div className="text-[9px] text-ink-faint">accumulator A</div>
+              <div className="mt-0.5 font-mono text-xl font-semibold tabular-nums text-ink">
+                {state.a}
+              </div>
+              <div className="font-mono text-[9px] text-ink-faint">0x{toHex(state.a)}</div>
+            </div>
+            <div className="flex flex-col justify-center bg-paper px-2.5 py-2">
+              <div className="text-[9px] text-ink-faint">program counter</div>
+              <div className="mt-0.5 font-mono text-xl font-semibold tabular-nums text-signal">
+                {state.pc}
+              </div>
+              <div className="text-[9px] text-ink-faint">instruction index</div>
+            </div>
+          </div>
+
+          <div className="mt-2 flex items-center gap-1.5">
+            {flagsOf(state.flags).map((flag) => (
+              <Flag key={flag.letter} letter={flag.letter} on={flag.on} name={flag.name} />
+            ))}
+            <span className="ml-auto text-[9px] text-ink-faint">flags</span>
           </div>
         </section>
 
-        <div className="flex min-h-0 flex-col gap-2.5">
-          <section className="border border-line bg-panel p-2.5">
-            <div className="flex items-center gap-2">
-              <Cpu className="h-3.5 w-3.5 text-ink-faint" />
-              <span className="text-[11px] font-medium text-ink">Registers</span>
-            </div>
+        <section className="flex min-h-[150px] flex-col border border-line bg-panel p-2.5">
+          <div className="flex items-center gap-2">
+            <MemoryStick className="h-3.5 w-3.5 text-ink-faint" />
+            <span className="text-[11px] font-medium text-ink">Memory</span>
+            <span className="ml-auto text-[10px] text-ink-faint">
+              {windowStart} to {windowStart + MEMORY_WINDOW - 1}
+            </span>
+          </div>
 
-            <div className="mt-2 grid grid-cols-[1.1fr_0.9fr] gap-px border border-line bg-line">
-              <div className="bg-paper px-2.5 py-2">
-                <div className="text-[9px] text-ink-faint">accumulator A</div>
-                <div className="mt-0.5 font-mono text-xl font-semibold tabular-nums text-ink">
-                  {state.a}
-                </div>
-                <div className="font-mono text-[9px] text-ink-faint">0x{toHex(state.a)}</div>
-              </div>
-              <div className="bg-paper px-2.5 py-2">
-                <div className="text-[9px] text-ink-faint">program counter</div>
-                <div className="mt-0.5 font-mono text-xl font-semibold tabular-nums text-signal">
-                  {state.pc}
-                </div>
-                <div className="text-[9px] text-ink-faint">instruction index</div>
-              </div>
-            </div>
-
-            <div className="mt-2 flex items-center gap-1.5">
-              {flagsOf(state.flags).map((flag) => (
-                <Flag key={flag.letter} letter={flag.letter} on={flag.on} name={flag.name} />
-              ))}
-              <span className="ml-auto text-[9px] text-ink-faint">flags</span>
-            </div>
-          </section>
-
-          <section className="flex min-h-[150px] flex-1 flex-col border border-line bg-panel p-2.5">
-            <div className="flex items-center gap-2">
-              <MemoryStick className="h-3.5 w-3.5 text-ink-faint" />
-              <span className="text-[11px] font-medium text-ink">Memory</span>
-              <span className="ml-auto text-[10px] text-ink-faint">
-                {windowStart} to {windowStart + MEMORY_WINDOW - 1}
-              </span>
-            </div>
-
-            <div className="mt-1.5 overflow-x-auto">
-              <div
-                className="grid gap-px border border-line bg-line"
-                style={{ gridTemplateColumns: `repeat(${MEMORY_COLUMNS}, minmax(0, 1fr))` }}
-              >
-                {memoryCells.map(({ address, value }) => {
-                  const read = state.lastAction?.readAddress === address;
-                  const written = state.lastAction?.writeAddress === address;
-                  return (
-                    <div
-                      key={address}
+          <div className="mt-1.5 flex min-h-0 flex-1 flex-col">
+            <div
+              className="grid flex-1 gap-px border border-line bg-line"
+              style={{
+                gridTemplateColumns: `repeat(${MEMORY_COLUMNS}, minmax(0, 1fr))`,
+                gridAutoRows: 'minmax(30px, 1fr)',
+              }}
+            >
+              {memoryCells.map(({ address, value }) => {
+                const read = state.lastAction?.readAddress === address;
+                const written = state.lastAction?.writeAddress === address;
+                return (
+                  <div
+                    key={address}
+                    className={cn(
+                      'flex min-w-0 flex-col items-center justify-center px-0.5',
+                      written
+                        ? 'bg-moss text-panel'
+                        : read
+                          ? 'bg-blueprint text-panel'
+                          : 'bg-paper text-ink',
+                    )}
+                    title={`address ${address}, decimal ${value}`}
+                  >
+                    <span
                       className={cn(
-                        'flex h-11 min-w-0 flex-col items-center justify-center px-0.5',
-                        written
-                          ? 'bg-moss text-panel'
-                          : read
-                            ? 'bg-blueprint text-panel'
-                            : 'bg-paper text-ink',
+                        'text-[7px]',
+                        written || read ? 'text-panel' : 'text-ink-faint',
                       )}
-                      title={`address ${address}, decimal ${value}`}
                     >
-                      <span
-                        className={cn(
-                          'font-mono text-[7px]',
-                          written || read ? 'text-panel' : 'text-ink-faint',
-                        )}
-                      >
-                        {address}
-                      </span>
-                      <span className="font-mono text-[11px] tabular-nums">{toHex(value)}</span>
-                    </div>
-                  );
-                })}
-              </div>
+                      {address}
+                    </span>
+                    <span className="font-mono text-[11px] tabular-nums">{toHex(value)}</span>
+                  </div>
+                );
+              })}
             </div>
+          </div>
 
-            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[9px] text-ink-faint">
-              <span className="text-blueprint">read</span>
-              <span className="text-moss">write</span>
-              <span className="ml-auto">anchor {anchor}</span>
-            </div>
-          </section>
-        </div>
+          <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[9px] text-ink-faint">
+            <span className="text-blueprint">read</span>
+            <span className="text-moss">write</span>
+            <span className="ml-auto">anchor {anchor}</span>
+          </div>
+        </section>
       </div>
     </div>
   );

@@ -616,7 +616,7 @@ export function compileForthTrace(
   if (executed >= limit && frames.length > 0) {
     const frame = frames[frames.length - 1];
     const span = frame.instructions[frame.ip]?.span ?? null;
-    const message = `Stopped after ${limit} steps to keep the browser responsive. This program may contain an infinite loop.`;
+    const message = `Stopped at ${limit.toLocaleString()} steps to prevent an infinite loop. Step back or edit to try a different path.`;
     pushStep(span, message, { isHalted: true, error: message });
     return steps;
   }

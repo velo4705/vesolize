@@ -228,6 +228,64 @@ button:not(:disabled):active {
   box-shadow: 0 0 0 1px var(--color-signal);
 }
 
+.cm-ws {
+  font-size: 0;
+  line-height: 0;
+}
+
+.cm-ws::before {
+  display: inline-block;
+  margin: 0 1px;
+  padding: 0 4px;
+  border: 1px solid var(--color-line);
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.3;
+  vertical-align: middle;
+}
+
+.cm-ws-space::before {
+  content: "[SPC]";
+  color: var(--color-blueprint);
+  background: var(--color-paper);
+}
+
+.cm-ws-tab::before {
+  content: "[TAB]";
+  color: var(--color-ochre);
+  background: var(--color-paper);
+}
+
+.cm-ws-lf {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 0 4px;
+  border: 1px solid var(--color-line);
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.3;
+  color: var(--color-ink-faint);
+}
+
+.cm-ws-ignored {
+  color: var(--color-ink-faint);
+  font-style: italic;
+}
+
+.cm-ws > .cm-active-token {
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+
+.cm-ws:has(> .cm-active-token)::before {
+  border-color: var(--color-signal);
+  background: var(--color-signal);
+  color: var(--color-panel);
+}
+
 .cm-bf-move {
   color: var(--color-blueprint);
 }

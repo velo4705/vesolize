@@ -162,13 +162,16 @@ export function SubleqStage({ state }: SubleqStageProps) {
           <div className="mt-2 flex flex-1 flex-col gap-2">
             {state.lastAction && state.a !== null && state.b !== null && state.c !== null ? (
               <>
-                <div className="grid grid-cols-3 gap-px border border-line bg-line">
+                <div className="grid min-h-[72px] flex-1 grid-cols-3 gap-px border border-line bg-line">
                   {[
                     { label: 'a', value: state.a, className: 'text-blueprint' },
                     { label: 'b', value: state.b, className: 'text-moss' },
                     { label: 'c', value: state.c, className: 'text-ochre' },
                   ].map((item) => (
-                    <div key={item.label} className="bg-paper px-2 py-2 text-center">
+                    <div
+                      key={item.label}
+                      className="flex flex-col items-center justify-center bg-paper px-2 py-2 text-center"
+                    >
                       <div className="text-[9px] text-ink-faint">{item.label}</div>
                       <div className={cn('font-mono text-lg tabular-nums', item.className)}>
                         {item.value}
