@@ -64,8 +64,8 @@ export function BrainfuckStage({ state }: BrainfuckStageProps) {
           </span>
         </div>
 
-        <div className="overflow-x-auto p-2.5">
-          <div className="relative min-w-[600px] pt-8">
+        <div className="p-2 sm:p-2.5">
+          <div className="relative w-full pt-8">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute left-0 top-0 h-8 transition-transform duration-200 ease-out"
@@ -88,19 +88,19 @@ export function BrainfuckStage({ state }: BrainfuckStageProps) {
               {cells.map(({ index, value }) => {
                 const active = index === state.pointer;
                 return (
-                  <div key={index} className="min-w-0 px-[2px]">
+                  <div key={index} className="min-w-0 px-px sm:px-[2px]">
                     <div
                       className={
                         active
-                          ? 'flex h-[84px] flex-col items-center justify-between border border-signal bg-signal px-1 py-1.5 text-panel'
-                          : 'flex h-[84px] flex-col items-center justify-between border border-line bg-paper px-1 py-1.5'
+                          ? 'flex h-[72px] flex-col items-center justify-between border border-signal bg-signal px-0.5 py-1 text-panel sm:h-[84px] sm:px-1 sm:py-1.5'
+                          : 'flex h-[72px] flex-col items-center justify-between border border-line bg-paper px-0.5 py-1 sm:h-[84px] sm:px-1 sm:py-1.5'
                       }
                     >
                       <span
                         className={
                           active
-                            ? 'font-mono text-[9px] text-panel'
-                            : 'font-mono text-[9px] text-ink-faint'
+                            ? 'font-mono text-[8px] text-panel sm:text-[9px]'
+                            : 'font-mono text-[8px] text-ink-faint sm:text-[9px]'
                         }
                       >
                         {index}
@@ -109,10 +109,10 @@ export function BrainfuckStage({ state }: BrainfuckStageProps) {
                         key={`${index}-${value}`}
                         className={
                           active
-                            ? 'animate-cell-pop font-mono text-xl font-semibold tabular-nums text-panel'
+                            ? 'animate-cell-pop font-mono text-sm font-semibold tabular-nums text-panel sm:text-xl'
                             : value === 0
-                              ? 'animate-cell-pop font-mono text-xl font-semibold tabular-nums text-ink-faint'
-                              : 'animate-cell-pop font-mono text-xl font-semibold tabular-nums text-ink'
+                              ? 'animate-cell-pop font-mono text-sm font-semibold tabular-nums text-ink-faint sm:text-xl'
+                              : 'animate-cell-pop font-mono text-sm font-semibold tabular-nums text-ink sm:text-xl'
                         }
                       >
                         {value}
@@ -121,8 +121,8 @@ export function BrainfuckStage({ state }: BrainfuckStageProps) {
                         <span
                           className={
                             active
-                              ? 'font-mono text-[9px] text-panel'
-                              : 'font-mono text-[9px] text-ink-faint'
+                              ? 'hidden font-mono text-[9px] text-panel sm:block'
+                              : 'hidden font-mono text-[9px] text-ink-faint sm:block'
                           }
                         >
                           {formatHex(value)}
@@ -130,8 +130,8 @@ export function BrainfuckStage({ state }: BrainfuckStageProps) {
                         <span
                           className={
                             active
-                              ? 'flex h-4 min-w-4 items-center justify-center border border-panel/30 px-1 font-mono text-[9px] text-panel'
-                              : 'flex h-4 min-w-4 items-center justify-center border border-line px-1 font-mono text-[9px] text-ink-soft'
+                              ? 'flex h-3.5 min-w-3.5 items-center justify-center border border-panel/30 px-0.5 font-mono text-[8px] text-panel sm:h-4 sm:min-w-4 sm:px-1 sm:text-[9px]'
+                              : 'flex h-3.5 min-w-3.5 items-center justify-center border border-line px-0.5 font-mono text-[8px] text-ink-soft sm:h-4 sm:min-w-4 sm:px-1 sm:text-[9px]'
                           }
                         >
                           {formatCellAscii(value)}

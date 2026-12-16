@@ -103,8 +103,8 @@ export function TuringStage({ state }: TuringStageProps) {
           </span>
         </div>
 
-        <div className="mt-2 overflow-x-auto pb-1">
-          <div className="min-w-[560px] pt-7">
+        <div className="mt-2 pb-1">
+          <div className="w-full pt-7">
             <div className="relative">
               <div className="pointer-events-none absolute -top-6 left-0 w-[calc(100%/21)]" style={{ transform: `translateX(${HALF_WINDOW * 100}%)` }}>
                 <div className="flex flex-col items-center">
@@ -121,10 +121,10 @@ export function TuringStage({ state }: TuringStageProps) {
                 {cells.map(({ index, symbol, visited }) => {
                   const active = index === state.head;
                   return (
-                    <div key={index} className="min-w-0 px-[2px]">
+                    <div key={index} className="min-w-0 px-px sm:px-[2px]">
                       <div
                         className={cn(
-                          'flex h-14 flex-col items-center justify-between border px-1 py-1',
+                          'flex h-12 flex-col items-center justify-between border px-0.5 py-1 sm:h-14 sm:px-1',
                           active
                             ? 'border-signal bg-signal text-panel'
                             : visited
@@ -142,7 +142,7 @@ export function TuringStage({ state }: TuringStageProps) {
                         </span>
                         <span
                           className={cn(
-                            'font-mono text-base font-semibold',
+                            'font-mono text-sm font-semibold sm:text-base',
                             active
                               ? 'text-panel'
                               : symbol === '_'
@@ -154,7 +154,7 @@ export function TuringStage({ state }: TuringStageProps) {
                         </span>
                         <span
                           className={cn(
-                            'font-mono text-[8px]',
+                            'hidden font-mono text-[8px] sm:block',
                             active ? 'text-panel' : 'text-ink-faint',
                           )}
                         >

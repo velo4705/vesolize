@@ -39,7 +39,7 @@ export function AppHeader({
   const menuRef = useDismissable<HTMLDivElement>(openMenu !== null, () => setOpenMenu(null));
 
   return (
-    <header className="relative z-30 flex shrink-0 flex-wrap items-center gap-3 border-b border-line bg-panel px-3 py-2.5 lg:px-4">
+    <header className="relative z-30 flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-2.5 lg:px-4">
       <div className="flex min-w-0 items-center gap-2.5">
         <div className="grid h-8 w-8 shrink-0 place-items-center border border-ink bg-ink text-sm font-semibold text-panel">
           v
@@ -54,7 +54,10 @@ export function AppHeader({
         </div>
       </div>
 
-      <div ref={menuRef} className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
+      <div
+        ref={menuRef}
+        className="order-3 flex w-full min-w-0 items-center gap-1.5 sm:order-none sm:w-auto"
+      >
         <button
           type="button"
           onClick={() => {
@@ -63,7 +66,7 @@ export function AppHeader({
           }}
           aria-haspopup="dialog"
           aria-expanded={browserOpen}
-          className={triggerClass}
+          className={cn(triggerClass, 'min-w-0 flex-1 sm:flex-none')}
         >
           <Cpu className="h-3.5 w-3.5 shrink-0 text-ink-soft" />
           <span className="max-w-28 truncate">{cartridge.name}</span>
@@ -73,13 +76,13 @@ export function AppHeader({
           <ChevronDown className="h-3.5 w-3.5 shrink-0 text-ink-soft" />
         </button>
 
-        <div className="relative">
+        <div className="relative min-w-0 flex-1 sm:flex-none">
           <button
             type="button"
             onClick={() => setOpenMenu(openMenu === 'examples' ? null : 'examples')}
             aria-haspopup="menu"
             aria-expanded={openMenu === 'examples'}
-            className={cn(triggerClass, openMenu === 'examples' && 'border-ink bg-board')}
+            className={cn(triggerClass, 'w-full', openMenu === 'examples' && 'border-ink bg-board')}
           >
             <Library className="h-3.5 w-3.5 shrink-0 text-ink-soft" />
             <span className="max-w-40 truncate">{activeExample?.title ?? 'Custom program'}</span>
@@ -128,7 +131,9 @@ export function AppHeader({
             </div>
           )}
         </div>
+      </div>
 
+      <div className="ml-auto flex items-center gap-1.5">
         <button
           type="button"
           onClick={onToggleTheme}
