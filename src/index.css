@@ -38,24 +38,24 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-paper: #20241e;
-  --color-board: #11130f;
-  --color-panel: #191c17;
-  --color-panel-strong: #20241d;
-  --color-ink: #e8eadf;
-  --color-ink-soft: #aeb3a5;
-  --color-ink-faint: #878d7e;
-  --color-line: #343a30;
-  --color-line-strong: #4b5244;
-  --color-signal: #ff8a6d;
-  --color-signal-dark: #ffa088;
-  --color-signal-soft: #3a231d;
-  --color-alert-text: #ffb09a;
-  --color-blueprint: #8dc2df;
-  --color-moss: #a3c997;
-  --color-ochre: #e0b264;
-  --color-console: #0d0f0c;
-  --color-console-text: #d7e6c9;
+  --color-paper: #0d0d0d;
+  --color-board: #050505;
+  --color-panel: #080808;
+  --color-panel-strong: #121212;
+  --color-ink: #f2f2f2;
+  --color-ink-soft: #b8b8b8;
+  --color-ink-faint: #8f8f8f;
+  --color-line: #3a3a3a;
+  --color-line-strong: #6e6e6e;
+  --color-signal: #ff5d5d;
+  --color-signal-dark: #ff8a8a;
+  --color-signal-soft: #2b1010;
+  --color-alert-text: #ffb3b3;
+  --color-blueprint: #69a7ff;
+  --color-moss: #62e6a3;
+  --color-ochre: #c9c9c9;
+  --color-console: #050505;
+  --color-console-text: #d6f5d9;
 }
 
 html,
