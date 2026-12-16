@@ -1,0 +1,197 @@
+import { Search, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { getCategoryLabel } from '../cartridges';
+import type { AnyLanguageCartridge, CartridgeDifficulty } from '../types/cartridge';
+import { cn } from '../utils/cn';
+
+interface CartridgeBrowserProps {
+  open: boolean;
+  cartridges: AnyLanguageCartridge[];
+  currentId: string;
+  onSelect: (id: string) => void;
+  onClose: () => void;
+}
+
+type BrowserTab = 'all' | 'esoteric' | 'low-level';
+
+const DIFFICULTY_CLASS: Record<CartridgeDifficulty, string> = {
+  beginner: 'border-moss bg-moss/10 text-moss',
+  intermediate: 'border-ochre bg-ochre/10 text-ochre',
+  'mind-bending': 'border-signal bg-signal-soft text-signal',
+};
+
+export function CartridgeBrowser({
+  open,
+  cartridges,
+  currentId,
+  onSelect,
+  onClose,
+}: CartridgeBrowserProps) {
+  const [query, setQuery] = useState('');
+  const [tab, setTab] = useState<BrowserTab>('all');
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    searchRef.current?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previous;
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const esotericCount = cartridges.filter((item) => item.category === 'esoteric').length;
+  const lowLevelCount = cartridges.filter((item) => item.category === 'low-level').length;
+  const tabs: Array<{ id: BrowserTab; label: string; count: number }> = [
+    { id: 'all', label: 'All', count: cartridges.length },
+    { id: 'esoteric', label: 'Esolangs', count: esotericCount },
+    { id: 'low-level', label: 'Low-level & systems', count: lowLevelCount },
+  ];
+  const needle = query.trim().toLowerCase();
+  const filtered = cartridges.filter((item) => {
+    const inTab = tab === 'all' || item.category === tab;
+    if (!inTab) return false;
+    if (!needle) return true;
+    return [item.name, item.dsaConceptTag, item.summary, item.difficulty]
+      .join(' ')
+      .toLowerCase()
+      .includes(needle);
+  });
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center p-2 sm:p-5">
+      <div className="absolute inset-0 bg-ink/45" onClick={onClose} aria-hidden="true" />
+
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cartridge-browser-title"
+        className="animate-menu-in relative flex max-h-[90vh] w-full max-w-4xl flex-col border border-line bg-panel shadow-[var(--shadow-popover)]"
+      >
+        <header className="flex shrink-0 items-start gap-3 border-b border-line px-3 py-3 sm:px-4">
+          <div className="min-w-0 flex-1">
+            <h2 id="cartridge-browser-title" className="text-[15px] font-semibold text-ink">
+              Cartridge browser
+            </h2>
+            <p className="mt-0.5 text-[10px] text-ink-soft">
+              Search by language or computer-science concept.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close cartridge browser"
+            className="border border-line bg-panel p-1.5 text-ink-soft transition-colors hover:bg-board hover:text-ink"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </header>
+
+        <div className="shrink-0 border-b border-line px-3 py-2.5 sm:px-4">
+          <label className="flex items-center gap-2 border border-line bg-paper px-2 py-1.5 focus-within:border-signal">
+            <Search className="h-3.5 w-3.5 text-ink-faint" />
+            <input
+              ref={searchRef}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search cartridges or concepts..."
+              className="min-w-0 flex-1 bg-transparent text-[12px] text-ink placeholder:text-ink-faint focus:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="Clear search"
+                className="text-ink-faint hover:text-ink"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </label>
+
+          <div className="mt-2 flex flex-wrap gap-1">
+            {tabs.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                aria-pressed={tab === item.id}
+                className={cn(
+                  'border px-2 py-1 text-[10px] transition-colors',
+                  tab === item.id
+                    ? 'border-ink bg-board text-ink'
+                    : 'border-line bg-panel text-ink-soft hover:bg-board hover:text-ink',
+                )}
+              >
+                {item.label} ({item.count})
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto p-2.5 sm:p-3">
+          {filtered.length === 0 ? (
+            <div className="flex min-h-[180px] items-center justify-center border border-dashed border-line px-4 text-center text-[11px] text-ink-faint">
+              No cartridges match "{query}".
+            </div>
+          ) : (
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {filtered.map((item) => {
+                const selected = item.id === currentId;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onSelect(item.id)}
+                    className={cn(
+                      'flex min-h-[128px] flex-col border p-2.5 text-left transition-colors',
+                      selected
+                        ? 'border-signal bg-signal-soft/35'
+                        : 'border-line bg-paper hover:border-line-strong hover:bg-board',
+                    )}
+                  >
+                    <span className="flex items-start gap-2">
+                      <span className="min-w-0 flex-1 text-[12px] font-medium text-ink">
+                        {item.name}
+                      </span>
+                      <span
+                        className={cn(
+                          'shrink-0 border px-1 py-0.5 text-[8px]',
+                          DIFFICULTY_CLASS[item.difficulty],
+                        )}
+                      >
+                        {item.difficulty}
+                      </span>
+                    </span>
+                    <span className="mt-1 text-[9px] text-ink-faint">
+                      {getCategoryLabel(item.category)}
+                    </span>
+                    <span className="mt-1 line-clamp-2 text-[10px] leading-4 text-ink-soft">
+                      {item.dsaConceptTag}
+                    </span>
+                    <span className="mt-auto line-clamp-2 pt-2 text-[9px] leading-4 text-ink-faint">
+                      {item.summary}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-line px-3 py-2 text-[9px] text-ink-faint sm:px-4">
+          <span>{filtered.length} shown</span>
+          <span>Escape closes</span>
+        </footer>
+      </div>
+    </div>
+  );
+}
