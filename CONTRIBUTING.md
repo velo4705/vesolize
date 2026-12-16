@@ -1,6 +1,6 @@
 # Contributing to vesolize
 
-Thanks for helping build the playground. This project is a small React app with a large cartridge catalog, so the best contributions are focused: one machine, one visual fix, or one clear documentation improvement at a time.
+Thanks for helping build the playground. This is a small React app with a large cartridge catalog, so keep changes focused and easy to review.
 
 > Be kind, assume good intent, and keep discussion on the work.
 
@@ -97,7 +97,7 @@ If the language needs a non-CodeMirror surface, implement `CustomEditorComponent
 
 ## Test before shipping
 
-There is no automated test runner in the repository yet, so verify by hand and keep the checklist honest.
+There is no automated test runner in the repository yet. Verify changes by hand with this checklist.
 
 - [ ] `npm run typecheck`
 - [ ] `npm run build`
@@ -119,12 +119,12 @@ There is no automated test runner in the repository yet, so verify by hand and k
 - Prefer flat, ruled panels over stacked cards.
 - Keep motion useful. Animate transforms and opacity, and respect reduced motion.
 - Accessible names matter for icon-only buttons.
-- Keep stage panels full of meaningful content. Empty space should be an intentional empty state, not a stretched blank box.
+- Fill stage panels with meaningful content, and use empty space only for an intentional empty state.
 - Write narration for a smart reader who does not know the language yet.
 
 ## Pull requests
 
-Keep a PR to one idea when possible.
+Keep each PR focused on one idea when possible.
 
 ```text
 feat: add Malbolge cartridge

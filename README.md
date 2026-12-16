@@ -27,7 +27,7 @@ It is a playground for weird machines: a Brainfuck tape, a Forth stack, a Piet c
 write code  ->  compile trace  ->  step the machine  ->  read the narrator  ->  share the URL
 ```
 
-Everything runs in the browser. There is no backend.
+Everything runs in the browser, with no backend.
 
 ## At a glance
 
@@ -143,7 +143,7 @@ interface LanguageCartridge<TState> {
 }
 ```
 
-The important part is `compileTrace`. It runs the program up to a step limit, usually 5000, and returns an array of snapshots. The playback engine only indexes into that array.
+The core is `compileTrace`. It runs the program up to a step limit, usually 5000, and returns an array of snapshots. The playback engine only indexes into that array.
 
 ## Architecture
 
@@ -162,7 +162,7 @@ src/
   App.tsx              playback state and screen composition
 ```
 
-The app shell is a three-part instrument: controller on the left, machine on the right, playback dock below. On mobile the panes stack.
+The app shell has three parts: the controller on the left, the machine on the right, and the playback dock below. On mobile, the panes stack.
 
 ## Playback, themes, and sound
 
@@ -170,7 +170,7 @@ The bottom dock steps, plays, pauses, scrubs, and changes speed from 0.5x to 20x
 
 Typing in the controller recompiles the trace after 200 ms and jumps to the latest executed step. Manual controls take over from there.
 
-The header has three utility controls:
+The header holds three utility controls:
 
 - **Theme**: warm paper or black-dominant dark mode. The choice persists.
 - **Sound**: short Web Audio cues for stepping, play, pause, reset, and halt. Off by default.
