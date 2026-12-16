@@ -2,6 +2,12 @@
   "name": "vesolize",
   "private": true,
   "version": "1.0.0",
+  "license": "MIT",
+  "homepage": "https://velo4705.github.io/vesolize/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/velo4705/vesolize.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

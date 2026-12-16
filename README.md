@@ -1,164 +1,180 @@
-# vesolize
+<p align="center">
+  <img src="public/favicon.svg" width="72" height="72" alt="vesolize logo" />
+</p>
 
-Interactive visual machines for esoteric and low-level languages.
+<h1 align="center">vesolize</h1>
 
-Vesolize turns a program into a timeline you can step through. The code on the
-left is compiled once into execution snapshots, and the machine on the right
-draws the snapshot for the current step. Going backward, scrubbing, or resetting
-is instant because nothing runs twice.
+<p align="center"><strong>Interactive visual machines for esoteric and low-level languages.</strong></p>
 
-## Stack
+<p align="center">
+  <a href="https://velo4705.github.io/vesolize/"><img alt="Live playground" src="https://img.shields.io/badge/playground-live-62e6a3?style=flat-square&labelColor=080808" /></a>
+  <a href="#cartridge-catalog"><img alt="30 cartridges" src="https://img.shields.io/badge/cartridges-30-ff5d5d?style=flat-square&labelColor=080808" /></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-69a7ff?style=flat-square&labelColor=080808" /></a>
+  <a href="https://github.com/velo4705/vesolize/actions/workflows/deploy.yml"><img alt="Deploy status" src="https://github.com/velo4705/vesolize/actions/workflows/deploy.yml/badge.svg" /></a>
+</p>
 
-- React 19, TypeScript, Vite
-- Tailwind CSS v4
-- CodeMirror 6 with custom token-span decorations
-- Lucide icons
-- lz-string for URL sharing
+---
 
-## Development
+## What is this?
+
+Vesolize turns a program into a timeline you can step through.
+
+Code on the left is compiled once into immutable execution snapshots. The machine on the right draws the snapshot for the current step. Going backward, scrubbing, or resetting is instant because nothing runs twice.
+
+It is a playground for weird machines: a Brainfuck tape, a Forth stack, a Piet canvas, a Turing tape, a cache hierarchy, a TCP handshake, and a lot more.
+
+```text
+write code  ->  compile trace  ->  step the machine  ->  read the narrator  ->  share the URL
+```
+
+Everything runs in the browser. There is no backend.
+
+## At a glance
+
+| Area | Detail |
+| --- | --- |
+| Cartridges | **30**, split evenly between Esoteric Languages and Low-level Languages |
+| Difficulty bands | beginner, intermediate, mind-bending |
+| Visual models | tapes, stacks, heaps, grids, queues, page tables, pipelines, state machines |
+| Themes | warm paper and black-dominant dark |
+| Input | mouse, touch, and keyboard shortcuts |
+| Sharing | compressed URL hash, no account needed |
+
+## Quick start
 
 ```bash
 npm install
 npm run dev
 ```
 
-Before shipping:
+Open the local Vite URL. The first cartridge is Brainfuck.
 
-```bash
-npm run typecheck
-npm run build
-npm run preview
-```
+### Scripts
 
-## Deployment
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the Vite dev server |
+| `npm run typecheck` | Run TypeScript across the app and Vite config |
+| `npm run build` | Typecheck and build `dist/` |
+| `npm run preview` | Serve the production build locally |
 
-The site deploys to GitHub Pages through `.github/workflows/deploy.yml`.
-In the repository settings, set Pages to deploy from GitHub Actions. A push to
-`main` builds `dist/` and publishes it.
+## Features
 
-Vite uses `base: './'`, so the build works at a project URL such as
-`https://user.github.io/vesolize/` without hard-coding the repository name.
-`public/.nojekyll` is copied into the build so GitHub Pages serves the Vite
-asset files as-is.
+- **Time-travel debugging**: every step is a precomputed, immutable snapshot.
+- **Live trace**: typing recompiles after 200 ms and jumps to the latest executed step.
+- **Exact spans**: the editor highlights the active character or token, and scrolls it into view.
+- **Cartridge architecture**: each language owns its interpreter and visual stage.
+- **Custom editors**: Piet swaps CodeMirror for a pixel-canvas painter.
+- **Searchable cartridge browser**: filter by language name or CS concept, with category tabs and difficulty badges.
+- **Share links**: `{ lang, code }` is compressed into the URL hash with `lz-string`.
+- **Keyboard-first controls**: play, step, scrub, reset, theme, and sound.
+- **Two themes**: warm drafting paper and a black-dominant dark mode with green, red, and blue highlights.
+- **Optional sound**: short Web Audio cues, off by default.
 
-If the workflow fails at `actions/configure-pages` with `Get Pages site failed`,
-Pages is still set to deploy from a branch. In the repository, open Settings,
-then Pages, then set Build and deployment to GitHub Actions. The Jekyll build
-that GitHub runs for branch-based Pages is not used by this project.
+## Cartridge catalog
 
-Keep only `.github/workflows/deploy.yml` as the Pages workflow. A Jekyll Pages
-workflow publishes the raw repository root, which serves `index.html` with an
-unprocessed `/src/main.tsx` reference and leaves the app on a white screen.
+The selector opens a searchable browser with **All (30)**, **Esolangs (15)**, and **Low-level & systems (15)** tabs.
 
-## Cartridges
+<details>
+<summary><strong>Esoteric Languages</strong> (15 cartridges)</summary>
 
-Each language lives in `src/cartridges/<lang>/` and implements
-`LanguageCartridge` from `src/types/cartridge.ts`:
+| Cartridge | CS concept | Difficulty |
+| --- | --- | --- |
+| [Brainfuck](src/cartridges/brainfuck/) | Arrays & Pointers | `beginner` |
+| [Befunge-93](src/cartridges/befunge/) | 2D Grids & Instruction Pointers | `intermediate` |
+| [Deadfish](src/cartridges/deadfish/) | Accumulators & State Machines | `beginner` |
+| [Whitespace](src/cartridges/whitespace/) | Invisible Lexing + Stack & Heap | `intermediate` |
+| [LOLCODE](src/cartridges/lolcode/) | Dynamic Variables & Branching | `intermediate` |
+| [Bitwise Cyclic Tag](src/cartridges/bct/) | FIFO Queues & Bit Streams | `intermediate` |
+| [Piet](src/cartridges/piet/) | 2D Color Regions & Stack | `intermediate` |
+| [Chef](src/cartridges/chef/) | Multi-Stack Manipulation | `intermediate` |
+| [Fractran](src/cartridges/fractran/) | Prime-Exponent Registers | `intermediate` |
+| [Game of Life](src/cartridges/life/) | 2D Cellular Automata | `beginner` |
+| [Shakespeare](src/cartridges/shakespeare/) | Named Registers & Conditional Jumps | `intermediate` |
+| [ORCA](src/cartridges/orca/) | Spatial Grid & Signal Propagation | `intermediate` |
+| [Malbolge](src/cartridges/malbolge/) | Ternary ALU & Self-Modifying Code | `mind-bending` |
+| [INTERCAL](src/cartridges/intercal/) | Politeness Ratio & Bit Interleaving | `intermediate` |
+| [Velato](src/cartridges/velato/) | Interval Deltas & Stack VM | `intermediate` |
+
+</details>
+
+<details>
+<summary><strong>Low-level Languages & Systems</strong> (15 cartridges)</summary>
+
+| Cartridge | CS concept | Difficulty |
+| --- | --- | --- |
+| [Forth](src/cartridges/forth/) | LIFO Stacks | `intermediate` |
+| [VES-8 Assembly](src/cartridges/ves8/) | Registers, Memory & Control Flow | `intermediate` |
+| [Subleq](src/cartridges/subleq/) | Memory Arrays & Program Counters | `intermediate` |
+| [Turing Machine](src/cartridges/turing/) | Finite State Automata | `beginner` |
+| [Mini-SQL](src/cartridges/minisql/) | Relational Table Pipelines | `beginner` |
+| [Regex Engine](src/cartridges/regex/) | NFA State Graphs & Backtracking | `intermediate` |
+| [Lambda Calculus](src/cartridges/lambda/) | AST Trees & Beta-Reduction | `mind-bending` |
+| [jq Stream](src/cartridges/jq/) | JSON Tree & Pipe Filters | `beginner` |
+| [Logic Gate HDL](src/cartridges/logic/) | Boolean Circuits & Timing | `intermediate` |
+| [L1 Cache Simulator](src/cartridges/cache/) | Memory Hierarchy & LRU Eviction | `intermediate` |
+| [Lexer & Pratt Parser](src/cartridges/parser/) | Tokenization & AST Trees | `intermediate` |
+| [RISC-V RV32I](src/cartridges/riscv/) | 32-Bit RISC Architecture & Pipeline | `intermediate` |
+| [Virtual Memory & TLB](src/cartridges/vmem/) | Page Tables, TLB & Page Faults | `intermediate` |
+| [Mark-and-Sweep GC](src/cartridges/gc/) | Reachability Graphs & Heap GC | `beginner` |
+| [TCP State Machine](src/cartridges/tcp/) | Network Automata & Handshakes | `beginner` |
+
+</details>
+
+## How a cartridge works
+
+Each language is a self-contained folder under `src/cartridges/<lang>/`. It implements `LanguageCartridge` from [`src/types/cartridge.ts`](src/types/cartridge.ts).
 
 ```ts
-compileTrace(code, input?, maxSteps?): ExecutionStep<TState>[]
-StageComponent: React.FC<{ state: TState; output: string }>
+interface LanguageCartridge<TState> {
+  id: string;
+  name: string;
+  category: 'esoteric' | 'low-level' | 'story';
+  difficulty: 'beginner' | 'intermediate' | 'mind-bending';
+  dsaConceptTag: string;
+  summary: string;
+  dsaTakeaway: string;
+  cheatSheet: CheatSheetItem[];
+  concepts?: ConceptNote[];
+  examples: CodeExample[];
+  compileTrace(code: string, input?: string, maxSteps?: number): ExecutionStep<TState>[];
+  StageComponent: React.FC<{ state: TState; output: string }>;
+  CustomEditorComponent?: React.FC<CustomEditorProps>;
+}
 ```
 
-`compileTrace` runs the program up to a step limit (5000 by default) and returns
-immutable snapshots. That is what makes time-travel debugging cheap.
+The important part is `compileTrace`. It runs the program up to a step limit, usually 5000, and returns an array of snapshots. The playback engine only indexes into that array.
 
-The cartridges:
+## Architecture
 
-- **Brainfuck** (`Arrays & Pointers`, Esoteric Languages): a horizontal tape
-  with a sliding pointer arm, min/max visited cells, ASCII and hex previews, and
-  stdin support.
-- **Befunge-93** (`2D Grids & Instruction Pointers`, Esoteric Languages): a 2D
-  playfield, direction pointer, string mode, stack, and grid read/write.
-- **Deadfish** (`Accumulators & State Machines`, Esoteric Languages): one
-  accumulator, four commands, a reset window, and a history trail.
-- **Whitespace** (`Invisible Lexing + Stack & Heap`, Esoteric Languages):
-  visible [SPC], [TAB], and [LF] overlays in the editor, with a LIFO stack and a
-  key-value heap stage.
-- **LOLCODE** (`Dynamic Variables & Branching`, Esoteric Languages): dynamic
-  variable cards, a decision gate, branches, loops, and a terminal stage.
-- **Bitwise Cyclic Tag** (`FIFO Queues & Bit Streams`, Esoteric Languages): a
-  cyclic program ring above a FIFO data queue.
-- **Piet** (`2D Color Regions & Stack`, Esoteric Languages): a pixel-canvas
-  painter with a custom editor, color-transition opcodes, direction pointer,
-  codel chooser, and stack stage.
-- **Chef** (`Multi-Stack Manipulation`, Esoteric Languages): recipe parsing,
-  ingredient jars, numbered mixing bowls, and baking dishes.
-- **Fractran** (`Prime-Exponent Registers`, Esoteric Languages): a fraction
-  program with an integer N and a live prime-factorization register board.
-- **Game of Life** (`2D Cellular Automata`, Esoteric Languages): ASCII and RLE
-  patterns, generations, population, and a hover neighbour inspector.
-- **Shakespeare** (`Named Registers & Conditional Jumps`, Esoteric Languages):
-  character registers, stage directions, dramatic arithmetic, scene jumps, and
-  a theater stage.
-- **ORCA** (`Spatial Grid & Signal Propagation`, Esoteric Languages): a 2D
-  livecoding matrix with clocks, moving letters, counters, adders, generators,
-  bangs, and a port inspector.
-- **Forth** (`LIFO Stacks`, Low-level Languages): a data-stack tower,
-  return-stack loop frames, and a custom dictionary. It supports arithmetic,
-  stack words, `.` output, colon definitions, and `DO ... LOOP`.
-- **VES-8 Assembly** (`Registers, Memory & Control Flow`, Low-level Languages):
-  an 8-bit accumulator machine with memory, flags, labels, branches, and a
-  program listing.
-- **Subleq** (`Memory Arrays & Program Counters`, Low-level Languages): a
-  one-instruction computer where code and data share one memory array.
-- **Turing Machine** (`Finite State Automata`, Low-level Languages): a state
-  graph, transition table, and a bidirectional symbolic tape.
-- **Mini-SQL** (`Relational Table Pipelines`, Low-level Languages): SELECT,
-  WHERE, ORDER BY, projection, and LIMIT over preloaded users and orders tables.
-- **Regex Engine** (`NFA State Graphs & Backtracking`, Low-level Languages): a
-  Thompson NFA matcher with a pattern rail, character strip, and backtracking
-  counter.
-- **Lambda Calculus** (`AST Trees & Beta-Reduction`, Low-level Languages):
-  normal-order beta reduction with alpha-renaming and a live expression tree.
-- **jq Stream** (`JSON Tree & Pipe Filters`, Low-level Languages): JSON pipeline
-  stages with field access, iteration, slicing, select, map, length, and keys.
-- **Logic Gate HDL** (`Boolean Circuits & Timing`, Low-level Languages): a
-  netlist parser with input sequences, gate propagation, DFF state, and a
-  waveform history.
-- **L1 Cache Simulator** (`Memory Hierarchy & LRU Eviction`, Low-level
-  Languages): a set-associative cache with address bit splitting, hit/miss
-  state, evictions, and a hit-rate gauge.
-- **Lexer & Pratt Parser** (`Tokenization & AST Trees`, Low-level Languages):
-  character-level lexing, typed token ribbon, operand and operator stacks, and
-  a bottom-up AST builder.
-- **RISC-V RV32I** (`32-Bit RISC Architecture & Pipeline`, Low-level Languages):
-  an RV32I-style core with ABI registers, word-aligned memory, a pipeline view,
-  branches, calls, returns, and ecall output.
-- **Malbolge** (`Ternary ALU & Self-Modifying Code`, Esoteric Languages): a
-  ternary virtual machine with self-enciphering memory, crazy trit math, and a
-  live mutation grid.
-- **INTERCAL** (`Politeness Ratio & Bit Interleaving`, Esoteric Languages): a
-  politeness gauge, 16-bit variables, mingle/select bit weaving, and Roman
-  numeral output.
-- **Velato** (`Interval Deltas & Stack VM`, Esoteric Languages): a note
-  sequence where intervals from a command root select stack operations, with a
-  piano keyboard and interval map.
-- **Virtual Memory & TLB** (`Page Tables, TLB & Page Faults`, Low-level
-  Languages): a 12-bit address splitter, 2-entry TLB, 16-entry page table,
-  4-frame RAM, disk swap, and a TLB hit-rate gauge.
-- **Mark-and-Sweep GC** (`Reachability Graphs & Heap GC`, Low-level Languages):
-  roots, heap objects, pointer edges, mark stack, sweep steps, and a heap
-  utilization bar.
-- **TCP State Machine** (`Network Automata & Handshakes`, Low-level Languages):
-  client and server state columns, a packet wire with loss and retransmission,
-  and handshake or teardown scripts.
+```text
+src/
+  cartridges/          one folder per language, plus the registry
+    <lang>/
+      index.ts         cartridge metadata, examples, cheat sheet
+      interpreter.ts   compileTrace and machine-state types
+      <Lang>Stage.tsx  visual stage
+  components/          shell, editor, dock, browser, drawer
+  hooks/               theme and sound
+  types/
+    cartridge.ts       shared cartridge contract
+  utils/               sharing, formatting, clipboard
+  App.tsx              playback state and screen composition
+```
 
-The cartridge selector opens a searchable browser with All, Esolangs, and
-Low-level & systems tabs. Every cartridge carries a beginner, intermediate, or
-mind-bending difficulty badge.
+The app shell is a three-part instrument: controller on the left, machine on the right, playback dock below. On mobile the panes stack.
 
-## Playback and live trace
+## Playback, themes, and sound
 
-The bottom dock steps, plays, scrubs, and changes speed. Typing in the controller
-recompiles the trace after 200 ms and jumps to the latest executed step, so an
-edit shows its effect on the machine immediately. Manual transport controls take
-over from there.
+The bottom dock steps, plays, pauses, scrubs, and changes speed from 0.5x to 20x.
 
-The header theme button switches between the light and dark palettes and stores
-the choice in `localStorage`. It uses a View Transition crossfade where the API
-is supported, with an instant fallback. The info drawer also renders cartridge
-concept notes, including the full ASCII reference for Brainfuck.
+Typing in the controller recompiles the trace after 200 ms and jumps to the latest executed step. Manual controls take over from there.
+
+The header has three utility controls:
+
+- **Theme**: warm paper or black-dominant dark mode. The choice persists.
+- **Sound**: short Web Audio cues for stepping, play, pause, reset, and halt. Off by default.
+- **Share**: compress the current cartridge and code into the URL hash.
 
 ## Keyboard shortcuts
 
@@ -169,13 +185,42 @@ concept notes, including the full ASCII reference for Brainfuck.
 | `Home` | Reset to step 0 |
 | `-` / `=` | Speed down or up |
 | `T` | Switch theme |
+| `M` | Mute or unmute sound |
 | `?` | Open the info panel |
 
-Shortcuts are ignored while focus is in the editor, a text field, a slider, a
-menu, or the info panel.
+Shortcuts are ignored while focus is in the editor, a text field, a slider, a menu, or a dialog.
 
 ## Sharing
 
-The Share button compresses `{ lang, code }` with
-`lz-string.compressToEncodedURIComponent` and writes it to the URL hash. Loading
-a page with a valid hash restores the cartridge and code. There is no backend.
+The Share button compresses `{ lang, code }` with `lz-string.compressToEncodedURIComponent` and writes it to the URL hash. Loading a page with a valid hash restores the cartridge and code.
+
+```text
+https://velo4705.github.io/vesolize/#s=...
+```
+
+## Deployment
+
+The site deploys to GitHub Pages through [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
+
+1. In repository settings, open **Pages**.
+2. Set **Build and deployment** to **GitHub Actions**.
+3. Push to `main`.
+
+Vite uses `base: './'`, so the build works at `https://user.github.io/vesolize/` without hard-coding the repository name. `public/.nojekyll` is copied into the build so Pages serves the Vite assets as-is.
+
+<details>
+<summary>Pages troubleshooting</summary>
+
+If the workflow fails at `actions/configure-pages` with `Get Pages site failed`, Pages is still set to deploy from a branch. Set **Settings → Pages → Build and deployment** to **GitHub Actions**.
+
+Keep only `.github/workflows/deploy.yml` as the Pages workflow. A Jekyll Pages workflow publishes the raw repository root, which serves `index.html` with an unprocessed `/src/main.tsx` reference and leaves the app on a white screen.
+
+</details>
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the cartridge checklist, project map, test pass, and pull request notes.
+
+## License
+
+[MIT](LICENSE) © 2026 velo4705

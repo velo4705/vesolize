@@ -15,6 +15,7 @@ import type { ExecutionStep } from './types/cartridge';
 import { copyText } from './utils/clipboard';
 import { parseShareHash, shareHash } from './utils/shareUrl';
 import { useTheme } from './hooks/useTheme';
+import { useSoundEffects } from './hooks/useSoundEffects';
 
 export default function App() {
   const [initial] = useState(() => {
@@ -44,6 +45,16 @@ export default function App() {
   const [infoOpen, setInfoOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const { theme, toggleTheme } = useTheme();
+  const {
+    soundEnabled,
+    toggleSound,
+    playStep,
+    playStepBack,
+    playStart,
+    playPause,
+    playReset,
+    playHalt,
+  } = useSoundEffects();
   const liveTypingRef = useRef(false);
 
   const activeExample = cartridge.examples.find((example) => example.code === code) ?? null;
@@ -80,6 +91,7 @@ export default function App() {
     if (!isPlaying) return;
     if (currentIndex >= steps.length - 1) {
       setIsPlaying(false);
+      playHalt();
       return;
     }
 
@@ -155,25 +167,32 @@ export default function App() {
 
   const handleTogglePlay = () => {
     if (isPlaying) {
+      playPause();
       setIsPlaying(false);
       return;
     }
 
+    playStart();
     if (currentIndex >= steps.length - 1) setCurrentIndex(0);
     setIsPlaying(true);
   };
 
   const handleStepBack = () => {
+    playStepBack();
     setIsPlaying(false);
     setCurrentIndex((index) => Math.max(0, index - 1));
   };
 
   const handleStepForward = () => {
+    const next = steps[Math.min(steps.length - 1, currentIndex + 1)];
+    if (next?.isHalted || next?.error) playHalt();
+    else playStep();
     setIsPlaying(false);
     setCurrentIndex((index) => Math.min(steps.length - 1, index + 1));
   };
 
   const handleReset = () => {
+    playReset();
     setIsPlaying(false);
     setCurrentIndex(0);
   };
@@ -189,7 +208,7 @@ export default function App() {
       );
       if (inEditable) return;
 
-      if (event.repeat && [' ', 't', 'T', '?'].includes(event.key)) return;
+      if (event.repeat && [' ', 't', 'T', '?', 'm', 'M'].includes(event.key)) return;
 
       if (event.key === ' ') {
         if (target?.closest('button, a, [role="button"], [role="menuitem"]')) return;
@@ -228,6 +247,12 @@ export default function App() {
         return;
       }
 
+      if (event.key.toLowerCase() === 'm') {
+        event.preventDefault();
+        toggleSound();
+        return;
+      }
+
       if (event.key.toLowerCase() === 't') {
         event.preventDefault();
         toggleTheme();
@@ -252,9 +277,11 @@ export default function App() {
           cartridges={cartridges}
           activeExample={activeExample}
           theme={theme}
+          soundEnabled={soundEnabled}
           onLanguageChange={handleLanguageChange}
           onExampleChange={handleExampleChange}
           onToggleTheme={toggleTheme}
+          onToggleSound={toggleSound}
           onInfo={() => setInfoOpen(true)}
           onShare={handleShare}
         />

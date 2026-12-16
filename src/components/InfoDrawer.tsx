@@ -189,6 +189,7 @@ export function InfoDrawer({ open, cartridge, onClose, onTrySnippet }: InfoDrawe
                 ['Home', 'Reset to step 0'],
                 ['- / =', 'Speed down or up'],
                 ['T', 'Switch theme'],
+                ['M', 'Mute or unmute sound'],
                 ['?', 'Open this panel'],
               ].map(([key, action]) => (
                 <div key={key} className="flex items-center gap-2 text-[11px] text-ink-soft">

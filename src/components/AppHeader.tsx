@@ -1,4 +1,15 @@
-import { Check, ChevronDown, Cpu, Info, Library, Moon, Share2, Sun } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  Cpu,
+  Info,
+  Library,
+  Moon,
+  Share2,
+  Sun,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import { useState } from 'react';
 import type { AnyLanguageCartridge, CodeExample } from '../types/cartridge';
 import type { Theme } from '../hooks/useTheme';
@@ -11,9 +22,11 @@ interface AppHeaderProps {
   cartridges: AnyLanguageCartridge[];
   activeExample: CodeExample | null;
   theme: Theme;
+  soundEnabled: boolean;
   onLanguageChange: (id: string) => void;
   onExampleChange: (id: string) => void;
   onToggleTheme: () => void;
+  onToggleSound: () => void;
   onInfo: () => void;
   onShare: () => void;
 }
@@ -31,6 +44,8 @@ export function AppHeader({
   onLanguageChange,
   onExampleChange,
   onToggleTheme,
+  soundEnabled,
+  onToggleSound,
   onInfo,
   onShare,
 }: AppHeaderProps) {
@@ -143,6 +158,17 @@ export function AppHeader({
           className="flex h-8 w-8 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
         >
           {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggleSound}
+          aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+          aria-keyshortcuts="M"
+          title={`${soundEnabled ? 'Mute sound effects' : 'Enable sound effects'} (M)`}
+          className="flex h-8 w-8 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
+        >
+          {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
         </button>
 
         <button
