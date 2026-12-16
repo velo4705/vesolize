@@ -6,6 +6,7 @@ export const forthCartridge: LanguageCartridge<ForthMachineState> = {
   id: 'forth',
   name: 'Forth',
   category: 'low-level',
+  difficulty: 'intermediate',
   dsaConceptTag: 'LIFO Stacks',
   summary:
     'Forth is a stack machine: numbers go on a data stack, and words work on the top items. You can also define new words, and DO ... LOOP gives you counted repetition.',

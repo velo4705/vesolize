@@ -6,6 +6,7 @@ export const regexCartridge: LanguageCartridge<RegexMachineState> = {
   id: 'regex',
   name: 'Regex Engine',
   category: 'low-level',
+  difficulty: 'intermediate',
   dsaConceptTag: 'NFA State Graphs & Backtracking',
   summary:
     'A regex engine matches a pattern against a string by exploring states and backing out of dead ends. This one compiles the pattern to a small NFA and runs it with a backtracking stack.',

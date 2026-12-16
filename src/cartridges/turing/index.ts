@@ -6,6 +6,7 @@ export const turingCartridge: LanguageCartridge<TuringMachineState> = {
   id: 'turing',
   name: 'Turing Machine',
   category: 'low-level',
+  difficulty: 'beginner',
   dsaConceptTag: 'Finite State Automata',
   summary:
     'A Turing machine has an unbounded tape, a head, and a finite set of states. Each rule says what to write, which way to move, and which state comes next.',

@@ -6,6 +6,7 @@ export const minisqlCartridge: LanguageCartridge<MiniSqlMachineState> = {
   id: 'minisql',
   name: 'Mini-SQL',
   category: 'low-level',
+  difficulty: 'beginner',
   dsaConceptTag: 'Relational Table Pipelines',
   summary:
     'Mini-SQL runs a small SELECT pipeline over two in-memory tables. Rows move through loading, filtering, sorting, column projection, and a limit.',

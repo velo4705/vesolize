@@ -9,6 +9,7 @@ export const lambdaCartridge: LanguageCartridge<LambdaMachineState> = {
   id: 'lambda',
   name: 'Lambda Calculus',
   category: 'low-level',
+  difficulty: 'mind-bending',
   dsaConceptTag: 'AST Trees & Beta-Reduction',
   summary:
     'Lambda calculus has only variables, functions, and application. Computation is beta reduction: replace a parameter with its argument inside the function body.',

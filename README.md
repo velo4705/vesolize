@@ -86,6 +86,14 @@ The cartridges:
   ingredient jars, numbered mixing bowls, and baking dishes.
 - **Fractran** (`Prime-Exponent Registers`, Esoteric Languages): a fraction
   program with an integer N and a live prime-factorization register board.
+- **Game of Life** (`2D Cellular Automata`, Esoteric Languages): ASCII and RLE
+  patterns, generations, population, and a hover neighbour inspector.
+- **Shakespeare** (`Named Registers & Conditional Jumps`, Esoteric Languages):
+  character registers, stage directions, dramatic arithmetic, scene jumps, and
+  a theater stage.
+- **ORCA** (`Spatial Grid & Signal Propagation`, Esoteric Languages): a 2D
+  livecoding matrix with clocks, moving letters, counters, adders, generators,
+  bangs, and a port inspector.
 - **Forth** (`LIFO Stacks`, Low-level Languages): a data-stack tower,
   return-stack loop frames, and a custom dictionary. It supports arithmetic,
   stack words, `.` output, colon definitions, and `DO ... LOOP`.
@@ -108,9 +116,37 @@ The cartridges:
 - **Logic Gate HDL** (`Boolean Circuits & Timing`, Low-level Languages): a
   netlist parser with input sequences, gate propagation, DFF state, and a
   waveform history.
+- **L1 Cache Simulator** (`Memory Hierarchy & LRU Eviction`, Low-level
+  Languages): a set-associative cache with address bit splitting, hit/miss
+  state, evictions, and a hit-rate gauge.
+- **Lexer & Pratt Parser** (`Tokenization & AST Trees`, Low-level Languages):
+  character-level lexing, typed token ribbon, operand and operator stacks, and
+  a bottom-up AST builder.
+- **RISC-V RV32I** (`32-Bit RISC Architecture & Pipeline`, Low-level Languages):
+  an RV32I-style core with ABI registers, word-aligned memory, a pipeline view,
+  branches, calls, returns, and ecall output.
+- **Malbolge** (`Ternary ALU & Self-Modifying Code`, Esoteric Languages): a
+  ternary virtual machine with self-enciphering memory, crazy trit math, and a
+  live mutation grid.
+- **INTERCAL** (`Politeness Ratio & Bit Interleaving`, Esoteric Languages): a
+  politeness gauge, 16-bit variables, mingle/select bit weaving, and Roman
+  numeral output.
+- **Velato** (`Interval Deltas & Stack VM`, Esoteric Languages): a note
+  sequence where intervals from a command root select stack operations, with a
+  piano keyboard and interval map.
+- **Virtual Memory & TLB** (`Page Tables, TLB & Page Faults`, Low-level
+  Languages): a 12-bit address splitter, 2-entry TLB, 16-entry page table,
+  4-frame RAM, disk swap, and a TLB hit-rate gauge.
+- **Mark-and-Sweep GC** (`Reachability Graphs & Heap GC`, Low-level Languages):
+  roots, heap objects, pointer edges, mark stack, sweep steps, and a heap
+  utilization bar.
+- **TCP State Machine** (`Network Automata & Handshakes`, Low-level Languages):
+  client and server state columns, a packet wire with loss and retransmission,
+  and handshake or teardown scripts.
 
-The language menu keeps the Esoteric Languages and Low-level Languages groups
-separate.
+The cartridge selector opens a searchable browser with All, Esolangs, and
+Low-level & systems tabs. Every cartridge carries a beginner, intermediate, or
+mind-bending difficulty badge.
 
 ## Playback and live trace
 

@@ -68,6 +68,7 @@ export const pietCartridge: LanguageCartridge<PietMachineState> = {
   id: 'piet',
   name: 'Piet',
   category: 'esoteric',
+  difficulty: 'intermediate',
   dsaConceptTag: '2D Color Regions & Stack',
   summary:
     'Piet is a 2D language painted as pixel art. The instruction pointer moves between color blocks, and the hue and lightness change between blocks chooses the next opcode.',

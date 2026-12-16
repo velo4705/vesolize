@@ -88,6 +88,7 @@ export const chefCartridge: LanguageCartridge<ChefMachineState> = {
   id: 'chef',
   name: 'Chef',
   category: 'esoteric',
+  difficulty: 'intermediate',
   dsaConceptTag: 'Multi-Stack Manipulation',
   summary:
     'Chef is a language shaped like a recipe. Ingredients become values, mixing bowls are stacks, and the method manipulates them before the dishes are baked into output.',

@@ -57,6 +57,7 @@ export interface ConceptNote {
 }
 
 export type CartridgeCategory = 'esoteric' | 'low-level' | 'story';
+export type CartridgeDifficulty = 'beginner' | 'intermediate' | 'mind-bending';
 
 export interface CustomEditorProps {
   code: string;
@@ -68,6 +69,7 @@ export interface LanguageCartridge<TState = unknown> {
   id: string;
   name: string;
   category: CartridgeCategory;
+  difficulty: CartridgeDifficulty;
   /** e.g. "Arrays & Pointers", "LIFO Stacks", "2D Matrix & Stack" */
   dsaConceptTag: string;
   /** Two-sentence plain-English overview of the starting machine. */

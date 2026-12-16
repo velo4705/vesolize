@@ -11,6 +11,7 @@ export const fractranCartridge: LanguageCartridge<FractranMachineState> = {
   id: 'fractran',
   name: 'Fractran',
   category: 'esoteric',
+  difficulty: 'intermediate',
   dsaConceptTag: 'Prime-Exponent Registers',
   summary:
     'Fractran is a whole program made of fractions. Starting from an integer N, it repeatedly multiplies by the first fraction that keeps the result an integer, and stops when none can.',

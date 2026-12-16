@@ -33,6 +33,7 @@ export const logicCartridge: LanguageCartridge<LogicMachineState> = {
   id: 'logic',
   name: 'Logic Gate HDL',
   category: 'low-level',
+  difficulty: 'intermediate',
   dsaConceptTag: 'Boolean Circuits & Timing',
   summary:
     'Logic Gate HDL is a tiny netlist language. You declare inputs, wire gates together, and clock the circuit so signals propagate cycle by cycle.',

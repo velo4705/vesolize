@@ -6,6 +6,7 @@ export const ves8Cartridge: LanguageCartridge<Ves8MachineState> = {
   id: 'ves8',
   name: 'VES-8 Assembly',
   category: 'low-level',
+  difficulty: 'intermediate',
   dsaConceptTag: 'Registers, Memory & Control Flow',
   summary:
     'VES-8 Assembly is a small 8-bit machine with one accumulator, 256 bytes of memory, a program counter, and three flags. Instructions load, store, add, subtract, compare, branch, print, and halt.',

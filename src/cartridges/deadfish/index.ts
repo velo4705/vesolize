@@ -6,6 +6,7 @@ export const deadfishCartridge: LanguageCartridge<DeadfishMachineState> = {
   id: 'deadfish',
   name: 'Deadfish',
   category: 'esoteric',
+  difficulty: 'beginner',
   dsaConceptTag: 'Accumulators & State Machines',
   summary:
     'Deadfish has one accumulator and four commands. Each command changes the number, and the o command prints it.',

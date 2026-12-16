@@ -6,10 +6,10 @@ import { InfoDrawer } from './components/InfoDrawer';
 import { MachinePane } from './components/MachinePane';
 import { PlaybackDock } from './components/PlaybackDock';
 import {
+  cartridges,
   DEFAULT_CARTRIDGE_ID,
   findCartridge,
   getCartridge,
-  getLanguageGroups,
 } from './cartridges';
 import type { ExecutionStep } from './types/cartridge';
 import { copyText } from './utils/clipboard';
@@ -46,7 +46,6 @@ export default function App() {
   const { theme, toggleTheme } = useTheme();
   const liveTypingRef = useRef(false);
 
-  const languageGroups = getLanguageGroups();
   const activeExample = cartridge.examples.find((example) => example.code === code) ?? null;
   const currentStep = steps[Math.min(currentIndex, steps.length - 1)] ?? steps[0];
   const previousOutput = currentIndex > 0 ? (steps[currentIndex - 1]?.output ?? '') : '';
@@ -182,7 +181,7 @@ export default function App() {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
-      if (infoOpen || document.querySelector('[role="menu"]')) return;
+      if (infoOpen || document.querySelector('[role="menu"], [role="dialog"]')) return;
 
       const target = event.target as HTMLElement | null;
       const inEditable = target?.closest(
@@ -250,7 +249,7 @@ export default function App() {
       <div className="flex flex-1 flex-col border-line bg-panel sm:border lg:min-h-0 lg:overflow-hidden">
         <AppHeader
           cartridge={cartridge}
-          languageGroups={languageGroups}
+          cartridges={cartridges}
           activeExample={activeExample}
           theme={theme}
           onLanguageChange={handleLanguageChange}

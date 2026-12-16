@@ -60,6 +60,7 @@ export const whitespaceCartridge: LanguageCartridge<WhitespaceMachineState> = {
   id: 'whitespace',
   name: 'Whitespace',
   category: 'esoteric',
+  difficulty: 'intermediate',
   dsaConceptTag: 'Invisible Lexing + Stack & Heap',
   summary:
     'Whitespace uses only spaces, tabs, and line feeds as code. Everything else is a comment, so the program is invisible until you visualize the whitespace.',

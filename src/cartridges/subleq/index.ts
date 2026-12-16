@@ -6,6 +6,7 @@ export const subleqCartridge: LanguageCartridge<SubleqMachineState> = {
   id: 'subleq',
   name: 'Subleq',
   category: 'low-level',
+  difficulty: 'intermediate',
   dsaConceptTag: 'Memory Arrays & Program Counters',
   summary:
     'Subleq is a one-instruction computer. Each instruction subtracts one memory cell from another, and the result decides whether execution branches.',

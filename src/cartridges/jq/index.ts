@@ -20,6 +20,7 @@ export const jqCartridge: LanguageCartridge<JqMachineState> = {
   id: 'jq',
   name: 'jq Stream',
   category: 'low-level',
+  difficulty: 'beginner',
   dsaConceptTag: 'JSON Tree & Pipe Filters',
   summary:
     'jq filters transform JSON through a pipeline. Each stage receives the output of the one before it, and stages like select and map can fan out or filter values.',

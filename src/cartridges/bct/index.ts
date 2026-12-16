@@ -6,6 +6,7 @@ export const bctCartridge: LanguageCartridge<BctMachineState> = {
   id: 'bct',
   name: 'Bitwise Cyclic Tag',
   category: 'esoteric',
+  difficulty: 'intermediate',
   dsaConceptTag: 'FIFO Queues & Bit Streams',
   summary:
     'Bitwise Cyclic Tag has two bit queues: a program that repeats forever and a data queue that it edits. Each tick reads one program bit, drops one data bit, and sometimes appends another program bit to the data.',
