@@ -16,6 +16,7 @@ import type { Theme } from '../hooks/useTheme';
 import { cn } from '../utils/cn';
 import { useDismissable } from '../hooks/useDismissable';
 import { CartridgeBrowser } from './CartridgeBrowser';
+import { BrandMark } from './BrandMark';
 
 interface AppHeaderProps {
   cartridge: AnyLanguageCartridge;
@@ -56,12 +57,10 @@ export function AppHeader({
   return (
     <header className="relative z-30 flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-2.5 lg:px-4">
       <div className="flex min-w-0 items-center gap-2.5">
-        <div className="grid h-8 w-8 shrink-0 place-items-center border border-ink bg-ink text-sm font-semibold text-panel">
-          v
-        </div>
+        <BrandMark className="h-9 w-9 text-ink" />
         <div className="min-w-0">
-          <h1 className="truncate text-[19px] font-semibold leading-none tracking-[-0.03em] text-ink">
-            v<span className="text-signal">ESO</span>lize
+          <h1 className="truncate text-[20px] font-semibold leading-none tracking-[-0.045em] text-ink">
+            vesolize
           </h1>
           <p className="mt-1 hidden text-[10px] leading-none text-ink-soft sm:block">
             code as a controller

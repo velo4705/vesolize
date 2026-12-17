@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/favicon.svg" width="72" height="72" alt="vesolize logo" />
+  <img src="public/logo-mark.svg" width="72" height="72" alt="vesolize logo" />
 </p>
 
 <h1 align="center">vesolize</h1>
