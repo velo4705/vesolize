@@ -63,6 +63,7 @@ Open the local Vite URL. The first cartridge is Brainfuck.
 - **Time-travel debugging**: every step is a precomputed, immutable snapshot.
 - **Live trace**: typing recompiles after 200 ms and jumps to the latest executed step.
 - **Exact spans**: the editor highlights the active character or token, and scrolls it into view.
+- **Run log**: every step with its narration, active token, output delta, status, and an expandable machine-state snapshot.
 - **Cartridge architecture**: each language owns its interpreter and visual stage.
 - **Custom editors**: Piet swaps CodeMirror for a pixel-canvas painter.
 - **Searchable cartridge browser**: filter by language name or CS concept, with category tabs and difficulty badges.
@@ -169,6 +170,8 @@ The app shell has three parts: the controller on the left, the machine on the ri
 The bottom dock steps, plays, pauses, scrubs, and changes speed from 0.5x to 20x.
 
 Typing in the controller recompiles the trace after 200 ms and jumps to the latest executed step. Manual controls take over from there.
+
+The machine header switches between **Machine** and **Run log**. The log lists every step with its narration, active token, output delta, halt or error status, and a machine snapshot you can expand. Use **go to step** to jump the playback position, or **copy log** to export the narration as text.
 
 The header holds three utility controls:
 

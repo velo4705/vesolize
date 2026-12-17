@@ -172,6 +172,11 @@ button:not(:disabled):active {
   min-height: 0;
 }
 
+.log-row-wrap {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 92px;
+}
+
 .deck-range {
   appearance: none;
   -webkit-appearance: none;

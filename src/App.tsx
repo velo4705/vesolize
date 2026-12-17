@@ -296,7 +296,18 @@ export default function App() {
             onCodeChange={handleCodeChange}
             onStdinChange={handleStdinChange}
           />
-          <MachinePane cartridge={cartridge} step={currentStep} previousOutput={previousOutput} />
+          <MachinePane
+            cartridge={cartridge}
+            step={currentStep}
+            steps={steps}
+            currentIndex={currentIndex}
+            code={code}
+            previousOutput={previousOutput}
+            onSelectStep={(index) => {
+              setIsPlaying(false);
+              setCurrentIndex(index);
+            }}
+          />
         </main>
 
         <PlaybackDock
