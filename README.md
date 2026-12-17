@@ -2,9 +2,9 @@
   <img src="public/logo-mark.svg" width="72" height="72" alt="vesolize logo" />
 </p>
 
-<h1 align="center">vesolize</h1>
+<h1 align="center">Vesolize</h1>
 
-<p align="center"><strong>Interactive visual machines for esoteric and low-level languages.</strong></p>
+<p align="center"><strong>An Online Compiler and Visualizer for Esolang and Low-level Systems</strong></p>
 
 <p align="center">
   <a href="https://velo4705.github.io/vesolize/"><img alt="Live playground" src="https://img.shields.io/badge/playground-live-62e6a3?style=flat-square&labelColor=080808" /></a>
@@ -17,60 +17,26 @@
 
 ## What is this?
 
-Vesolize turns a program into a timeline you can step through.
+Troubled by the troublesome syntax of Esolangs and the confusion of Low-level System languages? Vesolize clears that by enabling Visualization of machines on how the code really works, step-by-step.
 
-Code on the left is compiled once into immutable execution snapshots. The machine on the right draws the snapshot for the current step. Going backward, scrubbing, or resetting is instant because nothing runs twice.
+Vesolize (ESOlang VisuaLIZEr) is an Online Playground containing 15+ Languages (and still updating...) of covered step-by-step visualizations according to its code. Visualizations can be of Weird machines such as a 1D pointer array (Brainfuck), A colour palette (Piet), or a regular stack (Forth), and so on.
 
-It is a playground for weird machines: a Brainfuck tape, a Forth stack, a Piet canvas, a Turing tape, a cache hierarchy, a TCP handshake, and a lot more.
-
-```text
-write code  ->  compile trace  ->  step the machine  ->  read the narrator  ->  share the URL
-```
-
-Everything runs in the browser, with no backend.
-
-## At a glance
-
-| Area | Detail |
-| --- | --- |
-| Cartridges | **30**, split evenly between Esoteric Languages and Low-level Languages |
-| Difficulty bands | beginner, intermediate, mind-bending |
-| Visual models | tapes, stacks, heaps, grids, queues, page tables, pipelines, state machines |
-| Themes | warm paper and black-dominant dark |
-| Input | mouse, touch, and keyboard shortcuts |
-| Sharing | compressed URL hash, no account needed |
-
-## Quick start
-
-```bash
-npm install
-npm run dev
-```
-
-Open the local Vite URL. The first cartridge is Brainfuck.
-
-### Scripts
-
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start the Vite dev server |
-| `npm run typecheck` | Run TypeScript across the app and Vite config |
-| `npm run build` | Typecheck and build `dist/` |
-| `npm run preview` | Serve the production build locally |
+Everything is simple as in coding from a side editor, and observing the changes live on the machine itself. The user can replay the entire thing, speed up, step forward/backward and much more.
 
 ## Features
 
-- **Time-travel debugging**: every step is a precomputed, immutable snapshot.
-- **Live trace**: typing recompiles after 200 ms and jumps to the latest executed step.
-- **Exact spans**: the editor highlights the active character or token, and scrolls it into view.
-- **Run log**: every step with its narration, active token, output delta, status, and an expandable machine-state snapshot.
-- **Cartridge architecture**: each language owns its interpreter and visual stage.
-- **Custom editors**: Piet swaps CodeMirror for a pixel-canvas painter.
-- **Searchable cartridge browser**: filter by language name or CS concept, with category tabs and difficulty badges.
-- **Share links**: `{ lang, code }` is compressed into the URL hash with `lz-string`.
-- **Keyboard-first controls**: play, step, scrub, reset, theme, and sound.
-- **Two themes**: warm drafting paper and a black-dominant dark mode with green, red, and blue highlights.
-- **Optional sound**: short Web Audio cues, off by default.
+- **Languages**: 15+ Languages available to discover behind the scenes.
+- **Narrator**: To Narrate the step-by-step process.
+- **Difficulties**: It's not a game :P. Difficulties can be of:
+    - **Beginner** (Easy to know of)
+    - **Intermediate** (Needs time to understand)
+    - **Mind-Bending** (Still confusing to understand)
+- **Logs**: Check the logs what narration has saved to read for.
+- **Controller**: Play, Step, Speed up, etc.
+- **Share**: Shareable Links to provide users to test your code.
+- **Info**: Helpful reference for syntaxes, keywords and other stuff for each language.
+- **Examples**: Test Examples to see how they work with Machines, before you try them.
+- **Input**: Useful for Some Esolangs/Languages.
 
 ## Cartridge catalog
 
@@ -122,63 +88,6 @@ The selector opens a searchable browser with **All (30)**, **Esolangs (15)**, an
 
 </details>
 
-## How a cartridge works
-
-Each language is a self-contained folder under `src/cartridges/<lang>/`. It implements `LanguageCartridge` from [`src/types/cartridge.ts`](src/types/cartridge.ts).
-
-```ts
-interface LanguageCartridge<TState> {
-  id: string;
-  name: string;
-  category: 'esoteric' | 'low-level' | 'story';
-  difficulty: 'beginner' | 'intermediate' | 'mind-bending';
-  dsaConceptTag: string;
-  summary: string;
-  dsaTakeaway: string;
-  cheatSheet: CheatSheetItem[];
-  concepts?: ConceptNote[];
-  examples: CodeExample[];
-  compileTrace(code: string, input?: string, maxSteps?: number): ExecutionStep<TState>[];
-  StageComponent: React.FC<{ state: TState; output: string }>;
-  CustomEditorComponent?: React.FC<CustomEditorProps>;
-}
-```
-
-The core is `compileTrace`. It runs the program up to a step limit, usually 5000, and returns an array of snapshots. The playback engine only indexes into that array.
-
-## Architecture
-
-```text
-src/
-  cartridges/          one folder per language, plus the registry
-    <lang>/
-      index.ts         cartridge metadata, examples, cheat sheet
-      interpreter.ts   compileTrace and machine-state types
-      <Lang>Stage.tsx  visual stage
-  components/          shell, editor, dock, browser, drawer
-  hooks/               theme and sound
-  types/
-    cartridge.ts       shared cartridge contract
-  utils/               sharing, formatting, clipboard
-  App.tsx              playback state and screen composition
-```
-
-The app shell has three parts: the controller on the left, the machine on the right, and the playback dock below. On mobile, the panes stack.
-
-## Playback, themes, and sound
-
-The bottom dock steps, plays, pauses, scrubs, and changes speed from 0.5x to 20x.
-
-Typing in the controller recompiles the trace after 200 ms and jumps to the latest executed step. Manual controls take over from there.
-
-The machine header switches between **Machine** and **Run log**. The log lists every step with its narration, active token, output delta, halt or error status, and a machine snapshot you can expand. Use **go to step** to jump the playback position, or **copy log** to export the narration as text.
-
-The header holds three utility controls:
-
-- **Theme**: warm paper or black-dominant dark mode. The choice persists.
-- **Sound**: short Web Audio cues for stepping, play, pause, reset, and halt. Off by default.
-- **Share**: compress the current cartridge and code into the URL hash.
-
 ## Keyboard shortcuts
 
 | Key | Action |
@@ -191,39 +100,11 @@ The header holds three utility controls:
 | `M` | Mute or unmute sound |
 | `?` | Open the info panel |
 
-Shortcuts are ignored while focus is in the editor, a text field, a slider, a menu, or a dialog.
-
-## Sharing
-
-The Share button compresses `{ lang, code }` with `lz-string.compressToEncodedURIComponent` and writes it to the URL hash. Loading a page with a valid hash restores the cartridge and code.
-
-```text
-https://velo4705.github.io/vesolize/#s=...
-```
-
-## Deployment
-
-The site deploys to GitHub Pages through [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
-
-1. In repository settings, open **Pages**.
-2. Set **Build and deployment** to **GitHub Actions**.
-3. Push to `main`.
-
-Vite uses `base: './'`, so the build works at `https://user.github.io/vesolize/` without hard-coding the repository name. `public/.nojekyll` is copied into the build so Pages serves the Vite assets as-is.
-
-<details>
-<summary>Pages troubleshooting</summary>
-
-If the workflow fails at `actions/configure-pages` with `Get Pages site failed`, Pages is still set to deploy from a branch. Set **Settings → Pages → Build and deployment** to **GitHub Actions**.
-
-Keep only `.github/workflows/deploy.yml` as the Pages workflow. A Jekyll Pages workflow publishes the raw repository root, which serves `index.html` with an unprocessed `/src/main.tsx` reference and leaves the app on a white screen.
-
-</details>
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) for the cartridge checklist, project map, test pass, and pull request notes.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) if you want to be welcome as an incoming contributor.
 
 ## License
 
-[MIT](LICENSE) © 2026 velo4705
+[MIT](LICENSE)
