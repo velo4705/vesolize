@@ -28,6 +28,8 @@ interface PlaybackDockProps {
   onReset: () => void;
   onSpeedChange: (speed: number) => void;
   onScrub: (index: number) => void;
+  canExtend?: boolean;
+  onExtend?: () => void;
 }
 
 function rangeStyle(percent: number): CSSProperties {
@@ -70,6 +72,8 @@ export function PlaybackDock({
   onReset,
   onSpeedChange,
   onScrub,
+  canExtend,
+  onExtend,
 }: PlaybackDockProps) {
   const [explainOpen, setExplainOpen] = useState(false);
   const lastIndex = Math.max(0, totalSteps - 1);
@@ -126,6 +130,19 @@ export function PlaybackDock({
             code={code}
             metadata={metadata}
           />
+        )}
+
+        {canExtend && onExtend && (
+          <div className="mt-2 flex flex-wrap items-center gap-2 border border-signal/40 bg-signal-soft/40 px-2 py-1.5 text-[10px] text-signal">
+            <span>The trace stopped at the step cap.</span>
+            <button
+              type="button"
+              onClick={onExtend}
+              className="ml-auto border border-signal bg-panel px-1.5 py-0.5 text-[9px] text-signal hover:bg-signal hover:text-panel"
+            >
+              Continue (+5,000 steps)
+            </button>
+          </div>
         )}
       </div>
 

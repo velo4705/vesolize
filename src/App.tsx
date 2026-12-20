@@ -108,6 +108,7 @@ export default function App() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(4);
+  const [maxSteps, setMaxSteps] = useState(5000);
   const [infoOpen, setInfoOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -136,6 +137,18 @@ export default function App() {
   const activeExample = examples.find((example) => example.code === code) ?? null;
   const currentStep = steps[Math.min(currentIndex, steps.length - 1)] ?? LOADING_STEP;
   const previousOutput = currentIndex > 0 ? (steps[currentIndex - 1]?.output ?? '') : '';
+  const finalStep = steps[steps.length - 1];
+  const canExtend =
+    steps.length > 0 &&
+    currentIndex === steps.length - 1 &&
+    maxSteps < 100000 &&
+    Boolean(finalStep?.error?.includes('Stopped at') || finalStep?.narration.includes('Stopped at'));
+
+  const extendRun = () => {
+    const next = Math.min(100000, maxSteps + 5000);
+    setMaxSteps(next);
+    if (loadedCartridge) runTrace(loadedCartridge, subId, code, stdin, next);
+  };
   const stageReady =
     loadedCartridge !== null && steps.length > 0 && currentStep.machineState !== null;
   const LazyStage = getLazyStage(cartridgeId);
@@ -161,6 +174,7 @@ export default function App() {
     nextSubId: string | null,
     nextCode: string,
     nextInput: string,
+    cap = maxSteps,
   ) => {
     const requestSeq = ++requestSeqRef.current;
     const fallback = () => {
@@ -170,6 +184,7 @@ export default function App() {
         findSubCartridge(cartridge, nextSubId),
         nextCode,
         nextInput,
+        cap,
       );
       applyTrace(trace);
     };
@@ -181,7 +196,7 @@ export default function App() {
           subId: nextSubId,
           code: nextCode,
           input: nextInput,
-          maxSteps: 5000,
+          maxSteps: cap,
         })
         .then((trace) => {
           if (requestSeq !== requestSeqRef.current) return;
@@ -208,7 +223,7 @@ export default function App() {
       .then((cartridge) => {
         if (cancelled) return;
         setLoadedCartridge(cartridge);
-        runTrace(cartridge, subIdRef.current, codeRef.current, stdinRef.current);
+        runTrace(cartridge, subIdRef.current, codeRef.current, stdinRef.current, maxSteps);
       })
       .catch((error: unknown) => {
         if (cancelled) return;
@@ -234,11 +249,11 @@ export default function App() {
   useEffect(() => {
     if (!loadedCartridge) return;
     const timer = window.setTimeout(() => {
-      runTrace(loadedCartridge, subId, code, stdin);
+      runTrace(loadedCartridge, subId, code, stdin, maxSteps);
     }, 200);
 
     return () => window.clearTimeout(timer);
-  }, [loadedCartridge, subId, code, stdin]);
+  }, [loadedCartridge, subId, code, stdin, maxSteps]);
 
   useEffect(() => {
     setCurrentIndex((index) => Math.min(index, Math.max(0, steps.length - 1)));
@@ -328,7 +343,7 @@ export default function App() {
     setStdin(nextInput);
     setIsPlaying(false);
     setCurrentIndex(0);
-    if (loadedCartridge) runTrace(loadedCartridge, sub.id, nextCode, nextInput);
+    if (loadedCartridge) runTrace(loadedCartridge, sub.id, nextCode, nextInput, maxSteps);
   };
 
   const handleExampleChange = (id: string) => {
@@ -343,7 +358,7 @@ export default function App() {
     setIsPlaying(false);
     setCurrentIndex(0);
     if (loadedCartridge) {
-      runTrace(loadedCartridge, subId, example.code, example.input ?? '');
+      runTrace(loadedCartridge, subId, example.code, example.input ?? '', maxSteps);
     }
   };
 
@@ -358,7 +373,7 @@ export default function App() {
     if (tryInput !== undefined) setStdin(tryInput);
     setIsPlaying(false);
     setCurrentIndex(0);
-    if (loadedCartridge) runTrace(loadedCartridge, subId, snippet, nextInput);
+    if (loadedCartridge) runTrace(loadedCartridge, subId, snippet, nextInput, maxSteps);
   };
 
   const handleRandom = () => {
@@ -390,7 +405,7 @@ export default function App() {
     setIsPlaying(false);
     setCurrentIndex(0);
     if (loadedCartridge && family.id === cartridgeId) {
-      runTrace(loadedCartridge, sub?.id ?? null, nextCode, nextInput);
+      runTrace(loadedCartridge, sub?.id ?? null, nextCode, nextInput, maxSteps);
     }
   };
 
@@ -431,6 +446,68 @@ export default function App() {
     link.remove();
     URL.revokeObjectURL(url);
     setToast('Trace exported as Markdown.');
+  };
+
+  const shareUrlLength = shareHash({
+    lang: metadata.id,
+    subId: activeSubMeta?.id,
+    code,
+  }).length;
+
+  const handleExportJson = () => {
+    const payload = {
+      version: 1,
+      familyId: metadata.id,
+      subId: activeSubMeta?.id ?? null,
+      code,
+      stdin,
+      maxSteps,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `vesolize-${metadata.id}${activeSubMeta ? `-${activeSubMeta.id}` : ''}.vesolize.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    setToast('Downloaded .vesolize.json.');
+  };
+
+  const handleImportJson = (text: string) => {
+    try {
+      const data = JSON.parse(text) as Record<string, unknown>;
+      const family = findCartridgeMetadata(String(data.familyId ?? ''));
+      if (!family) throw new Error('Unknown family.');
+      const sub = findSubCartridgeMetadata(family, String(data.subId ?? ''));
+      const importedCode = typeof data.code === 'string' ? data.code : '';
+      const importedInput = typeof data.stdin === 'string' ? data.stdin : '';
+      const importedMax = Number(data.maxSteps);
+      requestSeqRef.current += 1;
+      traceWorkerClient.cancel();
+      liveTypingRef.current = false;
+      setBreakpoints(new Set());
+      if (family.id !== cartridgeId) {
+        setLoadedCartridge(null);
+        setSteps([]);
+      }
+      setCartridgeId(family.id);
+      setSubId(sub?.id ?? null);
+      setCode(importedCode);
+      setStdin(importedInput);
+      if ([5000, 25000, 100000].includes(importedMax)) setMaxSteps(importedMax);
+      setCurrentIndex(0);
+      setIsPlaying(false);
+      if (loadedCartridge && family.id === cartridgeId) {
+        runTrace(loadedCartridge, sub?.id ?? null, importedCode, importedInput, maxSteps);
+      }
+      setToast('Imported .vesolize.json.');
+    } catch {
+      setToast('Could not import that .vesolize.json file.');
+    }
   };
 
   const handleThemeChange = (next: 'light' | 'dark') => {
@@ -587,10 +664,15 @@ export default function App() {
           onThemeChange={handleThemeChange}
           onToggleColorblind={toggleColorblind}
           onToggleReducedMotion={toggleReducedMotion}
+          maxSteps={maxSteps}
+          onMaxStepsChange={setMaxSteps}
           onToggleSound={toggleSound}
           onInfo={() => setInfoOpen(true)}
           onShare={handleShare}
           onExportTrace={handleExportTrace}
+          onExportJson={handleExportJson}
+          onImportJson={handleImportJson}
+          shareUrlLength={shareUrlLength}
         />
 
         <main id="workspace" aria-label="Playground workspace" className="flex min-h-0 flex-1 flex-col lg:flex-row">
@@ -645,6 +727,8 @@ export default function App() {
           onStepForward={handleStepForward}
           onReset={handleReset}
           onSpeedChange={setSpeed}
+          canExtend={canExtend}
+          onExtend={extendRun}
           onScrub={(index) => {
             setIsPlaying(false);
             setCurrentIndex(index);

@@ -12,7 +12,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type {
   CartridgeMetadata,
   CodeExample,
@@ -34,6 +34,7 @@ interface AppHeaderProps {
   soundEnabled: boolean;
   colorblind: boolean;
   reducedMotion: boolean;
+  maxSteps: number;
   onLanguageChange: (id: string) => void;
   onRandom: () => void;
   onSubChange: (id: string) => void;
@@ -41,10 +42,14 @@ interface AppHeaderProps {
   onThemeChange: (theme: Theme) => void;
   onToggleColorblind: () => void;
   onToggleReducedMotion: () => void;
+  onMaxStepsChange: (steps: number) => void;
   onToggleSound: () => void;
   onInfo: () => void;
   onShare: () => void;
   onExportTrace: () => void;
+  onExportJson: () => void;
+  onImportJson: (text: string) => void;
+  shareUrlLength: number;
 }
 
 type OpenMenu = 'examples' | null;
@@ -68,12 +73,18 @@ export function AppHeader({
   onThemeChange,
   onToggleColorblind,
   onToggleReducedMotion,
+  maxSteps,
+  onMaxStepsChange,
   soundEnabled,
   onToggleSound,
   onInfo,
   onShare,
   onExportTrace,
+  onExportJson,
+  onImportJson,
+  shareUrlLength,
 }: AppHeaderProps) {
+  const importRef = useRef<HTMLInputElement>(null);
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const [browserOpen, setBrowserOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -295,6 +306,31 @@ export function AppHeader({
                   </span>
                 </button>
               </div>
+
+              <div className="mt-3 border-t border-line pt-2">
+                <div className="flex items-center justify-between text-[10px] text-ink-soft">
+                  <span>Max steps</span>
+                  <span className="font-mono text-ink">{maxSteps.toLocaleString()}</span>
+                </div>
+                <div className="mt-1 grid grid-cols-3 gap-1">
+                  {[5000, 25000, 100000].map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => onMaxStepsChange(value)}
+                      aria-pressed={maxSteps === value}
+                      className={cn(
+                        'border px-1 py-1 text-[8px]',
+                        maxSteps === value
+                          ? 'border-ink bg-board text-ink'
+                          : 'border-line bg-paper text-ink-soft',
+                      )}
+                    >
+                      {value.toLocaleString()}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -344,8 +380,14 @@ export function AppHeader({
           {shareOpen && (
             <div
               role="menu"
-              className="animate-menu-in absolute right-0 top-[calc(100%+6px)] z-50 w-52 border border-line bg-panel p-1 shadow-[var(--shadow-popover)]"
+              className="animate-menu-in absolute right-0 top-[calc(100%+6px)] z-50 w-64 border border-line bg-panel p-1 shadow-[var(--shadow-popover)]"
             >
+              {shareUrlLength > 2000 && (
+                <div className="mb-1 border border-ochre/50 bg-ochre/10 px-2 py-1.5 text-[9px] leading-4 text-ochre">
+                  This link is {shareUrlLength.toLocaleString()} characters. A long snippet may be
+                  better as a `.vesolize.json` file or a public Gist.
+                </div>
+              )}
               <button
                 type="button"
                 role="menuitem"
@@ -368,6 +410,55 @@ export function AppHeader({
               >
                 Export trace (.md)
               </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setShareOpen(false);
+                  onExportJson();
+                }}
+                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[11px] text-ink-soft hover:bg-board hover:text-ink"
+              >
+                Download .vesolize.json
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => importRef.current?.click()}
+                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[11px] text-ink-soft hover:bg-board hover:text-ink"
+              >
+                Import .vesolize.json
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  const id = window.prompt('Public GitHub Gist ID');
+                  if (!id) return;
+                  void fetch(`https://api.github.com/gists/${id}`)
+                    .then((response) => response.json())
+                    .then((data: { files?: Record<string, { content?: string }> }) => {
+                      const content = Object.values(data.files ?? {})[0]?.content;
+                      if (content) onImportJson(content);
+                    })
+                    .catch(() => undefined);
+                }}
+                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[11px] text-ink-soft hover:bg-board hover:text-ink"
+              >
+                Load Gist ID
+              </button>
+              <input
+                ref={importRef}
+                type="file"
+                accept=".json,application/json"
+                className="hidden"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (!file) return;
+                  void file.text().then(onImportJson);
+                  event.target.value = '';
+                }}
+              />
             </div>
           )}
         </div>
