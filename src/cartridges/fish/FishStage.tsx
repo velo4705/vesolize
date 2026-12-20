@@ -55,10 +55,13 @@ export function FishStage({ state }: FishStageProps) {
             </span>
           </div>
 
-          <div className="mt-2 min-h-0 flex-1 overflow-auto bg-console p-2">
+          <div className="mt-2 flex min-h-0 flex-1 bg-console p-2">
             <div
-              className="grid gap-px"
-              style={{ gridTemplateColumns: `repeat(${state.width}, 22px)` }}
+              className="grid h-full w-full gap-px"
+              style={{
+                gridTemplateColumns: `repeat(${Math.max(1, state.width)}, minmax(0, 1fr))`,
+                gridTemplateRows: `repeat(${Math.max(1, state.height)}, minmax(0, 1fr))`,
+              }}
             >
               {state.grid.flatMap((row, y) =>
                 row.split('').map((char, x) => {
@@ -67,7 +70,7 @@ export function FishStage({ state }: FishStageProps) {
                     <div
                       key={`${x}-${y}`}
                       className={cn(
-                        'relative flex h-[22px] w-[22px] items-center justify-center bg-console font-mono text-[11px]',
+                        'relative flex h-full w-full min-h-0 min-w-0 items-center justify-center bg-console font-mono text-[clamp(8px,1.4vw,12px)]',
                         active ? 'bg-signal text-panel' : charClass(char),
                       )}
                       title={`${x}, ${y}: ${char}`}

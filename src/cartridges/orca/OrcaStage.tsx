@@ -75,10 +75,13 @@ export function OrcaStage({ state, output }: OrcaStageProps) {
             </span>
           </div>
 
-          <div className="mt-2 min-h-0 flex-1 overflow-auto">
+          <div className="mt-2 flex min-h-0 flex-1">
             <div
-              className="grid gap-0.5"
-              style={{ gridTemplateColumns: `repeat(${state.width}, 24px)` }}
+              className="grid h-full w-full gap-0.5"
+              style={{
+                gridTemplateColumns: `repeat(${Math.max(1, state.width)}, minmax(0, 1fr))`,
+                gridTemplateRows: `repeat(${Math.max(1, state.height)}, minmax(0, 1fr))`,
+              }}
             >
               {Array.from({ length: state.height }, (_, y) =>
                 Array.from({ length: state.width }, (_, x) => {
@@ -94,7 +97,7 @@ export function OrcaStage({ state, output }: OrcaStageProps) {
                       onClick={() => setSelected({ x, y })}
                       title={`${x}, ${y}: ${char === ' ' ? 'empty' : char}`}
                       className={cn(
-                        'relative flex h-6 w-6 items-center justify-center border font-mono text-[11px]',
+                        'relative flex h-full w-full min-h-0 min-w-0 items-center justify-center border font-mono text-[clamp(8px,1.4vw,11px)]',
                         active
                           ? 'border-signal bg-signal text-panel'
                           : bang
