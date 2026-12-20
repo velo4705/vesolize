@@ -1,6 +1,7 @@
 import { Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { getCategoryLabel } from '../cartridges/registry';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 import type { CartridgeDifficulty, CartridgeMetadata } from '../types/cartridge';
 import { cn } from '../utils/cn';
 
@@ -15,9 +16,9 @@ interface CartridgeBrowserProps {
 type BrowserTab = 'all' | 'esoteric' | 'low-level';
 
 const DIFFICULTY_CLASS: Record<CartridgeDifficulty, string> = {
-  beginner: 'border-moss bg-moss/10 text-moss',
-  intermediate: 'border-ochre bg-ochre/10 text-ochre',
-  'mind-bending': 'border-signal bg-signal-soft text-signal',
+  beginner: 'border-moss bg-moss/10 text-moss shadow-[0_0_10px_-3px_currentColor]',
+  intermediate: 'border-ochre bg-ochre/10 text-ochre shadow-[0_0_10px_-3px_currentColor]',
+  'mind-bending': 'border-signal bg-signal-soft text-signal shadow-[0_0_10px_-3px_currentColor]',
 };
 
 export function CartridgeBrowser({
@@ -30,10 +31,11 @@ export function CartridgeBrowser({
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<BrowserTab>('all');
   const searchRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(open, dialogRef, searchRef);
 
   useEffect(() => {
     if (!open) return;
-    searchRef.current?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
@@ -82,9 +84,11 @@ export function CartridgeBrowser({
       <div className="absolute inset-0 bg-ink/45" onClick={onClose} aria-hidden="true" />
 
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="cartridge-browser-title"
+        tabIndex={-1}
         className="animate-menu-in relative flex max-h-[90vh] w-full max-w-4xl flex-col border border-line bg-panel shadow-[var(--shadow-popover)]"
       >
         <header className="flex shrink-0 items-start gap-3 border-b border-line px-3 py-3 sm:px-4">
@@ -185,7 +189,7 @@ export function CartridgeBrowser({
                     <span className="mt-1 flex items-center gap-2 text-[9px] text-ink-faint">
                       {getCategoryLabel(item.category)}
                       {(item.subCartridges?.length ?? 0) > 0 && (
-                        <span className="ml-auto border border-line bg-panel px-1 py-0.5 text-[8px]">
+                        <span className="ml-auto border border-moss/40 bg-moss/5 px-1 py-0.5 text-[8px] text-moss shadow-[0_0_8px_-3px_currentColor]">
                           {item.subCartridges?.length} Variant
                           {(item.subCartridges?.length ?? 0) === 1 ? '' : 's'}
                         </span>

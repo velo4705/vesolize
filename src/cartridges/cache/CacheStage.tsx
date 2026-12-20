@@ -39,7 +39,7 @@ export function CacheStage({ state }: CacheStageProps) {
         )}
       </div>
 
-      <section className="border border-line bg-panel p-2.5">
+      <section data-stage-secondary="true" className="border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <Cpu className="h-3.5 w-3.5 text-ink-faint" />
           <span className="text-[11px] font-medium text-ink">Address splitter</span>

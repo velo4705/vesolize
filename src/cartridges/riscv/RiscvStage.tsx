@@ -68,7 +68,7 @@ export function RiscvStage({ state }: RiscvStageProps) {
         </div>
       </section>
 
-      <section className="border border-line bg-panel p-2.5">
+      <section data-stage-primary="true" className="border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <span className="text-[11px] font-medium text-ink">Register file</span>
           <span className="ml-auto text-[10px] text-ink-faint">ABI names</span>
@@ -100,7 +100,7 @@ export function RiscvStage({ state }: RiscvStageProps) {
         </div>
       </section>
 
-      <section className="flex min-h-[150px] flex-1 flex-col border border-line bg-panel p-2.5">
+      <section data-stage-secondary="true" className="flex min-h-[150px] flex-1 flex-col border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <MemoryStick className="h-3.5 w-3.5 text-ink-faint" />
           <span className="text-[11px] font-medium text-ink">Data memory</span>

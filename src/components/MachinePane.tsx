@@ -42,6 +42,7 @@ export function MachinePane({
   onSelectStep,
 }: MachinePaneProps) {
   const [view, setView] = useState<'machine' | 'log'>('machine');
+  const [compact, setCompact] = useState(false);
   const status = step.error
     ? 'error'
     : step.isHalted
@@ -51,7 +52,11 @@ export function MachinePane({
         : 'ready';
 
   return (
-    <section className="flex min-h-[520px] min-w-0 flex-1 flex-col overflow-hidden bg-panel lg:min-h-0">
+    <section
+      role="region"
+      aria-label="Machine pane"
+      className="flex min-h-[520px] min-w-0 flex-1 flex-col overflow-hidden bg-panel lg:min-h-0"
+    >
       <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-2">
         <div className="flex items-center gap-1">
           <button
@@ -88,9 +93,19 @@ export function MachinePane({
           {metadata.dsaConceptTag}
         </span>
 
+        <button
+          type="button"
+          onClick={() => setCompact((value) => !value)}
+          aria-pressed={compact}
+          aria-label={compact ? 'Show full stage details' : 'Show compact stage details'}
+          title={compact ? 'Show full stage details' : 'Show compact stage details'}
+          className="ml-auto border border-line bg-panel px-1.5 py-1 text-[9px] text-ink-soft hover:bg-board hover:text-ink"
+        >
+          {compact ? 'Full details' : 'Compact'}
+        </button>
         <span
           className={cn(
-            'ml-auto text-[10px]',
+            'text-[10px]',
             step.error ? 'text-signal' : step.isHalted ? 'text-moss' : 'text-ink-faint',
           )}
         >
@@ -99,8 +114,11 @@ export function MachinePane({
       </header>
 
       <div
+        role="region"
+        aria-label="Visual machine stage"
         className={cn(
           'min-h-0 flex-1',
+          compact && view === 'machine' && 'stage-compact',
           view === 'machine'
             ? 'drafting-grid overflow-auto p-3 lg:p-4'
             : 'overflow-hidden bg-paper p-2.5',

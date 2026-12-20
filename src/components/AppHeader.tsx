@@ -6,6 +6,7 @@ import {
   Info,
   Library,
   Moon,
+  Settings,
   Share2,
   Sun,
   Volume2,
@@ -31,20 +32,25 @@ interface AppHeaderProps {
   activeExample: CodeExample | null;
   theme: Theme;
   soundEnabled: boolean;
+  colorblind: boolean;
+  reducedMotion: boolean;
   onLanguageChange: (id: string) => void;
   onRandom: () => void;
   onSubChange: (id: string) => void;
   onExampleChange: (id: string) => void;
-  onToggleTheme: () => void;
+  onThemeChange: (theme: Theme) => void;
+  onToggleColorblind: () => void;
+  onToggleReducedMotion: () => void;
   onToggleSound: () => void;
   onInfo: () => void;
   onShare: () => void;
+  onExportTrace: () => void;
 }
 
 type OpenMenu = 'examples' | null;
 
 const triggerClass =
-  'flex items-center gap-2 rounded-[3px] border border-line bg-panel px-2.5 py-1.5 text-[13px] text-ink transition-colors hover:bg-board';
+  'flex items-center gap-2 rounded-[3px] border border-line bg-panel px-2.5 py-2 text-[13px] text-ink transition-colors hover:bg-board';
 
 export function AppHeader({
   cartridge,
@@ -53,19 +59,28 @@ export function AppHeader({
   examples,
   activeExample,
   theme,
+  colorblind,
+  reducedMotion,
   onLanguageChange,
   onRandom,
   onSubChange,
   onExampleChange,
-  onToggleTheme,
+  onThemeChange,
+  onToggleColorblind,
+  onToggleReducedMotion,
   soundEnabled,
   onToggleSound,
   onInfo,
   onShare,
+  onExportTrace,
 }: AppHeaderProps) {
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const [browserOpen, setBrowserOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const menuRef = useDismissable<HTMLDivElement>(openMenu !== null, () => setOpenMenu(null));
+  const settingsRef = useDismissable<HTMLDivElement>(settingsOpen, () => setSettingsOpen(false));
+  const shareRef = useDismissable<HTMLDivElement>(shareOpen, () => setShareOpen(false));
   const subCartridges = cartridge.subCartridges ?? [];
 
   return (
@@ -114,12 +129,12 @@ export function AppHeader({
                 onSubChange(event.target.value);
               }}
               aria-label="Cartridge variant"
-              className="h-[34px] w-24 min-w-0 shrink-0 rounded-[3px] border border-line bg-panel px-1 text-[10px] text-ink focus:border-signal focus:outline-none sm:h-auto sm:w-auto sm:max-w-44 sm:px-2 sm:text-[12px]"
+              title={activeSub?.badge ? `${activeSub.name}: ${activeSub.badge}` : activeSub?.name}
+              className="h-10 w-auto min-w-[8.5rem] max-w-[11rem] shrink-0 rounded-[3px] border border-line bg-panel px-2 text-[11px] text-ink focus:border-signal focus:outline-none sm:min-w-[10rem] sm:text-[12px]"
             >
               {subCartridges.map((sub) => (
                 <option key={sub.id} value={sub.id}>
                   {sub.name}
-                  {sub.badge ? ` (${sub.badge})` : ''}
                 </option>
               ))}
             </select>
@@ -189,21 +204,100 @@ export function AppHeader({
           onClick={onRandom}
           aria-label="Open a random cartridge"
           title="Surprise me (random cartridge)"
-          className="flex h-8 w-8 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
+          className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
         >
           <Dices className="h-3.5 w-3.5" />
         </button>
 
-        <button
-          type="button"
-          onClick={onToggleTheme}
-          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          aria-keyshortcuts="T"
-          title={`${theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} (T)`}
-          className="flex h-8 w-8 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
-        >
-          {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-        </button>
+        <div className="relative" ref={settingsRef}>
+          <button
+            type="button"
+            onClick={() => setSettingsOpen((open) => !open)}
+            aria-haspopup="dialog"
+            aria-expanded={settingsOpen}
+            aria-label="Theme and accessibility settings"
+            title="Theme and accessibility settings"
+            className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
+          >
+            <Settings className="h-3.5 w-3.5" />
+          </button>
+
+          {settingsOpen && (
+            <div
+              role="dialog"
+              aria-label="Theme and accessibility settings"
+              className="animate-menu-in absolute right-0 top-[calc(100%+6px)] z-50 w-72 border border-line bg-panel p-2.5 shadow-[var(--shadow-popover)]"
+            >
+              <div className="text-[10px] font-medium text-ink-soft">Theme</div>
+              <div className="mt-1 grid grid-cols-2 gap-1">
+                <button
+                  type="button"
+                  onClick={() => onThemeChange('light')}
+                  aria-pressed={theme === 'light'}
+                  className={cn(
+                    'flex items-center justify-center gap-1 border px-1.5 py-1.5 text-[9px]',
+                    theme === 'light'
+                      ? 'border-ink bg-board text-ink'
+                      : 'border-line bg-paper text-ink-soft',
+                  )}
+                >
+                  <Sun className="h-3 w-3" /> Light Whiteboard
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onThemeChange('dark')}
+                  aria-pressed={theme === 'dark'}
+                  className={cn(
+                    'flex items-center justify-center gap-1 border px-1.5 py-1.5 text-[9px]',
+                    theme === 'dark'
+                      ? 'border-ink bg-board text-ink'
+                      : 'border-line bg-paper text-ink-soft',
+                  )}
+                >
+                  <Moon className="h-3 w-3" /> Dark Hardware
+                </button>
+              </div>
+
+              <div className="mt-3 border-t border-line pt-2">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={colorblind}
+                  onClick={onToggleColorblind}
+                  className="flex w-full items-center justify-between gap-2 whitespace-nowrap border border-line bg-paper px-2 py-1.5 text-[10px] text-ink"
+                >
+                  <span>Colorblind / contrast</span>
+                  <span
+                    className={cn(
+                      'border px-1 py-0.5 text-[8px]',
+                      colorblind ? 'border-moss text-moss' : 'border-line text-ink-faint',
+                    )}
+                  >
+                    {colorblind ? 'ON' : 'OFF'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={reducedMotion}
+                  onClick={onToggleReducedMotion}
+                  className="mt-1 flex w-full items-center justify-between gap-2 border border-line bg-paper px-2 py-1.5 text-[10px] text-ink"
+                >
+                  <span>Reduced motion</span>
+                  <span
+                    className={cn(
+                      'border px-1 py-0.5 text-[8px]',
+                      reducedMotion ? 'border-moss text-moss' : 'border-line text-ink-faint',
+                    )}
+                  >
+                    {reducedMotion ? 'ON' : 'OFF'}
+                  </span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
 
         <button
           type="button"
@@ -211,7 +305,7 @@ export function AppHeader({
           aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
           aria-keyshortcuts="M"
           title={`${soundEnabled ? 'Mute sound effects' : 'Enable sound effects'} (M)`}
-          className="flex h-8 w-8 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
+          className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
         >
           {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
         </button>
@@ -225,23 +319,58 @@ export function AppHeader({
           aria-label="Open info"
           aria-keyshortcuts="?"
           title="Open info (?)"
-          className="flex h-8 w-8 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
+          className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
         >
           <Info className="h-3.5 w-3.5" />
         </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            setOpenMenu(null);
-            onShare();
-          }}
-          aria-label="Share program"
-          className="flex items-center gap-1.5 rounded-[3px] border border-ink bg-transparent px-2.5 py-1.5 text-[13px] font-medium text-ink transition-colors hover:bg-ink hover:text-panel"
-        >
-          <Share2 className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Share</span>
-        </button>
+        <div className="relative" ref={shareRef}>
+          <button
+            type="button"
+            onClick={() => {
+              setOpenMenu(null);
+              setShareOpen((open) => !open);
+            }}
+            aria-haspopup="menu"
+            aria-expanded={shareOpen}
+            aria-label="Share and export"
+            title="Share and export"
+            className="flex h-10 items-center gap-1.5 rounded-[3px] border border-ink bg-transparent px-3 text-[13px] font-medium text-ink transition-colors hover:bg-ink hover:text-panel"
+          >
+            <Share2 className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Share</span>
+          </button>
+
+          {shareOpen && (
+            <div
+              role="menu"
+              className="animate-menu-in absolute right-0 top-[calc(100%+6px)] z-50 w-52 border border-line bg-panel p-1 shadow-[var(--shadow-popover)]"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setShareOpen(false);
+                  onShare();
+                }}
+                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[11px] text-ink-soft hover:bg-board hover:text-ink"
+              >
+                <Share2 className="h-3.5 w-3.5" /> Copy share link
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setShareOpen(false);
+                  onExportTrace();
+                }}
+                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[11px] text-ink-soft hover:bg-board hover:text-ink"
+              >
+                Export trace (.md)
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       <CartridgeBrowser

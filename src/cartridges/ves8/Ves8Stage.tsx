@@ -108,7 +108,7 @@ export function Ves8Stage({ state }: Ves8StageProps) {
       </section>
 
       <div className="grid min-h-0 flex-1 gap-2.5 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-        <section className="flex min-h-[170px] flex-col border border-line bg-panel p-2.5">
+        <section data-stage-primary="true" className="flex min-h-[170px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2">
             <Cpu className="h-3.5 w-3.5 text-ink-faint" />
             <span className="text-[11px] font-medium text-ink">Registers</span>
@@ -139,7 +139,7 @@ export function Ves8Stage({ state }: Ves8StageProps) {
           </div>
         </section>
 
-        <section className="flex min-h-[150px] flex-col border border-line bg-panel p-2.5">
+        <section data-stage-secondary="true" className="flex min-h-[150px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2">
             <MemoryStick className="h-3.5 w-3.5 text-ink-faint" />
             <span className="text-[11px] font-medium text-ink">Memory</span>

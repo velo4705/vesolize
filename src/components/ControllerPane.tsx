@@ -3,7 +3,7 @@ import type { EditorView } from '@codemirror/view';
 import { EditorView as EditorViewValue } from '@codemirror/view';
 import { ChevronDown, Code2, Terminal } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import type { ComponentType } from 'react';
+import type { ComponentType, CSSProperties } from 'react';
 import type {
   CartridgeMetadata,
   CustomEditorProps,
@@ -12,9 +12,11 @@ import type {
 import { getCategoryLabel } from '../cartridges/registry';
 import { cn } from '../utils/cn';
 import {
+  breakpointExtension,
   controllerExtensions,
   controllerTheme,
   setActiveSpan,
+  setBreakpointsEffect,
 } from './editor/editorExtensions';
 
 interface ControllerPaneProps {
@@ -25,8 +27,10 @@ interface ControllerPaneProps {
   stdin: string;
   activeSpan: TokenSpan | null;
   isPlaying: boolean;
+  breakpoints: Set<number>;
   onCodeChange: (code: string) => void;
   onStdinChange: (input: string) => void;
+  onToggleBreakpoint: (line: number) => void;
 }
 
 export function ControllerPane({
@@ -37,14 +41,20 @@ export function ControllerPane({
   stdin,
   activeSpan,
   isPlaying,
+  breakpoints,
   onCodeChange,
   onStdinChange,
+  onToggleBreakpoint,
 }: ControllerPaneProps) {
   const [editorView, setEditorView] = useState<EditorView | null>(null);
   const [inputOpen, setInputOpen] = useState(() =>
     Boolean(metadata.acceptsInput && metadata.defaultInputOpen),
   );
-  const extensions = useMemo(() => controllerExtensions(metadata.id), [metadata.id]);
+  const [fontSize, setFontSize] = useState(13);
+  const extensions = useMemo(
+    () => [...controllerExtensions(metadata.id), breakpointExtension()],
+    [metadata.id],
+  );
   const lineCount = code.split('\n').length;
 
   useEffect(() => {
@@ -87,14 +97,59 @@ export function ControllerPane({
     setInputOpen(Boolean(metadata.acceptsInput && metadata.defaultInputOpen));
   }, [metadata.id, metadata.acceptsInput, metadata.defaultInputOpen]);
 
+  useEffect(() => {
+    if (!editorView || !editorView.dom.isConnected) return;
+    editorView.dispatch({
+      effects: setBreakpointsEffect.of(Array.from(breakpoints)),
+    });
+  }, [breakpoints, editorView]);
+
+  useEffect(() => {
+    if (!editorView || !editorView.dom.isConnected) return;
+    editorView.dom.style.fontSize = `${fontSize}px`;
+    editorView.scrollDOM.style.fontSize = `${fontSize}px`;
+    editorView.contentDOM.style.fontSize = `${fontSize}px`;
+    const gutters = editorView.dom.querySelector('.cm-gutters') as HTMLElement | null;
+    if (gutters) gutters.style.fontSize = `${Math.max(9, fontSize - 3)}px`;
+  }, [fontSize, editorView]);
+
   return (
-    <section className="flex h-[420px] shrink-0 flex-col overflow-hidden border-b border-line bg-panel lg:h-auto lg:min-h-0 lg:w-[43%] lg:border-b-0 lg:border-r">
+    <section
+      role="region"
+      aria-label="Controller pane"
+      className="flex h-[420px] shrink-0 flex-col overflow-hidden border-b border-line bg-panel lg:h-auto lg:min-h-0 lg:w-[43%] lg:border-b-0 lg:border-r"
+    >
       <header className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
         <Code2 className="h-3.5 w-3.5 text-ink-soft" />
         <span className="text-[13px] font-medium text-ink">Controller</span>
         <span className="border-l border-line pl-2 font-mono text-[10px] text-ink-soft">
           {metadata.name}
         </span>
+        {!metadata.hasCustomEditor && (
+          <div className="ml-1 flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setFontSize((size) => Math.max(13, size - 1))}
+              disabled={fontSize <= 13}
+              aria-label="Decrease editor font size"
+              title="Decrease editor font size"
+              className="h-8 min-w-8 border border-line bg-panel px-1 text-[10px] text-ink-soft hover:bg-board hover:text-ink disabled:opacity-30"
+            >
+              A-
+            </button>
+            <span className="w-5 text-center font-mono text-[9px] text-ink-faint">{fontSize}</span>
+            <button
+              type="button"
+              onClick={() => setFontSize((size) => Math.min(22, size + 1))}
+              disabled={fontSize >= 22}
+              aria-label="Increase editor font size"
+              title="Increase editor font size"
+              className="h-8 min-w-8 border border-line bg-panel px-1 text-[10px] text-ink-soft hover:bg-board hover:text-ink disabled:opacity-30"
+            >
+              A+
+            </button>
+          </div>
+        )}
         <span className="ml-auto font-mono text-[10px] text-ink-faint">
           {metadata.hasCustomEditor
             ? 'canvas'
@@ -137,7 +192,18 @@ export function ControllerPane({
         </div>
       )}
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-paper">
+      <div
+        className="editor-font-shell flex min-h-0 flex-1 flex-col overflow-hidden bg-paper"
+        style={{ '--editor-font-size': `${fontSize}px` } as CSSProperties}
+        onClick={(event) => {
+          const gutter = (event.target as HTMLElement | null)?.closest(
+            '.cm-lineNumbers .cm-gutterElement',
+          );
+          if (!gutter) return;
+          const line = Number(gutter.textContent);
+          if (Number.isFinite(line)) onToggleBreakpoint(line);
+        }}
+      >
         {!ready ? (
           <div className="flex flex-1 flex-col gap-2 p-3" aria-busy="true">
             {[72, 44, 84, 36, 62, 50].map((width, index) => (
@@ -181,7 +247,7 @@ export function ControllerPane({
       </div>
 
       <footer className="flex shrink-0 items-center gap-2 border-t border-line bg-panel px-3 py-1.5 text-[10px] text-ink-faint">
-        <span>Trace runs live, 200 ms after the last key</span>
+        <span>Trace runs live. Click a line number for a breakpoint.</span>
         <span className="ml-auto">{getCategoryLabel(metadata.category)}</span>
       </footer>
     </section>

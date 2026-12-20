@@ -5,6 +5,7 @@ import type { DecorationSet } from '@codemirror/view';
 import type { TokenSpan } from '../../types/cartridge';
 
 export const setActiveSpan = StateEffect.define<TokenSpan | null>();
+export const setBreakpointsEffect = StateEffect.define<number[]>();
 
 const activeTokenMark = Decoration.mark({ class: 'cm-active-token' });
 
@@ -28,6 +29,31 @@ const activeSpanField = StateField.define<DecorationSet>({
   provide: (field) => EditorView.decorations.from(field),
 });
 
+const breakpointLineDecoration = Decoration.line({ class: 'cm-breakpoint-line' });
+
+const breakpointField = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(value, transaction) {
+    let next = value.map(transaction.changes);
+    for (const effect of transaction.effects) {
+      if (!effect.is(setBreakpointsEffect)) continue;
+      const ranges = effect.value
+        .filter((line) => line >= 1 && line <= transaction.state.doc.lines)
+        .sort((left, right) => left - right)
+        .map((line) =>
+          breakpointLineDecoration.range(transaction.state.doc.line(line).from),
+        );
+      next = Decoration.set(ranges, true);
+    }
+    return next;
+  },
+  provide: (field) => EditorView.decorations.from(field),
+});
+
+export function breakpointExtension(): Extension {
+  return breakpointField;
+}
+
 function mark(
   ranges: Range<Decoration>[],
   from: number,
@@ -44,10 +70,11 @@ function brainfuckSyntax(text: string) {
 
   for (let index = 0; index < text.length; index += 1) {
     const char = text[index];
-    if (char === '>' || char === '<') mark(ranges, index, index + 1, 'cm-bf-move');
-    else if (char === '+' || char === '-') mark(ranges, index, index + 1, 'cm-bf-change');
+    if (char === '>' || char === '<') mark(ranges, index, index + 1, 'cm-bf-pointer');
+    else if (char === '[' || char === ']') mark(ranges, index, index + 1, 'cm-bf-bracket');
+    else if (char === '+' || char === '-') mark(ranges, index, index + 1, 'cm-bf-math');
     else if (char === '.' || char === ',') mark(ranges, index, index + 1, 'cm-bf-io');
-    else if (char === '[' || char === ']') mark(ranges, index, index + 1, 'cm-bf-loop');
+    else if (!/\s/.test(char)) mark(ranges, index, index + 1, 'cm-syn-comment');
   }
 
   return Decoration.set(ranges, true);
@@ -232,7 +259,7 @@ export const controllerTheme = EditorView.theme(
       height: '100%',
       backgroundColor: 'transparent',
       color: 'var(--color-ink)',
-      fontSize: '13px',
+      fontSize: 'var(--editor-font-size, 13px)',
     },
     '&.cm-focused': {
       outline: 'none',
@@ -258,7 +285,7 @@ export const controllerTheme = EditorView.theme(
     '.cm-lineNumbers .cm-gutterElement': {
       minWidth: '30px',
       padding: '0 9px 0 0',
-      fontSize: '10px',
+      fontSize: 'calc(var(--editor-font-size, 13px) - 3px)',
     },
     '.cm-activeLine': {
       backgroundColor: 'color-mix(in srgb, var(--color-ink) 3.5%, transparent)',

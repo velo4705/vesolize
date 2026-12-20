@@ -32,7 +32,11 @@ export function ConsoleScreen({ output, previousOutput, error }: ConsoleScreenPr
   }, [output]);
 
   return (
-    <section className="shrink-0 border-t border-line bg-console">
+    <section
+      role="region"
+      aria-label="Output console"
+      className="shrink-0 border-t border-line bg-console"
+    >
       <div className="flex items-center gap-2 px-3 py-1.5">
         <Terminal className="h-3 w-3 text-console-text/55" />
         <span className="text-[10px] text-console-text/65">Output</span>

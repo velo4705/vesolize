@@ -1,7 +1,8 @@
 import { BookOpen, X } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { CartridgeMetadata } from '../types/cartridge';
 import { getCategoryLabel } from '../cartridges/registry';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 interface InfoDrawerProps {
   open: boolean;
@@ -11,6 +12,10 @@ interface InfoDrawerProps {
 }
 
 export function InfoDrawer({ open, cartridge, onClose, onTrySnippet }: InfoDrawerProps) {
+  const panelRef = useRef<HTMLElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useFocusTrap(open, panelRef, closeRef);
+
   useEffect(() => {
     if (!open) return;
 
@@ -41,9 +46,11 @@ export function InfoDrawer({ open, cartridge, onClose, onTrySnippet }: InfoDrawe
         aria-hidden="true"
       />
       <aside
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="info-drawer-title"
+        tabIndex={-1}
         className="animate-drawer-in absolute right-0 top-0 flex h-full w-full max-w-lg flex-col border-l border-line bg-panel shadow-[var(--shadow-drawer)]"
       >
         <header className="flex shrink-0 items-start gap-3 border-b border-line px-4 py-3.5">
@@ -57,6 +64,7 @@ export function InfoDrawer({ open, cartridge, onClose, onTrySnippet }: InfoDrawe
             </p>
           </div>
           <button
+            ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="Close info panel"

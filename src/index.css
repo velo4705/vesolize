@@ -28,6 +28,18 @@
   --color-console: #181b17;
   --color-console-text: #d7e6c9;
 
+  --color-cb-signal: #b34700;
+  --color-cb-signal-dark: #8f3600;
+  --color-cb-signal-soft: #f7e2d4;
+  --color-cb-blueprint: #005f8a;
+  --color-cb-moss: #006b4f;
+  --color-cb-ochre: #8a5a00;
+  --color-cb-dark-signal: #ff9a62;
+  --color-cb-dark-signal-dark: #ffc09a;
+  --color-cb-dark-signal-soft: #30180d;
+  --color-cb-dark-blueprint: #73c8f0;
+  --color-cb-dark-moss: #5fe0b0;
+  --color-cb-dark-ochre: #f2b75e;
   --shadow-popover: 0 18px 50px -30px #1b1e1955;
   --shadow-drawer: -18px 0 50px -34px #1b1e1966;
 }
@@ -74,8 +86,27 @@ body {
   background: var(--color-board);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+:root[data-contrast="colorblind"] {
+  --color-signal: var(--color-cb-signal);
+  --color-signal-dark: var(--color-cb-signal-dark);
+  --color-signal-soft: var(--color-cb-signal-soft);
+  --color-blueprint: var(--color-cb-blueprint);
+  --color-moss: var(--color-cb-moss);
+  --color-ochre: var(--color-cb-ochre);
+}
+
+:root[data-theme="dark"][data-contrast="colorblind"] {
+  --color-signal: var(--color-cb-dark-signal);
+  --color-signal-dark: var(--color-cb-dark-signal-dark);
+  --color-signal-soft: var(--color-cb-dark-signal-soft);
+  --color-blueprint: var(--color-cb-dark-blueprint);
+  --color-moss: var(--color-cb-dark-moss);
+  --color-ochre: var(--color-cb-dark-ochre);
 }
 
 ::selection {
@@ -180,30 +211,46 @@ button:not(:disabled):active {
 .deck-range {
   appearance: none;
   -webkit-appearance: none;
-  height: 3px;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.deck-range::-webkit-slider-runnable-track {
+  height: 4px;
   border-radius: 999px;
   background: linear-gradient(
     to right,
     var(--color-signal) var(--range-fill, 0%),
     color-mix(in srgb, var(--color-ink) 14%, transparent) var(--range-fill, 0%)
   );
-  cursor: pointer;
 }
 
 .deck-range::-webkit-slider-thumb {
   appearance: none;
   -webkit-appearance: none;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
+  margin-top: -4px;
   border-radius: 999px;
   background: var(--color-signal);
   border: 2px solid var(--color-panel);
   box-shadow: 0 0 0 1px var(--color-signal);
 }
 
+.deck-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--color-signal) var(--range-fill, 0%),
+    color-mix(in srgb, var(--color-ink) 14%, transparent) var(--range-fill, 0%)
+  );
+}
+
 .deck-range::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 999px;
   background: var(--color-signal);
   border: 2px solid var(--color-panel);
@@ -214,7 +261,6 @@ button:not(:disabled):active {
   opacity: 0.3;
   cursor: not-allowed;
 }
-
 .cm-theme {
   display: grid;
   flex: 1 1 0%;
@@ -224,6 +270,15 @@ button:not(:disabled):active {
 
 .cm-theme .cm-editor {
   min-height: 0;
+}
+
+.editor-font-shell .cm-editor,
+.editor-font-shell .cm-content {
+  font-size: var(--editor-font-size, 13px) !important;
+}
+
+.editor-font-shell .cm-lineNumbers .cm-gutterElement {
+  font-size: calc(var(--editor-font-size, 13px) - 3px) !important;
 }
 
 .cm-active-token {
@@ -291,21 +346,34 @@ button:not(:disabled):active {
   color: var(--color-panel);
 }
 
-.cm-bf-move {
+.stage-compact [data-stage-secondary="true"] {
+  display: none;
+}
+
+.stage-compact [data-stage-primary="true"] {
+  grid-column: 1 / -1;
+}
+
+.cm-breakpoint-line {
+  background: color-mix(in srgb, var(--color-signal) 8%, transparent);
+  box-shadow: inset 2px 0 var(--color-signal);
+}
+
+.cm-bf-pointer {
   color: var(--color-blueprint);
 }
 
-.cm-bf-change {
+.cm-bf-bracket {
+  color: var(--color-ochre);
+  font-weight: 600;
+}
+
+.cm-bf-math {
   color: var(--color-moss);
 }
 
 .cm-bf-io {
   color: var(--color-signal);
-}
-
-.cm-bf-loop {
-  color: var(--color-ochre);
-  font-weight: 600;
 }
 
 .cm-syn-comment {
@@ -456,4 +524,18 @@ button:not(:disabled):active {
   ::view-transition-new(root) {
     animation-duration: 0.01ms !important;
   }
+}
+
+:root[data-reduced-motion="reduce"] *,
+:root[data-reduced-motion="reduce"] *::before,
+:root[data-reduced-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-reduced-motion="reduce"] ::view-transition-old(root),
+:root[data-reduced-motion="reduce"] ::view-transition-new(root) {
+  animation-duration: 0.01ms !important;
 }

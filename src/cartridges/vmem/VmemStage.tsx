@@ -241,7 +241,7 @@ export function VmemStage({ state }: VmemStageProps) {
             ))}
           </div>
 
-          <div className="mt-2 border-t border-line pt-1">
+          <div data-stage-secondary="true" className="mt-2 border-t border-line pt-1">
             <div className="text-[9px] text-ink-faint">Disk swap</div>
             <div className="mt-1 flex flex-wrap gap-1">
               {state.disk.length === 0 ? (

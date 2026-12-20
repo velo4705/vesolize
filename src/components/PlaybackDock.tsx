@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import {
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Gauge,
@@ -7,11 +9,15 @@ import {
   Play,
   SkipBack,
 } from 'lucide-react';
-import type { ExecutionStep } from '../types/cartridge';
+import type { CartridgeMetadata, ExecutionStep } from '../types/cartridge';
 import { cn } from '../utils/cn';
+import { StepExplainer } from './StepExplainer';
 
 interface PlaybackDockProps {
   step: ExecutionStep<unknown>;
+  previousStep?: ExecutionStep<unknown>;
+  code: string;
+  metadata: CartridgeMetadata;
   currentIndex: number;
   totalSteps: number;
   isPlaying: boolean;
@@ -28,8 +34,32 @@ function rangeStyle(percent: number): CSSProperties {
   return { '--range-fill': `${percent}%` } as CSSProperties;
 }
 
+const NARRATION_TOKEN =
+  /(\*\*[^*]+\*\*|"[^"]*"|'[^']*'|\b[A-Za-z]{1,2}\d+\b|\b(?:PC|SP|RA|ACC|IP|DP|CC)\b|-?\d+(?:\.\d+)?)/g;
+
+function renderNarration(text: string) {
+  return text.split(NARRATION_TOKEN).map((part, index) => {
+    if (!part) return null;
+    const explicit = part.startsWith('**') && part.endsWith('**');
+    const value = explicit ? part.slice(2, -2) : part;
+    const emphasized =
+      explicit ||
+      /^(".*"|'.*'|[A-Za-z]{1,2}\d+|PC|SP|RA|ACC|IP|DP|CC|-?\d+(?:\.\d+)?)$/.test(part);
+    return emphasized ? (
+      <strong key={index} className="font-semibold">
+        {value}
+      </strong>
+    ) : (
+      <span key={index}>{part}</span>
+    );
+  });
+}
+
 export function PlaybackDock({
   step,
+  previousStep,
+  code,
+  metadata,
   currentIndex,
   totalSteps,
   isPlaying,
@@ -41,6 +71,7 @@ export function PlaybackDock({
   onSpeedChange,
   onScrub,
 }: PlaybackDockProps) {
+  const [explainOpen, setExplainOpen] = useState(false);
   const lastIndex = Math.max(0, totalSteps - 1);
   const atStart = currentIndex <= 0;
   const atEnd = currentIndex >= lastIndex;
@@ -49,7 +80,7 @@ export function PlaybackDock({
   const speedLabel = Number.isInteger(speed) ? `${speed}×` : `${speed.toFixed(1)}×`;
 
   const controlClass =
-    'flex h-8 w-8 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-panel disabled:hover:text-ink-soft';
+    'flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-panel disabled:hover:text-ink-soft';
 
   return (
     <section className="shrink-0 border-t border-line bg-panel px-3 py-2.5 lg:px-4">
@@ -65,16 +96,37 @@ export function PlaybackDock({
           {!step.error && step.isHalted && (
             <span className="text-[10px] text-moss">complete</span>
           )}
+          <button
+            type="button"
+            onClick={() => setExplainOpen((open) => !open)}
+            aria-expanded={explainOpen}
+            className="ml-auto flex items-center gap-1 border border-line bg-paper px-1.5 py-0.5 text-[9px] text-ink-soft hover:bg-board hover:text-ink"
+          >
+            Explain
+            <ChevronDown
+              className={cn('h-3 w-3 transition-transform', explainOpen && 'rotate-180')}
+            />
+          </button>
         </div>
         <p
+          role="status"
           aria-live="polite"
           className={cn(
             'mt-0.5 min-h-10 text-[13px] leading-5',
             step.error ? 'text-signal' : 'text-ink',
           )}
         >
-          {step.narration}
+          {renderNarration(step.narration)}
         </p>
+
+        {explainOpen && (
+          <StepExplainer
+            step={step}
+            previousStep={previousStep}
+            code={code}
+            metadata={metadata}
+          />
+        )}
       </div>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2.5 border-t border-line pt-2.5">
@@ -108,7 +160,7 @@ export function PlaybackDock({
             title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
             aria-label={isPlaying ? 'Pause' : 'Play'}
             aria-keyshortcuts="Space"
-            className="flex h-9 w-9 items-center justify-center rounded-[3px] border border-signal bg-signal text-panel transition-colors hover:border-signal-dark hover:bg-signal-dark disabled:cursor-not-allowed disabled:opacity-30"
+            className="flex h-11 w-11 items-center justify-center rounded-[3px] border border-signal bg-signal text-panel transition-colors hover:border-signal-dark hover:bg-signal-dark disabled:cursor-not-allowed disabled:opacity-30"
           >
             {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="ml-0.5 h-4 w-4" />}
           </button>

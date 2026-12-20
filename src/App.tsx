@@ -25,8 +25,10 @@ import {
   compileWithVariant,
   findSubCartridge,
 } from './utils/cartridgeVariants';
+import { ShortcutsPopover } from './components/ShortcutsPopover';
 import { useTheme } from './hooks/useTheme';
 import { useSoundEffects } from './hooks/useSoundEffects';
+import { useAccessibility } from './hooks/useAccessibility';
 import {
   StaleTraceError,
   traceWorkerClient,
@@ -102,12 +104,16 @@ export default function App() {
   const [stdin, setStdin] = useState(initial.stdin);
   const [loadedCartridge, setLoadedCartridge] = useState<AnyLanguageCartridge | null>(null);
   const [steps, setSteps] = useState<ExecutionStep<unknown>[]>([]);
+  const [breakpoints, setBreakpoints] = useState<Set<number>>(() => new Set());
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(4);
   const [infoOpen, setInfoOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const { theme, toggleTheme } = useTheme();
+  const { colorblind, reducedMotion, toggleColorblind, toggleReducedMotion } =
+    useAccessibility();
   const {
     soundEnabled,
     toggleSound,
@@ -247,11 +253,23 @@ export default function App() {
     }
 
     const timer = window.setTimeout(() => {
-      setCurrentIndex((index) => Math.min(index + 1, steps.length - 1));
+      const nextIndex = Math.min(currentIndex + 1, steps.length - 1);
+      const nextStep = steps[nextIndex];
+      const span = nextStep?.activeSpan;
+      if (span && breakpoints.size > 0) {
+        const line = code.slice(0, span.from).split('\n').length;
+        if (breakpoints.has(line)) {
+          setCurrentIndex(nextIndex);
+          setIsPlaying(false);
+          playPause();
+          return;
+        }
+      }
+      setCurrentIndex(nextIndex);
     }, 1000 / speed);
 
     return () => window.clearTimeout(timer);
-  }, [currentIndex, isPlaying, speed, steps.length]);
+  }, [breakpoints, code, currentIndex, isPlaying, speed, steps]);
 
   useEffect(() => {
     if (!toast) return;
@@ -282,6 +300,7 @@ export default function App() {
     requestSeqRef.current += 1;
     traceWorkerClient.cancel();
     liveTypingRef.current = false;
+    setBreakpoints(new Set());
     if (next.id !== cartridgeId) {
       setLoadedCartridge(null);
       setSteps([]);
@@ -303,6 +322,7 @@ export default function App() {
     requestSeqRef.current += 1;
     traceWorkerClient.cancel();
     liveTypingRef.current = false;
+    setBreakpoints(new Set());
     setSubId(sub.id);
     setCode(nextCode);
     setStdin(nextInput);
@@ -317,6 +337,7 @@ export default function App() {
     requestSeqRef.current += 1;
     traceWorkerClient.cancel();
     liveTypingRef.current = false;
+    setBreakpoints(new Set());
     setCode(example.code);
     setStdin(example.input ?? '');
     setIsPlaying(false);
@@ -330,6 +351,7 @@ export default function App() {
     requestSeqRef.current += 1;
     traceWorkerClient.cancel();
     liveTypingRef.current = false;
+    setBreakpoints(new Set());
     setInfoOpen(false);
     setCode(snippet);
     const nextInput = tryInput ?? stdin;
@@ -356,6 +378,7 @@ export default function App() {
     requestSeqRef.current += 1;
     traceWorkerClient.cancel();
     liveTypingRef.current = false;
+    setBreakpoints(new Set());
     if (family.id !== cartridgeId) {
       setLoadedCartridge(null);
       setSteps([]);
@@ -369,6 +392,49 @@ export default function App() {
     if (loadedCartridge && family.id === cartridgeId) {
       runTrace(loadedCartridge, sub?.id ?? null, nextCode, nextInput);
     }
+  };
+
+  const handleExportTrace = () => {
+    const escape = (text: string) =>
+      text.replaceAll('|', '\\|').replaceAll('\n', '<br>').replaceAll('`', '\\`');
+    const lines = [
+      `# ${effectiveMetadata.name} trace`,
+      '',
+      `Algorithm: ${metadata.id}${activeSubMeta ? ` / ${activeSubMeta.id}` : ''}`,
+      '',
+      '```text',
+      code,
+      '```',
+      '',
+      '| Step | Token | Narration | Output |',
+      '| --- | --- | --- | --- |',
+    ];
+    for (let index = 0; index < steps.length; index += 1) {
+      const step = steps[index];
+      const token = step.activeSpan
+        ? code.slice(step.activeSpan.from, step.activeSpan.to) || 'machine tick'
+        : 'machine tick';
+      const out =
+        step.output.length > 240 ? `…${step.output.slice(-240)}` : step.output;
+      lines.push(
+        `| ${index} | \`${escape(token)}\` | ${escape(step.narration)} | \`${escape(out)}\` |`,
+      );
+    }
+
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `vesolize-${metadata.id}${activeSubMeta ? `-${activeSubMeta.id}` : ''}-trace.md`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    setToast('Trace exported as Markdown.');
+  };
+
+  const handleThemeChange = (next: 'light' | 'dark') => {
+    if (next !== theme) toggleTheme();
   };
 
   const handleShare = async () => {
@@ -487,7 +553,7 @@ export default function App() {
 
       if (event.key === '?') {
         event.preventDefault();
-        setInfoOpen(true);
+        setShortcutsOpen(true);
       }
     };
 
@@ -497,6 +563,12 @@ export default function App() {
 
   return (
     <div className="deck-bg flex min-h-dvh flex-col p-0 text-ink sm:p-2 lg:h-dvh lg:overflow-hidden lg:p-3">
+      <a
+        href="#workspace"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[90] focus:border focus:border-signal focus:bg-panel focus:px-3 focus:py-2 focus:text-xs focus:text-ink"
+      >
+        Skip to workspace
+      </a>
       <div className="flex flex-1 flex-col border-line bg-panel sm:border lg:min-h-0 lg:overflow-hidden">
         <AppHeader
           cartridge={metadata}
@@ -506,17 +578,22 @@ export default function App() {
           activeExample={activeExample}
           theme={theme}
           soundEnabled={soundEnabled}
+          colorblind={colorblind}
+          reducedMotion={reducedMotion}
           onLanguageChange={handleLanguageChange}
           onRandom={handleRandom}
           onSubChange={handleSubChange}
           onExampleChange={handleExampleChange}
-          onToggleTheme={toggleTheme}
+          onThemeChange={handleThemeChange}
+          onToggleColorblind={toggleColorblind}
+          onToggleReducedMotion={toggleReducedMotion}
           onToggleSound={toggleSound}
           onInfo={() => setInfoOpen(true)}
           onShare={handleShare}
+          onExportTrace={handleExportTrace}
         />
 
-        <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <main id="workspace" aria-label="Playground workspace" className="flex min-h-0 flex-1 flex-col lg:flex-row">
           <ControllerPane
             metadata={metadata}
             customEditor={loadedCartridge?.CustomEditorComponent}
@@ -525,8 +602,17 @@ export default function App() {
             stdin={stdin}
             activeSpan={currentStep.activeSpan}
             isPlaying={isPlaying}
+            breakpoints={breakpoints}
             onCodeChange={handleCodeChange}
             onStdinChange={handleStdinChange}
+            onToggleBreakpoint={(line) =>
+              setBreakpoints((current) => {
+                const next = new Set(current);
+                if (next.has(line)) next.delete(line);
+                else next.add(line);
+                return next;
+              })
+            }
           />
           <MachinePane
             metadata={metadata}
@@ -547,6 +633,9 @@ export default function App() {
 
         <PlaybackDock
           step={currentStep}
+          previousStep={currentIndex > 0 ? steps[currentIndex - 1] : undefined}
+          code={code}
+          metadata={effectiveMetadata}
           currentIndex={currentIndex}
           totalSteps={steps.length || 1}
           isPlaying={isPlaying}
@@ -569,6 +658,8 @@ export default function App() {
         onClose={() => setInfoOpen(false)}
         onTrySnippet={handleTrySnippet}
       />
+
+      <ShortcutsPopover open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
 
       {toast && (
         <div
