@@ -4,7 +4,7 @@
 
 <h1 align="center">Vesolize</h1>
 
-<p align="center"><strong>An Online Compiler and Visualizer for Esolang and Low-level Systems</strong></p>
+<p align="center"><strong>An Online Compiler and Visualizer for Esolangs, Low-level Languages and Systems</strong></p>
 
 <p align="center">
   <a href="https://velo4705.github.io/vesolize/"><img alt="Live playground" src="https://img.shields.io/badge/playground-live-62e6a3?style=flat-square&labelColor=080808" /></a>
@@ -17,7 +17,7 @@
 
 ## What is this?
 
-Troubled by the troublesome syntax of Esolangs and the confusion of Low-level System languages? Vesolize clears that by enabling Visualization of machines on how the code really works, step-by-step.
+Troubled by the troublesome syntax of Esolangs and the confusion of Low-level languages? Vesolize clears that by enabling Visualization of machines on how the code really works, step-by-step.
 
 Vesolize (ESOlang VisuaLIZEr) is an Online Playground containing 60 cartridge families and 73 dialects (and still updating...) of covered step-by-step visualizations according to its code. Visualizations can be of Weird machines such as a 1D pointer array (Brainfuck), A colour palette (Piet), or a regular stack (Forth), and so on.
 
