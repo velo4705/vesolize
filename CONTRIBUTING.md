@@ -72,8 +72,14 @@ interface LanguageCartridge<TState> {
   compileTrace(code: string, input?: string, maxSteps?: number): ExecutionStep<TState>[];
   StageComponent: React.FC<{ state: TState; output: string }>;
   CustomEditorComponent?: React.FC<CustomEditorProps>;
+  subCartridges?: SubCartridge<TState>[];
 }
 ```
+
+A cartridge can also be a family. Each `SubCartridge` shares the family stage and provides its own summary, cheat sheet, examples, and one of:
+
+- `transpileToBase`: translate the dialect into the family's base language and return a `spanMap` so editor highlights still land on the original source.
+- `compileTrace`: compile the dialect directly into the family's machine-state shape.
 
 `compileTrace` must be safe to call with empty code, garbage code, and programs that never halt.
 
@@ -91,7 +97,8 @@ interface LanguageCartridge<TState> {
 4. Add `index.ts` with metadata, a cheat sheet, and 3 to 4 progressive examples.
 5. Register the cartridge in `src/cartridges/index.ts`.
 6. Give it a `difficulty` value.
-7. Test it in the browser. The cartridge browser counts and tabs update automatically.
+7. For a family, add `subCartridges` and make sure the first variant is a useful default.
+8. Test it in the browser. The cartridge browser counts and tabs update automatically.
 
 If the language needs a non-CodeMirror surface, implement `CustomEditorComponent`. Piet is the reference example: its editor is a palette painter with grid import/export, and the cartridge still stores a plain string so Share works.
 
@@ -106,7 +113,9 @@ There is no automated test runner in the repository yet. Verify changes by hand 
 - [ ] An infinite program stops at the step limit with a clear narration.
 - [ ] Step forward, step back, play, pause, and scrub all work.
 - [ ] The active token tracks the current command and scrolls into view.
-- [ ] Share round-trips the exact language and source in a fresh tab.
+- [ ] Every variant switches cleanly and loads its first example.
+- [ ] Share round-trips the exact family, variant, and source in a fresh tab.
+- [ ] An old `#v1=` or `#s=` link still opens the right cartridge.
 - [ ] Light and dark themes both look right.
 - [ ] Mobile layout at about 390px has no horizontal page overflow.
 - [ ] The browser console has no errors.

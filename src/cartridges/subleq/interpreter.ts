@@ -8,7 +8,7 @@ interface NumberToken {
 
 export interface SubleqAction {
   id: number;
-  kind: 'subtract' | 'branch' | 'output' | 'input' | 'halt';
+  kind: 'subtract' | 'add' | 'branch' | 'output' | 'input' | 'halt';
   label: string;
   detail: string;
 }
@@ -77,10 +77,11 @@ function emptyState(inputLength: number, memoryLength = 64): SubleqMachineState 
   };
 }
 
-export function compileSubleqTrace(
+function compileOiscTrace(
   code: string,
-  input = '',
-  maxSteps = 5000,
+  input: string,
+  maxSteps: number,
+  mode: 'sub' | 'add',
 ): ExecutionStep<SubleqMachineState>[] {
   const limit = Math.max(1, maxSteps);
   const tokenized = tokenize(code);
@@ -186,7 +187,7 @@ export function compileSubleqTrace(
     let error: string | undefined;
     let halted = false;
     let nextPc = pc + 3;
-    let kind: SubleqAction['kind'] = 'subtract';
+    let kind: SubleqAction['kind'] = mode === 'add' ? 'add' : 'subtract';
 
     if (currentA === -1) {
       kind = 'input';
@@ -234,9 +235,12 @@ export function compileSubleqTrace(
       narration = error;
     } else {
       const before = memory[currentB];
-      result = before - memory[currentA];
+      result = mode === 'sub' ? before - memory[currentA] : before + memory[currentA];
       memory[currentB] = result;
-      narration = `Subtract mem[${currentA}] (${memory[currentA]}) from mem[${currentB}] (${before}): ${before} - ${memory[currentA]} = ${result}.`;
+      narration =
+        mode === 'sub'
+          ? `Subtract mem[${currentA}] (${memory[currentA]}) from mem[${currentB}] (${before}): ${before} - ${memory[currentA]} = ${result}.`
+          : `Add mem[${currentA}] (${memory[currentA]}) to mem[${currentB}] (${before}): ${before} + ${memory[currentA]} = ${result}.`;
 
       if (result <= 0) {
         kind = 'branch';
@@ -285,4 +289,20 @@ export function compileSubleqTrace(
   );
 
   return steps;
+}
+
+export function compileSubleqTrace(
+  code: string,
+  input = '',
+  maxSteps = 5000,
+): ExecutionStep<SubleqMachineState>[] {
+  return compileOiscTrace(code, input, maxSteps, 'sub');
+}
+
+export function compileAddleqTrace(
+  code: string,
+  input = '',
+  maxSteps = 5000,
+): ExecutionStep<SubleqMachineState>[] {
+  return compileOiscTrace(code, input, maxSteps, 'add');
 }

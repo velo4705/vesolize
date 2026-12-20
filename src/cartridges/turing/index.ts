@@ -1,15 +1,16 @@
-import type { LanguageCartridge } from '../../types/cartridge';
+import type { LanguageCartridge, SubCartridge } from '../../types/cartridge';
 import { TuringStage } from './TuringStage';
 import { compileTuringTrace, type TuringMachineState } from './interpreter';
+import { compileTwoTapeTuringTrace } from './twoTape';
 
 export const turingCartridge: LanguageCartridge<TuringMachineState> = {
   id: 'turing',
-  name: 'Turing Machine',
+  name: 'Turing Machines',
   category: 'low-level',
   difficulty: 'beginner',
   dsaConceptTag: 'Finite State Automata',
   summary:
-    'A Turing machine has an unbounded tape, a head, and a finite set of states. Each rule says what to write, which way to move, and which state comes next.',
+    'Turing machines pair an unbounded tape with a finite state table. This family includes a one-tape classic and a two-tape variant with independent read and write heads.',
   dsaTakeaway:
     'The transition table is a finite automaton, and the tape gives it memory. That combination is the standard model for what a computer can compute.',
   cheatSheet: [
@@ -74,3 +75,86 @@ export const turingCartridge: LanguageCartridge<TuringMachineState> = {
   compileTrace: compileTuringTrace,
   StageComponent: TuringStage,
 };
+
+const turingVariants: SubCartridge<TuringMachineState>[] = [
+  {
+    id: 'one-tape',
+    name: '1-Tape Turing Machine',
+    badge: 'Classic',
+    summary:
+      'The classic model: one tape, one head, and a transition table of state and symbol.',
+    dsaTakeaway: turingCartridge.dsaTakeaway,
+    cheatSheet: turingCartridge.cheatSheet,
+    examples: turingCartridge.examples,
+    concepts: turingCartridge.concepts,
+  },
+  {
+    id: 'two-tape',
+    name: '2-Tape Turing Machine',
+    badge: '2 tapes',
+    summary:
+      'Two tapes, two heads, one finite control. Each rule reads both tapes and may write or move each head independently.',
+    dsaTakeaway:
+      'A k-tape machine is still one finite control with more memory. Extra tapes make algorithms easier to express, but they do not change what is computable.',
+    cheatSheet: [
+      {
+        command: 'TAPE1: 1011',
+        label: 'First tape',
+        description: 'Symbols for tape 1, starting at cell 0.',
+        trySnippet:
+          'TAPE1: 1011\nTAPE2: 0000\nSTART: q0\nHALT: qHalt\n\nq0 1 0 -> 1 R 1 R q0\nq0 0 0 -> 0 R 0 R q0\nq0 _ _ -> _ S _ S qHalt',
+      },
+      {
+        command: 'TAPE2: 0000',
+        label: 'Second tape',
+        description: 'Tape 2 has its own head and its own symbols.',
+        trySnippet:
+          'TAPE1: 1011\nTAPE2: 0000\nSTART: q0\nHALT: qHalt\n\nq0 1 0 -> 1 R 1 R q0\nq0 0 0 -> 0 R 0 R q0\nq0 _ _ -> _ S _ S qHalt',
+      },
+      {
+        command: 'q0 1 0 -> 1 R 0 L q1',
+        label: 'Two-tape rule',
+        description: 'Read both tapes, write both tapes, move both heads, then enter the next state.',
+        trySnippet:
+          'TAPE1: 101\nTAPE2: 101\nSTART: q0\nHALT: qAccept\n\nq0 0 0 -> 0 R 0 R q0\nq0 1 1 -> 1 R 1 R q0\nq0 _ _ -> _ S _ S qAccept',
+      },
+      {
+        command: '_',
+        label: 'Blank symbol',
+        description: 'A missing cell reads as blank on either tape.',
+        trySnippet:
+          'TAPE1: 1\nTAPE2: 1\nSTART: q0\nHALT: qHalt\n\nq0 1 1 -> 1 R 1 R q0\nq0 _ _ -> _ S _ S qHalt',
+      },
+      {
+        command: 'HALT: qAccept',
+        label: 'Halt state',
+        description: 'Reaching the halt state ends the run. A missing rule also halts.',
+        trySnippet:
+          'TAPE1: 101\nTAPE2: 101\nSTART: q0\nHALT: qAccept\n\nq0 0 0 -> 0 R 0 R q0\nq0 1 1 -> 1 R 1 R q0\nq0 _ _ -> _ S _ S qAccept',
+      },
+    ],
+    examples: [
+      {
+        id: 'copy',
+        title: 'Copy Tape 1 to Tape 2',
+        description: 'Each rule reads tape 1 and writes the same symbol to tape 2 while both heads move right.',
+        code: 'TAPE1: 1011\nTAPE2: 0000\nSTART: q0\nHALT: qHalt\n\nq0 1 0 -> 1 R 1 R q0\nq0 0 0 -> 0 R 0 R q0\nq0 _ _ -> _ S _ S qHalt',
+      },
+      {
+        id: 'compare',
+        title: 'Compare Two Tapes',
+        description: 'Equal symbols keep the machine moving. Both blanks accept.',
+        code: 'TAPE1: 101\nTAPE2: 101\nSTART: q0\nHALT: qAccept\n\nq0 0 0 -> 0 R 0 R q0\nq0 1 1 -> 1 R 1 R q0\nq0 _ _ -> _ S _ S qAccept',
+      },
+      {
+        id: 'mismatch',
+        title: 'Mismatch Halts',
+        description: 'There is no rule for 1 versus 0, so the machine stops in q0 instead of qAccept.',
+        code: 'TAPE1: 101\nTAPE2: 100\nSTART: q0\nHALT: qAccept\n\nq0 0 0 -> 0 R 0 R q0\nq0 1 1 -> 1 R 1 R q0\nq0 _ _ -> _ S _ S qAccept',
+      },
+    ],
+    compileTrace: compileTwoTapeTuringTrace,
+  },
+];
+
+turingCartridge.subCartridges = turingVariants;

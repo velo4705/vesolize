@@ -1,10 +1,14 @@
-import type { LanguageCartridge } from '../../types/cartridge';
+import type { LanguageCartridge, SubCartridge } from '../../types/cartridge';
 import { BefungeStage } from './BefungeStage';
-import { compileBefungeTrace, type BefungeMachineState } from './interpreter';
+import {
+  compileBefunge98Trace,
+  compileBefungeTrace,
+  type BefungeMachineState,
+} from './interpreter';
 
 export const befungeCartridge: LanguageCartridge<BefungeMachineState> = {
   id: 'befunge',
-  name: 'Befunge-93',
+  name: 'Funge',
   category: 'esoteric',
   difficulty: 'intermediate',
   dsaConceptTag: '2D Grids & Instruction Pointers',
@@ -108,3 +112,83 @@ export const befungeCartridge: LanguageCartridge<BefungeMachineState> = {
   compileTrace: compileBefungeTrace,
   StageComponent: BefungeStage,
 };
+
+const fungeVariants: SubCartridge<BefungeMachineState>[] = [
+  {
+    id: 'befunge93',
+    name: 'Befunge-93',
+    badge: 'Classic',
+    summary: 'The original 80 by 25 2D playfield with eight stack and direction commands.',
+    dsaTakeaway: befungeCartridge.dsaTakeaway,
+    cheatSheet: befungeCartridge.cheatSheet,
+    examples: befungeCartridge.examples,
+  },
+  {
+    id: 'befunge98',
+    name: 'Befunge-98 (Core)',
+    badge: 'Extended',
+    summary:
+      'Adds q to quit, j to jump, semicolon comments, and quote character pushes on top of the 93 core.',
+    dsaTakeaway:
+      'Small instruction-set extensions change how the instruction pointer can move through the grid.',
+    cheatSheet: [
+      {
+        command: 'q',
+        label: 'Quit',
+        description: 'Halt without needing an @.',
+        trySnippet: '23+.q',
+        displaySnippet: '23+.q prints 5',
+      },
+      {
+        command: 'j',
+        label: 'Jump',
+        description: 'Pop n and skip n cells in the current direction.',
+        trySnippet: '2j9.5.@',
+        displaySnippet: '2j9.5.@ prints 5',
+      },
+      {
+        command: ';',
+        label: 'Comment',
+        description: 'Skip until the next semicolon.',
+        trySnippet: '1;ignored;.@',
+        displaySnippet: '1;ignored;.@ prints 1',
+      },
+      {
+        command: "'",
+        label: 'Character push',
+        description: 'Push the next cell as an ASCII code and skip it.',
+        trySnippet: "'A,@",
+        displaySnippet: "'A,@ prints A",
+      },
+    ],
+    examples: [
+      {
+        id: 'quit',
+        title: 'Quit with q',
+        description: 'Print 5, then q halts the program.',
+        code: '23+.q',
+      },
+      {
+        id: 'jump',
+        title: 'Jump Over Cells',
+        description: 'j skips the 9 and the print, landing on 5.',
+        code: '2j9.5.@',
+      },
+      {
+        id: 'comment',
+        title: 'Semicolon Comment',
+        description: 'The text between semicolons is skipped.',
+        code: '1;ignored;.@',
+      },
+      {
+        id: 'quote',
+        title: 'Quote Character Push',
+        description: "Push A's ASCII code, print it, then halt.",
+        code: "'A,@",
+      },
+    ],
+    compileTrace: compileBefunge98Trace,
+  },
+];
+
+befungeCartridge.subCartridges = fungeVariants;

@@ -3,8 +3,13 @@ import type { EditorView } from '@codemirror/view';
 import { EditorView as EditorViewValue } from '@codemirror/view';
 import { ChevronDown, Code2, Terminal } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import type { AnyLanguageCartridge, TokenSpan } from '../types/cartridge';
-import { getCategoryLabel } from '../cartridges';
+import type { ComponentType } from 'react';
+import type {
+  CartridgeMetadata,
+  CustomEditorProps,
+  TokenSpan,
+} from '../types/cartridge';
+import { getCategoryLabel } from '../cartridges/registry';
 import { cn } from '../utils/cn';
 import {
   controllerExtensions,
@@ -13,7 +18,9 @@ import {
 } from './editor/editorExtensions';
 
 interface ControllerPaneProps {
-  cartridge: AnyLanguageCartridge;
+  metadata: CartridgeMetadata;
+  customEditor?: ComponentType<CustomEditorProps>;
+  ready: boolean;
   code: string;
   stdin: string;
   activeSpan: TokenSpan | null;
@@ -23,7 +30,9 @@ interface ControllerPaneProps {
 }
 
 export function ControllerPane({
-  cartridge,
+  metadata,
+  customEditor: CustomEditor,
+  ready,
   code,
   stdin,
   activeSpan,
@@ -33,9 +42,9 @@ export function ControllerPane({
 }: ControllerPaneProps) {
   const [editorView, setEditorView] = useState<EditorView | null>(null);
   const [inputOpen, setInputOpen] = useState(() =>
-    Boolean(cartridge.acceptsInput && cartridge.defaultInputOpen),
+    Boolean(metadata.acceptsInput && metadata.defaultInputOpen),
   );
-  const extensions = useMemo(() => controllerExtensions(cartridge.id), [cartridge.id]);
+  const extensions = useMemo(() => controllerExtensions(metadata.id), [metadata.id]);
   const lineCount = code.split('\n').length;
 
   useEffect(() => {
@@ -75,8 +84,8 @@ export function ControllerPane({
   }, [activeSpan, editorView, isPlaying]);
 
   useEffect(() => {
-    setInputOpen(Boolean(cartridge.acceptsInput && cartridge.defaultInputOpen));
-  }, [cartridge.id, cartridge.acceptsInput, cartridge.defaultInputOpen]);
+    setInputOpen(Boolean(metadata.acceptsInput && metadata.defaultInputOpen));
+  }, [metadata.id, metadata.acceptsInput, metadata.defaultInputOpen]);
 
   return (
     <section className="flex h-[420px] shrink-0 flex-col overflow-hidden border-b border-line bg-panel lg:h-auto lg:min-h-0 lg:w-[43%] lg:border-b-0 lg:border-r">
@@ -84,16 +93,16 @@ export function ControllerPane({
         <Code2 className="h-3.5 w-3.5 text-ink-soft" />
         <span className="text-[13px] font-medium text-ink">Controller</span>
         <span className="border-l border-line pl-2 font-mono text-[10px] text-ink-soft">
-          {cartridge.name}
+          {metadata.name}
         </span>
         <span className="ml-auto font-mono text-[10px] text-ink-faint">
-          {cartridge.CustomEditorComponent
+          {metadata.hasCustomEditor
             ? 'canvas'
             : `${lineCount} ${lineCount === 1 ? 'line' : 'lines'}`}
         </span>
       </header>
 
-      {cartridge.acceptsInput && (
+      {metadata.acceptsInput && (
         <div className="shrink-0 border-b border-line bg-panel-strong">
           <button
             type="button"
@@ -101,7 +110,7 @@ export function ControllerPane({
             className="flex w-full items-center gap-2 whitespace-nowrap px-3 py-1.5 text-left text-[11px] text-ink-soft transition-colors hover:bg-board hover:text-ink"
           >
             <Terminal className="h-3.5 w-3.5" />
-            <span className="whitespace-nowrap">{cartridge.inputLabel ?? 'Program input'}</span>
+            <span className="whitespace-nowrap">{metadata.inputLabel ?? 'Program input'}</span>
             <span className="text-[10px] text-ink-faint">{stdin.length} chars</span>
             <ChevronDown
               className={cn(
@@ -117,11 +126,11 @@ export function ControllerPane({
                 onChange={(event) => onStdinChange(event.target.value)}
                 spellCheck={false}
                 rows={3}
-                placeholder={cartridge.inputPlaceholder ?? 'Type characters for the program to read...'}
+                placeholder={metadata.inputPlaceholder ?? 'Type characters for the program to read...'}
                 className="w-full resize-y rounded-[3px] border border-line bg-paper px-2.5 py-2 font-mono text-xs text-ink placeholder:text-ink-faint focus:border-signal focus:outline-none"
               />
               <p className="mt-1 text-[10px] text-ink-faint">
-                {cartridge.inputHint ?? 'The program reads from this buffer when it asks for input.'}
+                {metadata.inputHint ?? 'The program reads from this buffer when it asks for input.'}
               </p>
             </div>
           )}
@@ -129,15 +138,21 @@ export function ControllerPane({
       )}
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-paper">
-        {cartridge.CustomEditorComponent ? (
-          <cartridge.CustomEditorComponent
-            code={code}
-            onChange={onCodeChange}
-            activeSpan={activeSpan}
-          />
+        {!ready ? (
+          <div className="flex flex-1 flex-col gap-2 p-3" aria-busy="true">
+            {[72, 44, 84, 36, 62, 50].map((width, index) => (
+              <div
+                key={index}
+                className="h-2 animate-pulse bg-line/50"
+                style={{ width: `${width}%` }}
+              />
+            ))}
+          </div>
+        ) : CustomEditor ? (
+          <CustomEditor code={code} onChange={onCodeChange} activeSpan={activeSpan} />
         ) : (
           <CodeMirror
-            key={cartridge.id}
+            key={metadata.id}
             value={code}
             height="100%"
             theme={controllerTheme}
@@ -167,7 +182,7 @@ export function ControllerPane({
 
       <footer className="flex shrink-0 items-center gap-2 border-t border-line bg-panel px-3 py-1.5 text-[10px] text-ink-faint">
         <span>Trace runs live, 200 ms after the last key</span>
-        <span className="ml-auto">{getCategoryLabel(cartridge.category)}</span>
+        <span className="ml-auto">{getCategoryLabel(metadata.category)}</span>
       </footer>
     </section>
   );

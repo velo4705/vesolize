@@ -1,11 +1,11 @@
 import { BookOpen, X } from 'lucide-react';
 import { useEffect } from 'react';
-import type { AnyLanguageCartridge } from '../types/cartridge';
-import { getCategoryLabel } from '../cartridges';
+import type { CartridgeMetadata } from '../types/cartridge';
+import { getCategoryLabel } from '../cartridges/registry';
 
 interface InfoDrawerProps {
   open: boolean;
-  cartridge: AnyLanguageCartridge;
+  cartridge: CartridgeMetadata;
   onClose: () => void;
   onTrySnippet: (snippet: string, input?: string) => void;
 }
@@ -186,7 +186,7 @@ export function InfoDrawer({ open, cartridge, onClose, onTrySnippet }: InfoDrawe
                 ['Space', 'Play or pause'],
                 ['←', 'Step back'],
                 ['→', 'Step forward'],
-                ['Home', 'Reset to step 0'],
+                ['Shift+R', 'Reset to step 0'],
                 ['- / =', 'Speed down or up'],
                 ['T', 'Switch theme'],
                 ['M', 'Mute or unmute sound'],

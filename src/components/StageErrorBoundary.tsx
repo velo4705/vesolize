@@ -31,6 +31,10 @@ export class StageErrorBoundary extends Component<
     }
   }
 
+  private reset = () => {
+    this.setState({ error: null });
+  };
+
   render() {
     if (this.state.error) {
       return (
@@ -43,6 +47,13 @@ export class StageErrorBoundary extends Component<
           <pre className="max-w-full overflow-auto text-[10px] text-ink-faint">
             {this.state.error.message}
           </pre>
+          <button
+            type="button"
+            onClick={this.reset}
+            className="mt-1 border border-line bg-panel px-2 py-1 text-[10px] text-ink-soft transition-colors hover:bg-board hover:text-ink"
+          >
+            Try again
+          </button>
         </div>
       );
     }

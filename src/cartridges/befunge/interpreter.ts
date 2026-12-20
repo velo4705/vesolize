@@ -41,10 +41,11 @@ function directionName(direction: { dx: number; dy: number }): string {
   return 'up';
 }
 
-export function compileBefungeTrace(
+function compileBefunge(
   code: string,
-  input = '',
-  maxSteps = 5000,
+  input: string,
+  maxSteps: number,
+  dialect: '93' | '98',
 ): ExecutionStep<BefungeMachineState>[] {
   const limit = Math.max(1, maxSteps);
   const sourceLines = code.split('\n');
@@ -333,6 +334,56 @@ export function compileBefungeTrace(
             : 'No input left, pushed 0.';
           break;
         }
+        case ';': {
+          if (dialect !== '98') {
+            narration = 'Semicolon is a no-op in Befunge-93.';
+            break;
+          }
+          const { dx, dy } = direction;
+          let x = ip.x;
+          let y = ip.y;
+          let guard = 0;
+          do {
+            x = (x + dx + width) % width;
+            y = (y + dy + height) % height;
+            guard += 1;
+          } while (grid[y][x] !== ';' && guard < width * height);
+          ip = { x, y };
+          narration = 'Comment mode skips to the next semicolon.';
+          break;
+        }
+        case 'q':
+          if (dialect === '98') {
+            halted = true;
+            narration = 'Quit the Befunge-98 program.';
+          } else {
+            narration = 'q is a no-op in Befunge-93.';
+          }
+          break;
+        case 'j': {
+          if (dialect !== '98') {
+            narration = 'j is a no-op in Befunge-93.';
+            break;
+          }
+          const amount = pop();
+          moves = Math.max(0, 1 + amount);
+          narration = `Jump ${amount} cell${Math.abs(amount) === 1 ? '' : 's'} forward.`;
+          break;
+        }
+        case "'": {
+          if (dialect !== '98') {
+            narration = "A quote is a no-op in Befunge-93.";
+            break;
+          }
+          const { dx, dy } = direction;
+          const nextX = (ip.x + dx + width) % width;
+          const nextY = (ip.y + dy + height) % height;
+          const next = grid[nextY]?.[nextX] ?? ' ';
+          stack.push(next.charCodeAt(0));
+          moves = 2;
+          narration = `Push ${JSON.stringify(next)} as ${next.charCodeAt(0)} and skip that cell.`;
+          break;
+        }
         case '@':
           halted = true;
           narration = 'Halt.';
@@ -366,4 +417,20 @@ export function compileBefungeTrace(
   const message = `Stopped at ${limit.toLocaleString()} steps to prevent an infinite loop. Step back or edit to try a different path.`;
   pushStep(null, message, { isHalted: true, error: message });
   return steps;
+}
+
+export function compileBefungeTrace(
+  code: string,
+  input = '',
+  maxSteps = 5000,
+): ExecutionStep<BefungeMachineState>[] {
+  return compileBefunge(code, input, maxSteps, '93');
+}
+
+export function compileBefunge98Trace(
+  code: string,
+  input = '',
+  maxSteps = 5000,
+): ExecutionStep<BefungeMachineState>[] {
+  return compileBefunge(code, input, maxSteps, '98');
 }

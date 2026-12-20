@@ -1,12 +1,12 @@
 import { Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { getCategoryLabel } from '../cartridges';
-import type { AnyLanguageCartridge, CartridgeDifficulty } from '../types/cartridge';
+import { getCategoryLabel } from '../cartridges/registry';
+import type { CartridgeDifficulty, CartridgeMetadata } from '../types/cartridge';
 import { cn } from '../utils/cn';
 
 interface CartridgeBrowserProps {
   open: boolean;
-  cartridges: AnyLanguageCartridge[];
+  cartridges: CartridgeMetadata[];
   currentId: string;
   onSelect: (id: string) => void;
   onClose: () => void;
@@ -60,7 +60,18 @@ export function CartridgeBrowser({
     const inTab = tab === 'all' || item.category === tab;
     if (!inTab) return false;
     if (!needle) return true;
-    return [item.name, item.dsaConceptTag, item.summary, item.difficulty]
+    return [
+      item.name,
+      item.dsaConceptTag,
+      item.summary,
+      item.difficulty,
+      ...(item.subCartridges ?? []).flatMap((sub) => [
+        sub.name,
+        sub.badge ?? '',
+        sub.summary,
+        sub.dsaTakeaway ?? '',
+      ]),
+    ]
       .join(' ')
       .toLowerCase()
       .includes(needle);
@@ -171,8 +182,14 @@ export function CartridgeBrowser({
                         {item.difficulty}
                       </span>
                     </span>
-                    <span className="mt-1 text-[9px] text-ink-faint">
+                    <span className="mt-1 flex items-center gap-2 text-[9px] text-ink-faint">
                       {getCategoryLabel(item.category)}
+                      {(item.subCartridges?.length ?? 0) > 0 && (
+                        <span className="ml-auto border border-line bg-panel px-1 py-0.5 text-[8px]">
+                          {item.subCartridges?.length} Variant
+                          {(item.subCartridges?.length ?? 0) === 1 ? '' : 's'}
+                        </span>
+                      )}
                     </span>
                     <span className="mt-1 line-clamp-2 text-[10px] leading-4 text-ink-soft">
                       {item.dsaConceptTag}

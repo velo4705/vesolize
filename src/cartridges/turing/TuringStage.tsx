@@ -11,15 +11,14 @@ interface TuringStageProps {
 }
 
 export function TuringStage({ state }: TuringStageProps) {
-  const start = state.head - HALF_WINDOW;
-  const cells = Array.from({ length: WINDOW_SIZE }, (_, offset) => {
-    const index = start + offset;
-    return {
-      index,
-      symbol: state.tape[index] ?? '_',
-      visited: index >= state.minVisited && index <= state.maxVisited,
-    };
-  });
+  const tapes = state.tapes ?? [
+    {
+      tape: state.tape,
+      head: state.head,
+      minVisited: state.minVisited,
+      maxVisited: state.maxVisited,
+    },
+  ];
 
   return (
     <div className="flex h-full flex-col gap-2.5">
@@ -81,10 +80,19 @@ export function TuringStage({ state }: TuringStageProps) {
                 >
                   <span>{transition.from}</span>
                   <ArrowRight className="h-2.5 w-2.5" />
-                  <span>{transition.read}</span>
+                  <span>
+                    {transition.read}
+                    {transition.read2 !== undefined ? `/${transition.read2}` : ''}
+                  </span>
                   <span className="text-ink-faint">→</span>
-                  <span>{transition.write}</span>
-                  <span className="text-ink-faint">{transition.move}</span>
+                  <span>
+                    {transition.write}
+                    {transition.write2 !== undefined ? `/${transition.write2}` : ''}
+                  </span>
+                  <span className="text-ink-faint">
+                    {transition.move}
+                    {transition.move2 ?? ''}
+                  </span>
                   <ArrowRight className="h-2.5 w-2.5" />
                   <span>{transition.to}</span>
                   {active && <span className="ml-auto text-[9px]">active</span>}
@@ -95,84 +103,101 @@ export function TuringStage({ state }: TuringStageProps) {
         </div>
       </section>
 
-      <section className="border border-line bg-panel p-2.5">
-        <div className="flex items-center justify-between text-[10px] text-ink-soft">
-          <span>Symbolic tape</span>
-          <span className="text-ink-faint">
-            head {state.head}, visited {state.minVisited} to {state.maxVisited}
-          </span>
-        </div>
+      {tapes.map((tapeView, tapeIndex) => {
+        const start = tapeView.head - HALF_WINDOW;
+        const cells = Array.from({ length: WINDOW_SIZE }, (_, offset) => {
+          const index = start + offset;
+          return {
+            index,
+            symbol: tapeView.tape[index] ?? '_',
+            visited: index >= tapeView.minVisited && index <= tapeView.maxVisited,
+          };
+        });
 
-        <div className="mt-2 pb-1">
-          <div className="w-full pt-7">
-            <div className="relative">
-              <div className="pointer-events-none absolute -top-6 left-0 w-[calc(100%/21)]" style={{ transform: `translateX(${HALF_WINDOW * 100}%)` }}>
-                <div className="flex flex-col items-center">
-                  <span className="text-[9px] leading-none text-signal">head</span>
-                  <span className="mt-1 h-2.5 w-px bg-signal" />
-                  <span className="-mt-1 h-1.5 w-1.5 rotate-45 border-b border-r border-signal" />
+        return (
+          <section key={tapeIndex} className="border border-line bg-panel p-2.5">
+            <div className="flex items-center justify-between text-[10px] text-ink-soft">
+              <span>{tapes.length > 1 ? `Symbolic tape ${tapeIndex + 1}` : 'Symbolic tape'}</span>
+              <span className="text-ink-faint">
+                head {tapeView.head}, visited {tapeView.minVisited} to {tapeView.maxVisited}
+              </span>
+            </div>
+
+            <div className="mt-2 pb-1">
+              <div className="w-full pt-7">
+                <div className="relative">
+                  <div
+                    className="pointer-events-none absolute -top-6 left-0 w-[calc(100%/21)]"
+                    style={{ transform: `translateX(${HALF_WINDOW * 100}%)` }}
+                  >
+                    <div className="flex flex-col items-center">
+                      <span className="text-[9px] leading-none text-signal">head</span>
+                      <span className="mt-1 h-2.5 w-px bg-signal" />
+                      <span className="-mt-1 h-1.5 w-1.5 rotate-45 border-b border-r border-signal" />
+                    </div>
+                  </div>
+
+                  <div
+                    className="grid"
+                    style={{ gridTemplateColumns: `repeat(${WINDOW_SIZE}, minmax(0, 1fr))` }}
+                  >
+                    {cells.map(({ index, symbol, visited }) => {
+                      const active = index === tapeView.head;
+                      return (
+                        <div key={index} className="min-w-0 px-px sm:px-[2px]">
+                          <div
+                            className={cn(
+                              'flex h-12 flex-col items-center justify-between border px-0.5 py-1 sm:h-14 sm:px-1',
+                              active
+                                ? 'border-signal bg-signal text-panel'
+                                : visited
+                                  ? 'border-line bg-paper'
+                                  : 'border-line/60 bg-panel',
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                'font-mono text-[8px]',
+                                active ? 'text-panel' : 'text-ink-faint',
+                              )}
+                            >
+                              {index}
+                            </span>
+                            <span
+                              className={cn(
+                                'font-mono text-sm font-semibold sm:text-base',
+                                active
+                                  ? 'text-panel'
+                                  : symbol === '_'
+                                    ? 'text-ink-faint'
+                                    : 'text-ink',
+                              )}
+                            >
+                              {symbol}
+                            </span>
+                            <span
+                              className={cn(
+                                'hidden font-mono text-[8px] sm:block',
+                                active ? 'text-panel' : 'text-ink-faint',
+                              )}
+                            >
+                              {visited ? 'seen' : 'blank'}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
-
-              <div
-                className="grid"
-                style={{ gridTemplateColumns: `repeat(${WINDOW_SIZE}, minmax(0, 1fr))` }}
-              >
-                {cells.map(({ index, symbol, visited }) => {
-                  const active = index === state.head;
-                  return (
-                    <div key={index} className="min-w-0 px-px sm:px-[2px]">
-                      <div
-                        className={cn(
-                          'flex h-12 flex-col items-center justify-between border px-0.5 py-1 sm:h-14 sm:px-1',
-                          active
-                            ? 'border-signal bg-signal text-panel'
-                            : visited
-                              ? 'border-line bg-paper'
-                              : 'border-line/60 bg-panel',
-                        )}
-                      >
-                        <span
-                          className={cn(
-                            'font-mono text-[8px]',
-                            active ? 'text-panel' : 'text-ink-faint',
-                          )}
-                        >
-                          {index}
-                        </span>
-                        <span
-                          className={cn(
-                            'font-mono text-sm font-semibold sm:text-base',
-                            active
-                              ? 'text-panel'
-                              : symbol === '_'
-                                ? 'text-ink-faint'
-                                : 'text-ink',
-                          )}
-                        >
-                          {symbol}
-                        </span>
-                        <span
-                          className={cn(
-                            'hidden font-mono text-[8px] sm:block',
-                            active ? 'text-panel' : 'text-ink-faint',
-                          )}
-                        >
-                          {visited ? 'seen' : 'blank'}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
             </div>
-          </div>
-        </div>
 
-        <p className="mt-1 border-t border-line pt-1.5 text-[10px] leading-4 text-ink-faint">
-          The tape extends in both directions. A missing symbol is the blank symbol `_`.
-        </p>
-      </section>
+            <p className="mt-1 border-t border-line pt-1.5 text-[10px] leading-4 text-ink-faint">
+              This tape extends in both directions. A missing symbol is the blank symbol `_`.
+            </p>
+          </section>
+        );
+      })}
     </div>
   );
 }

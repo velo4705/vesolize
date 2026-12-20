@@ -1,6 +1,7 @@
 import type { ExecutionStep } from '../../types/cartridge';
 
-const COMMANDS = new Set(['i', 'd', 's', 'o']);
+const CLASSIC_COMMANDS = new Set(['i', 'd', 's', 'o']);
+const EXTENDED_COMMANDS = new Set(['i', 'd', 's', 'o', 'c', 'h', 'r']);
 
 export interface DeadfishAction {
   id: number;
@@ -28,18 +29,20 @@ function normalize(value: number): { value: number; resetFrom: number | null } {
   return { value, resetFrom: null };
 }
 
-export function compileDeadfishTrace(
+function compileDeadfish(
   code: string,
-  _input = '',
-  maxSteps = 5000,
+  maxSteps: number,
+  extended: boolean,
 ): ExecutionStep<DeadfishMachineState>[] {
+  const commands = extended ? EXTENDED_COMMANDS : CLASSIC_COMMANDS;
   const limit = Math.max(1, maxSteps);
   const steps: ExecutionStep<DeadfishMachineState>[] = [
     {
       stepIndex: 0,
       activeSpan: null,
-      narration:
-        'The accumulator starts at 0. Use i to increment, d to decrement, s to square, and o to print.',
+      narration: extended
+        ? 'The accumulator starts at 0. i, d, s, and o are classic. c prints a character, h halts, and r resets.'
+        : 'The accumulator starts at 0. Use i to increment, d to decrement, s to square, and o to print.',
       output: '',
       machineState: initialState(),
     },
@@ -77,11 +80,12 @@ export function compileDeadfishTrace(
     const index = cursor;
     cursor += 1;
     const char = code[index].toLowerCase();
-    if (!COMMANDS.has(char)) continue;
+    if (!commands.has(char)) continue;
 
     const before = accumulator;
     let next = accumulator;
     let narration = '';
+    let halt = false;
 
     if (char === 'i') {
       next = before + 1;
@@ -92,15 +96,26 @@ export function compileDeadfishTrace(
     } else if (char === 's') {
       next = before * before;
       narration = `Square ${before} to get ${next}.`;
-    } else {
+    } else if (char === 'o') {
       output += `${before}\n`;
       narration = `Print ${before}.`;
+    } else if (char === 'c') {
+      output += String.fromCharCode(before & 255);
+      narration = `Print character code ${before & 255}.`;
+    } else if (char === 'r') {
+      next = 0;
+      narration = `Reset the accumulator from ${before} to 0.`;
+    } else {
+      halt = true;
+      narration = 'Halt the machine.';
     }
 
-    const normalized = normalize(next);
-    accumulator = normalized.value;
-    if (normalized.resetFrom !== null) {
-      narration += ` The value hit ${normalized.resetFrom}, so the accumulator resets to 0.`;
+    if (!halt) {
+      const normalized = normalize(next);
+      accumulator = normalized.value;
+      if (normalized.resetFrom !== null) {
+        narration += ` The value hit ${normalized.resetFrom}, so the accumulator resets to 0.`;
+      }
     }
 
     history = [...history, accumulator].slice(-14);
@@ -111,14 +126,15 @@ export function compileDeadfishTrace(
       detail: narration,
     };
 
-    pushStep({ from: index, to: index + 1 }, narration);
+    pushStep({ from: index, to: index + 1 }, narration, halt ? { isHalted: true } : {});
     executed += 1;
+    if (halt) return steps;
   }
 
   const remainingHasCommand = code
     .slice(cursor)
     .split('')
-    .some((char) => COMMANDS.has(char.toLowerCase()));
+    .some((char) => commands.has(char.toLowerCase()));
 
   if (executed >= limit && remainingHasCommand) {
     const message = `Stopped at ${limit.toLocaleString()} steps to prevent an infinite loop. Step back or edit to try a different path.`;
@@ -133,4 +149,20 @@ export function compileDeadfishTrace(
   );
 
   return steps;
+}
+
+export function compileDeadfishTrace(
+  code: string,
+  _input = '',
+  maxSteps = 5000,
+): ExecutionStep<DeadfishMachineState>[] {
+  return compileDeadfish(code, maxSteps, false);
+}
+
+export function compileDeadfishExtendedTrace(
+  code: string,
+  _input = '',
+  maxSteps = 5000,
+): ExecutionStep<DeadfishMachineState>[] {
+  return compileDeadfish(code, maxSteps, true);
 }

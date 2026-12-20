@@ -142,19 +142,27 @@ export function compileChip8Trace(
   let lastAction: Chip8Action | null = null;
   let halted = false;
   let executed = 0;
+  let pixelsView: number[] = [];
+  let pixelsDirty = true;
 
-  const snapshot = (): Chip8MachineState => ({
-    pixels: Array.from(pixels).sort((left, right) => left - right),
-    registers: [...registers],
-    i,
-    pc,
-    pcAddress: (PROGRAM_START + pc * 2) & 0xffff,
-    opcode,
-    drawn: [...drawn],
-    erased: [...erased],
-    lastAction,
-    halted,
-  });
+  const snapshot = (): Chip8MachineState => {
+    if (pixelsDirty) {
+      pixelsView = Array.from(pixels).sort((left, right) => left - right);
+      pixelsDirty = false;
+    }
+    return {
+      pixels: pixelsView,
+      registers: [...registers],
+      i,
+      pc,
+      pcAddress: (PROGRAM_START + pc * 2) & 0xffff,
+      opcode,
+      drawn: [...drawn],
+      erased: [...erased],
+      lastAction,
+      halted,
+    };
+  };
 
   const steps: ExecutionStep<Chip8MachineState>[] = [
     {
@@ -206,6 +214,7 @@ export function compileChip8Trace(
 
     if (instruction.opcode === 0x00e0) {
       pixels.clear();
+      pixelsDirty = true;
       narration = 'CLS clears the display.';
     } else if (instruction.opcode === 0x00fd) {
       halted = true;
@@ -285,6 +294,7 @@ export function compileChip8Trace(
 
       drawn = Array.from(drawnSet).sort((left, right) => left - right);
       erased = Array.from(erasedSet).sort((left, right) => left - right);
+      pixelsDirty = true;
       registers[0xf] = erased.length > 0 ? 1 : 0;
       narration = `DRW ${n} row${n === 1 ? '' : 's'} at (${startX}, ${startY}): ${drawn.length} drawn, ${erased.length} erased, VF=${registers[0xf]}.`;
     } else {

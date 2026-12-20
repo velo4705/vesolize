@@ -1,13 +1,26 @@
 import { List, Monitor } from 'lucide-react';
-import { useState } from 'react';
-import type { AnyLanguageCartridge, ExecutionStep } from '../types/cartridge';
+import { Suspense, useState } from 'react';
+import type { ReactNode } from 'react';
+import type {
+  CartridgeMetadata,
+  ExecutionStep,
+} from '../types/cartridge';
 import { cn } from '../utils/cn';
 import { ConsoleScreen } from './ConsoleScreen';
 import { RunLogPanel } from './RunLogPanel';
 import { StageErrorBoundary } from './StageErrorBoundary';
+import { StageSkeleton } from './StageSkeleton';
+
+interface StageProps {
+  state: unknown;
+  output: string;
+}
 
 interface MachinePaneProps {
-  cartridge: AnyLanguageCartridge;
+  metadata: CartridgeMetadata;
+  displayName: string;
+  stageRenderer?: (props: StageProps) => ReactNode;
+  stageReady: boolean;
   step: ExecutionStep<unknown>;
   steps: ExecutionStep<unknown>[];
   currentIndex: number;
@@ -17,7 +30,10 @@ interface MachinePaneProps {
 }
 
 export function MachinePane({
-  cartridge,
+  metadata,
+  displayName,
+  stageRenderer,
+  stageReady,
   step,
   steps,
   currentIndex,
@@ -25,7 +41,6 @@ export function MachinePane({
   previousOutput,
   onSelectStep,
 }: MachinePaneProps) {
-  const Stage = cartridge.StageComponent;
   const [view, setView] = useState<'machine' | 'log'>('machine');
   const status = step.error
     ? 'error'
@@ -70,17 +85,13 @@ export function MachinePane({
         </div>
 
         <span className="hidden border-l border-line pl-2 font-mono text-[10px] text-ink-soft sm:inline">
-          {cartridge.dsaConceptTag}
+          {metadata.dsaConceptTag}
         </span>
 
         <span
           className={cn(
             'ml-auto text-[10px]',
-            step.error
-              ? 'text-signal'
-              : step.isHalted
-                ? 'text-moss'
-                : 'text-ink-faint',
+            step.error ? 'text-signal' : step.isHalted ? 'text-moss' : 'text-ink-faint',
           )}
         >
           state: {status}
@@ -96,15 +107,21 @@ export function MachinePane({
         )}
       >
         {view === 'machine' ? (
-          <StageErrorBoundary resetKey={`${cartridge.id}:${step.stepIndex}:${step.output.length}`}>
-            <Stage state={step.machineState} output={step.output} />
-          </StageErrorBoundary>
+          <Suspense fallback={<StageSkeleton />}>
+            {stageReady && stageRenderer ? (
+              <StageErrorBoundary resetKey={`${metadata.id}:${step.stepIndex}:${step.output.length}`}>
+                {stageRenderer({ state: step.machineState, output: step.output })}
+              </StageErrorBoundary>
+            ) : (
+              <StageSkeleton />
+            )}
+          </Suspense>
         ) : (
           <RunLogPanel
             steps={steps}
             currentIndex={currentIndex}
             code={code}
-            cartridgeName={cartridge.name}
+            cartridgeName={displayName}
             onSelectStep={onSelectStep}
           />
         )}

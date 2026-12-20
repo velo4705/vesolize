@@ -2,6 +2,7 @@ import {
   Check,
   ChevronDown,
   Cpu,
+  Dices,
   Info,
   Library,
   Moon,
@@ -11,7 +12,11 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { useState } from 'react';
-import type { AnyLanguageCartridge, CodeExample } from '../types/cartridge';
+import type {
+  CartridgeMetadata,
+  CodeExample,
+  SubCartridgeMetadata,
+} from '../types/cartridge';
 import type { Theme } from '../hooks/useTheme';
 import { cn } from '../utils/cn';
 import { useDismissable } from '../hooks/useDismissable';
@@ -19,12 +24,16 @@ import { CartridgeBrowser } from './CartridgeBrowser';
 import { BrandMark } from './BrandMark';
 
 interface AppHeaderProps {
-  cartridge: AnyLanguageCartridge;
-  cartridges: AnyLanguageCartridge[];
+  cartridge: CartridgeMetadata;
+  cartridges: CartridgeMetadata[];
+  activeSub: SubCartridgeMetadata | null;
+  examples: CodeExample[];
   activeExample: CodeExample | null;
   theme: Theme;
   soundEnabled: boolean;
   onLanguageChange: (id: string) => void;
+  onRandom: () => void;
+  onSubChange: (id: string) => void;
   onExampleChange: (id: string) => void;
   onToggleTheme: () => void;
   onToggleSound: () => void;
@@ -40,9 +49,13 @@ const triggerClass =
 export function AppHeader({
   cartridge,
   cartridges,
+  activeSub,
+  examples,
   activeExample,
   theme,
   onLanguageChange,
+  onRandom,
+  onSubChange,
   onExampleChange,
   onToggleTheme,
   soundEnabled,
@@ -53,6 +66,7 @@ export function AppHeader({
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const [browserOpen, setBrowserOpen] = useState(false);
   const menuRef = useDismissable<HTMLDivElement>(openMenu !== null, () => setOpenMenu(null));
+  const subCartridges = cartridge.subCartridges ?? [];
 
   return (
     <header className="relative z-30 flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-2.5 lg:px-4">
@@ -90,6 +104,28 @@ export function AppHeader({
           <ChevronDown className="h-3.5 w-3.5 shrink-0 text-ink-soft" />
         </button>
 
+        {subCartridges.length > 0 && (
+          <>
+            <span className="shrink-0 text-[10px] text-ink-faint">/</span>
+            <select
+              value={activeSub?.id ?? subCartridges[0].id}
+              onChange={(event) => {
+                setOpenMenu(null);
+                onSubChange(event.target.value);
+              }}
+              aria-label="Cartridge variant"
+              className="h-[34px] w-24 min-w-0 shrink-0 rounded-[3px] border border-line bg-panel px-1 text-[10px] text-ink focus:border-signal focus:outline-none sm:h-auto sm:w-auto sm:max-w-44 sm:px-2 sm:text-[12px]"
+            >
+              {subCartridges.map((sub) => (
+                <option key={sub.id} value={sub.id}>
+                  {sub.name}
+                  {sub.badge ? ` (${sub.badge})` : ''}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
+
         <div className="relative min-w-0 flex-1 sm:flex-none">
           <button
             type="button"
@@ -113,7 +149,7 @@ export function AppHeader({
               role="menu"
               className="animate-menu-in absolute right-0 top-[calc(100%+6px)] z-50 w-[min(88vw,23rem)] rounded-[3px] border border-line bg-panel p-1 shadow-[var(--shadow-popover)]"
             >
-              {cartridge.examples.map((example, index) => {
+              {examples.map((example, index) => {
                 const selected = activeExample?.id === example.id;
                 return (
                   <button
@@ -148,6 +184,16 @@ export function AppHeader({
       </div>
 
       <div className="ml-auto flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={onRandom}
+          aria-label="Open a random cartridge"
+          title="Surprise me (random cartridge)"
+          className="flex h-8 w-8 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
+        >
+          <Dices className="h-3.5 w-3.5" />
+        </button>
+
         <button
           type="button"
           onClick={onToggleTheme}

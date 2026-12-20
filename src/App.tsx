@@ -1,44 +1,107 @@
 import { CheckCircle2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, useEffect, useRef, useState } from 'react';
+import type { ComponentType, LazyExoticComponent } from 'react';
 import { AppHeader } from './components/AppHeader';
 import { ControllerPane } from './components/ControllerPane';
 import { InfoDrawer } from './components/InfoDrawer';
 import { MachinePane } from './components/MachinePane';
 import { PlaybackDock } from './components/PlaybackDock';
 import {
-  cartridges,
+  cartridgeRegistry,
   DEFAULT_CARTRIDGE_ID,
-  findCartridge,
-  getCartridge,
-} from './cartridges';
-import type { ExecutionStep } from './types/cartridge';
+  defaultSubCartridgeMetadata,
+  examplesForMetadata,
+  findCartridgeMetadata,
+  findSubCartridgeMetadata,
+  getCartridgeMetadata,
+  resolveLegacyLocation,
+  variantDisplayMetadata,
+} from './cartridges/registry';
+import { loadCartridge } from './cartridges/loaders';
+import type { AnyLanguageCartridge, ExecutionStep } from './types/cartridge';
 import { copyText } from './utils/clipboard';
 import { parseShareHash, shareHash } from './utils/shareUrl';
+import {
+  compileWithVariant,
+  findSubCartridge,
+} from './utils/cartridgeVariants';
 import { useTheme } from './hooks/useTheme';
 import { useSoundEffects } from './hooks/useSoundEffects';
+import {
+  StaleTraceError,
+  traceWorkerClient,
+} from './workers/traceWorkerClient';
+
+const LOADING_STEP: ExecutionStep<unknown> = {
+  stepIndex: 0,
+  activeSpan: null,
+  narration: 'Loading cartridge engine…',
+  output: '',
+  machineState: null,
+};
+
+const lazyStageCache = new Map<
+  string,
+  LazyExoticComponent<ComponentType<{ state: unknown; output: string }>>
+>();
+
+function getLazyStage(id: string) {
+  const existing = lazyStageCache.get(id);
+  if (existing) return existing;
+  const stage = lazy(async () => {
+    const cartridge = await loadCartridge(id);
+    return {
+      default: cartridge.StageComponent as ComponentType<{
+        state: unknown;
+        output: string;
+      }>,
+    };
+  });
+  lazyStageCache.set(id, stage);
+  return stage;
+}
 
 export default function App() {
   const [initial] = useState(() => {
     const shared = parseShareHash(window.location.hash);
     if (shared) {
-      const sharedCartridge = findCartridge(shared.lang);
-      if (sharedCartridge) {
-        return { cartridge: sharedCartridge, code: shared.code, stdin: '' };
+      const resolved = resolveLegacyLocation(shared.lang, shared.subId);
+      const family = findCartridgeMetadata(resolved.familyId);
+      if (family) {
+        const sub = resolved.subId
+          ? findSubCartridgeMetadata(family, resolved.subId)
+          : defaultSubCartridgeMetadata(family);
+        return {
+          family,
+          subId: sub?.id ?? null,
+          code: shared.code,
+          stdin: '',
+        };
       }
     }
 
-    const cartridge = getCartridge(DEFAULT_CARTRIDGE_ID);
-    const example = cartridge.examples[0];
-    return { cartridge, code: example?.code ?? '', stdin: example?.input ?? '' };
+    const family = getCartridgeMetadata(DEFAULT_CARTRIDGE_ID);
+    const sub = defaultSubCartridgeMetadata(family);
+    const example = sub?.examples[0] ?? family.examples[0];
+    return {
+      family,
+      subId: sub?.id ?? null,
+      code: example?.code ?? '',
+      stdin: example?.input ?? '',
+    };
   });
 
-  const [cartridgeId, setCartridgeId] = useState(initial.cartridge.id);
-  const cartridge = getCartridge(cartridgeId);
+  const [cartridgeId, setCartridgeId] = useState(initial.family.id);
+  const [subId, setSubId] = useState<string | null>(initial.subId);
+  const metadata = getCartridgeMetadata(cartridgeId);
+  const activeSubMeta = findSubCartridgeMetadata(metadata, subId);
+  const effectiveMetadata = variantDisplayMetadata(metadata, activeSubMeta);
+  const examples = examplesForMetadata(metadata, activeSubMeta);
+
   const [code, setCode] = useState(initial.code);
   const [stdin, setStdin] = useState(initial.stdin);
-  const [steps, setSteps] = useState<ExecutionStep<unknown>[]>(() =>
-    initial.cartridge.compileTrace(initial.code, initial.stdin),
-  );
+  const [loadedCartridge, setLoadedCartridge] = useState<AnyLanguageCartridge | null>(null);
+  const [steps, setSteps] = useState<ExecutionStep<unknown>[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(4);
@@ -56,32 +119,120 @@ export default function App() {
     playHalt,
   } = useSoundEffects();
   const liveTypingRef = useRef(false);
+  const codeRef = useRef(code);
+  const stdinRef = useRef(stdin);
+  const subIdRef = useRef(subId);
+  const requestSeqRef = useRef(0);
+  codeRef.current = code;
+  stdinRef.current = stdin;
+  subIdRef.current = subId;
 
-  const activeExample = cartridge.examples.find((example) => example.code === code) ?? null;
-  const currentStep = steps[Math.min(currentIndex, steps.length - 1)] ?? steps[0];
+  const activeExample = examples.find((example) => example.code === code) ?? null;
+  const currentStep = steps[Math.min(currentIndex, steps.length - 1)] ?? LOADING_STEP;
   const previousOutput = currentIndex > 0 ? (steps[currentIndex - 1]?.output ?? '') : '';
+  const stageReady =
+    loadedCartridge !== null && steps.length > 0 && currentStep.machineState !== null;
+  const LazyStage = getLazyStage(cartridgeId);
+
+  const applyTrace = (trace: ExecutionStep<unknown>[]) => {
+    setSteps(trace);
+    if (liveTypingRef.current) {
+      let liveIndex = trace.length - 1;
+      while (
+        liveIndex > 0 &&
+        trace[liveIndex].activeSpan === null &&
+        !trace[liveIndex].error
+      ) {
+        liveIndex -= 1;
+      }
+      setCurrentIndex(liveIndex);
+      liveTypingRef.current = false;
+    }
+  };
+
+  const runTrace = (
+    cartridge: AnyLanguageCartridge,
+    nextSubId: string | null,
+    nextCode: string,
+    nextInput: string,
+  ) => {
+    const requestSeq = ++requestSeqRef.current;
+    const fallback = () => {
+      if (requestSeq !== requestSeqRef.current) return;
+      const trace = compileWithVariant(
+        cartridge,
+        findSubCartridge(cartridge, nextSubId),
+        nextCode,
+        nextInput,
+      );
+      applyTrace(trace);
+    };
+
+    try {
+      traceWorkerClient
+        .compile({
+          familyId: cartridge.id,
+          subId: nextSubId,
+          code: nextCode,
+          input: nextInput,
+          maxSteps: 5000,
+        })
+        .then((trace) => {
+          if (requestSeq !== requestSeqRef.current) return;
+          applyTrace(trace);
+        })
+        .catch((error: unknown) => {
+          if (error instanceof StaleTraceError) return;
+          fallback();
+        });
+    } catch {
+      fallback();
+    }
+  };
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const trace = cartridge.compileTrace(code, stdin);
-      setSteps(trace);
+    let cancelled = false;
+    requestSeqRef.current += 1;
+    traceWorkerClient.cancel();
+    setLoadedCartridge(null);
+    setSteps([]);
+    setCurrentIndex(0);
 
-      if (liveTypingRef.current) {
-        let liveIndex = trace.length - 1;
-        while (
-          liveIndex > 0 &&
-          trace[liveIndex].activeSpan === null &&
-          !trace[liveIndex].error
-        ) {
-          liveIndex -= 1;
-        }
-        setCurrentIndex(liveIndex);
-        liveTypingRef.current = false;
-      }
+    loadCartridge(cartridgeId)
+      .then((cartridge) => {
+        if (cancelled) return;
+        setLoadedCartridge(cartridge);
+        runTrace(cartridge, subIdRef.current, codeRef.current, stdinRef.current);
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        const message = error instanceof Error ? error.message : 'The cartridge failed to load.';
+        setSteps([
+          {
+            stepIndex: 0,
+            activeSpan: null,
+            narration: message,
+            output: '',
+            machineState: null,
+            isHalted: true,
+            error: message,
+          },
+        ]);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [cartridgeId]);
+
+  useEffect(() => {
+    if (!loadedCartridge) return;
+    const timer = window.setTimeout(() => {
+      runTrace(loadedCartridge, subId, code, stdin);
     }, 200);
 
     return () => window.clearTimeout(timer);
-  }, [cartridge, code, stdin]);
+  }, [loadedCartridge, subId, code, stdin]);
 
   useEffect(() => {
     setCurrentIndex((index) => Math.min(index, Math.max(0, steps.length - 1)));
@@ -109,56 +260,123 @@ export default function App() {
   }, [toast]);
 
   const handleCodeChange = (nextCode: string) => {
+    requestSeqRef.current += 1;
+    traceWorkerClient.cancel();
     liveTypingRef.current = true;
     setCode(nextCode);
     setIsPlaying(false);
   };
 
   const handleStdinChange = (nextInput: string) => {
+    requestSeqRef.current += 1;
+    traceWorkerClient.cancel();
     liveTypingRef.current = true;
     setStdin(nextInput);
     setIsPlaying(false);
   };
 
   const handleLanguageChange = (id: string) => {
-    const next = getCartridge(id);
-    const example = next.examples[0];
+    const next = getCartridgeMetadata(id);
+    const sub = defaultSubCartridgeMetadata(next);
+    const example = sub?.examples[0] ?? next.examples[0];
+    requestSeqRef.current += 1;
+    traceWorkerClient.cancel();
+    liveTypingRef.current = false;
+    if (next.id !== cartridgeId) {
+      setLoadedCartridge(null);
+      setSteps([]);
+    }
+    setCartridgeId(next.id);
+    setSubId(sub?.id ?? null);
+    setCode(example?.code ?? '');
+    setStdin(example?.input ?? '');
+    setIsPlaying(false);
+    setCurrentIndex(0);
+  };
+
+  const handleSubChange = (nextSubId: string) => {
+    const sub = findSubCartridgeMetadata(metadata, nextSubId);
+    if (!sub) return;
+    const example = sub.examples[0];
     const nextCode = example?.code ?? '';
     const nextInput = example?.input ?? '';
-
+    requestSeqRef.current += 1;
+    traceWorkerClient.cancel();
     liveTypingRef.current = false;
-    setCartridgeId(next.id);
+    setSubId(sub.id);
     setCode(nextCode);
     setStdin(nextInput);
-    setSteps(next.compileTrace(nextCode, nextInput));
-    setCurrentIndex(0);
     setIsPlaying(false);
+    setCurrentIndex(0);
+    if (loadedCartridge) runTrace(loadedCartridge, sub.id, nextCode, nextInput);
   };
 
   const handleExampleChange = (id: string) => {
-    const example = cartridge.examples.find((item) => item.id === id);
+    const example = examples.find((item) => item.id === id);
     if (!example) return;
-
+    requestSeqRef.current += 1;
+    traceWorkerClient.cancel();
     liveTypingRef.current = false;
     setCode(example.code);
     setStdin(example.input ?? '');
-    setSteps(cartridge.compileTrace(example.code, example.input ?? ''));
-    setCurrentIndex(0);
     setIsPlaying(false);
+    setCurrentIndex(0);
+    if (loadedCartridge) {
+      runTrace(loadedCartridge, subId, example.code, example.input ?? '');
+    }
   };
 
   const handleTrySnippet = (snippet: string, tryInput?: string) => {
+    requestSeqRef.current += 1;
+    traceWorkerClient.cancel();
     liveTypingRef.current = false;
     setInfoOpen(false);
     setCode(snippet);
+    const nextInput = tryInput ?? stdin;
     if (tryInput !== undefined) setStdin(tryInput);
-    setSteps(cartridge.compileTrace(snippet, tryInput ?? stdin));
-    setCurrentIndex(0);
     setIsPlaying(false);
+    setCurrentIndex(0);
+    if (loadedCartridge) runTrace(loadedCartridge, subId, snippet, nextInput);
+  };
+
+  const handleRandom = () => {
+    if (cartridgeRegistry.length === 0) return;
+    let family = cartridgeRegistry[Math.floor(Math.random() * cartridgeRegistry.length)];
+    if (cartridgeRegistry.length > 1 && family.id === cartridgeId) {
+      family = cartridgeRegistry[(cartridgeRegistry.indexOf(family) + 1) % cartridgeRegistry.length];
+    }
+    const sub =
+      family.subCartridges && family.subCartridges.length > 0
+        ? family.subCartridges[Math.floor(Math.random() * family.subCartridges.length)]
+        : defaultSubCartridgeMetadata(family);
+    const example = sub?.examples[0] ?? family.examples[0];
+    const nextCode = example?.code ?? '';
+    const nextInput = example?.input ?? '';
+
+    requestSeqRef.current += 1;
+    traceWorkerClient.cancel();
+    liveTypingRef.current = false;
+    if (family.id !== cartridgeId) {
+      setLoadedCartridge(null);
+      setSteps([]);
+    }
+    setCartridgeId(family.id);
+    setSubId(sub?.id ?? null);
+    setCode(nextCode);
+    setStdin(nextInput);
+    setIsPlaying(false);
+    setCurrentIndex(0);
+    if (loadedCartridge && family.id === cartridgeId) {
+      runTrace(loadedCartridge, sub?.id ?? null, nextCode, nextInput);
+    }
   };
 
   const handleShare = async () => {
-    const hash = shareHash({ lang: cartridge.id, code });
+    const hash = shareHash({
+      lang: metadata.id,
+      subId: activeSubMeta?.id,
+      code,
+    });
     const url = `${window.location.origin}${window.location.pathname}${hash}`;
     window.history.replaceState(null, '', hash);
     const copied = await copyText(url);
@@ -166,6 +384,7 @@ export default function App() {
   };
 
   const handleTogglePlay = () => {
+    if (steps.length <= 1) return;
     if (isPlaying) {
       playPause();
       setIsPlaying(false);
@@ -184,6 +403,7 @@ export default function App() {
   };
 
   const handleStepForward = () => {
+    if (steps.length === 0) return;
     const next = steps[Math.min(steps.length - 1, currentIndex + 1)];
     if (next?.isHalted || next?.error) playHalt();
     else playStep();
@@ -208,7 +428,13 @@ export default function App() {
       );
       if (inEditable) return;
 
-      if (event.repeat && [' ', 't', 'T', '?', 'm', 'M'].includes(event.key)) return;
+      if (event.repeat && [' ', 't', 'T', '?', 'm', 'M', 'R'].includes(event.key)) return;
+
+      if (event.shiftKey && event.key.toLowerCase() === 'r') {
+        event.preventDefault();
+        handleReset();
+        return;
+      }
 
       if (event.key === ' ') {
         if (target?.closest('button, a, [role="button"], [role="menuitem"]')) return;
@@ -273,12 +499,16 @@ export default function App() {
     <div className="deck-bg flex min-h-dvh flex-col p-0 text-ink sm:p-2 lg:h-dvh lg:overflow-hidden lg:p-3">
       <div className="flex flex-1 flex-col border-line bg-panel sm:border lg:min-h-0 lg:overflow-hidden">
         <AppHeader
-          cartridge={cartridge}
-          cartridges={cartridges}
+          cartridge={metadata}
+          cartridges={cartridgeRegistry}
+          activeSub={activeSubMeta}
+          examples={examples}
           activeExample={activeExample}
           theme={theme}
           soundEnabled={soundEnabled}
           onLanguageChange={handleLanguageChange}
+          onRandom={handleRandom}
+          onSubChange={handleSubChange}
           onExampleChange={handleExampleChange}
           onToggleTheme={toggleTheme}
           onToggleSound={toggleSound}
@@ -288,7 +518,9 @@ export default function App() {
 
         <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
           <ControllerPane
-            cartridge={cartridge}
+            metadata={metadata}
+            customEditor={loadedCartridge?.CustomEditorComponent}
+            ready={loadedCartridge !== null}
             code={code}
             stdin={stdin}
             activeSpan={currentStep.activeSpan}
@@ -297,7 +529,10 @@ export default function App() {
             onStdinChange={handleStdinChange}
           />
           <MachinePane
-            cartridge={cartridge}
+            metadata={metadata}
+            displayName={effectiveMetadata.name}
+            stageRenderer={(props) => <LazyStage {...props} />}
+            stageReady={stageReady}
             step={currentStep}
             steps={steps}
             currentIndex={currentIndex}
@@ -313,7 +548,7 @@ export default function App() {
         <PlaybackDock
           step={currentStep}
           currentIndex={currentIndex}
-          totalSteps={steps.length}
+          totalSteps={steps.length || 1}
           isPlaying={isPlaying}
           speed={speed}
           onTogglePlay={handleTogglePlay}
@@ -330,7 +565,7 @@ export default function App() {
 
       <InfoDrawer
         open={infoOpen}
-        cartridge={cartridge}
+        cartridge={effectiveMetadata}
         onClose={() => setInfoOpen(false)}
         onTrySnippet={handleTrySnippet}
       />

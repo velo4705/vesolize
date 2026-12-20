@@ -8,6 +8,16 @@ export interface TuringTransition {
   write: string;
   move: TapeMove;
   to: string;
+  read2?: string;
+  write2?: string;
+  move2?: TapeMove;
+}
+
+export interface TuringTapeView {
+  tape: Record<number, string>;
+  head: number;
+  minVisited: number;
+  maxVisited: number;
 }
 
 export interface TuringAction {
@@ -28,6 +38,7 @@ export interface TuringMachineState {
   halted: boolean;
   lastAction: TuringAction | null;
   lastTransitionIndex?: number | null;
+  tapes?: TuringTapeView[];
 }
 
 interface ParsedTransition extends TuringTransition {

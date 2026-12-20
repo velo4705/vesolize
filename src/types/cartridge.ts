@@ -65,6 +65,43 @@ export interface CustomEditorProps {
   activeSpan: TokenSpan | null;
 }
 
+/**
+ * A variant can either transpile into the family's base language or provide
+ * its own trace compiler that returns the family's machine-state shape.
+ * `spanMap` maps each base-code character back to a span in the variant source.
+ */
+export type SpanMap = TokenSpan | TokenSpan[];
+
+export interface SubCartridge<TState = unknown> {
+  id: string;
+  name: string;
+  badge?: string;
+  summary: string;
+  dsaTakeaway?: string;
+  cheatSheet: CheatSheetItem[];
+  examples: CodeExample[];
+  concepts?: ConceptNote[];
+  transpileToBase?: (code: string) => {
+    baseCode: string;
+    spanMap: SpanMap;
+  };
+  compileTrace?: (code: string, input?: string, maxSteps?: number) => ExecutionStep<TState>[];
+}
+
+export type SubCartridgeMetadata = Omit<
+  SubCartridge<unknown>,
+  'compileTrace' | 'transpileToBase'
+>;
+
+export interface CartridgeMetadata
+  extends Omit<
+    LanguageCartridge<unknown>,
+    'StageComponent' | 'compileTrace' | 'subCartridges' | 'CustomEditorComponent'
+  > {
+  subCartridges?: SubCartridgeMetadata[];
+  hasCustomEditor?: boolean;
+}
+
 export interface LanguageCartridge<TState = unknown> {
   id: string;
   name: string;
@@ -87,6 +124,7 @@ export interface LanguageCartridge<TState = unknown> {
   compileTrace: (code: string, input?: string, maxSteps?: number) => ExecutionStep<TState>[];
   StageComponent: FC<{ state: TState; output: string }>;
   CustomEditorComponent?: FC<CustomEditorProps>;
+  subCartridges?: SubCartridge<TState>[];
 }
 
 /**
