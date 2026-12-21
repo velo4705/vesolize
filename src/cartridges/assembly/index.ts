@@ -60,6 +60,7 @@ export const assemblyCartridge: LanguageCartridge<AssemblyMachineState> = {
   name: 'CPU Assembly',
   category: 'low-level',
   difficulty: 'intermediate',
+  featuredRank: 2,
   dsaConceptTag: 'Registers, Memory & Instruction Sets',
   summary:
     'CPU Assembly gathers two machine models under one stage: an 8-bit accumulator CPU and a 32-bit RISC-V core. Switch dialects to compare how each one names registers, addresses memory, and controls the program counter.',

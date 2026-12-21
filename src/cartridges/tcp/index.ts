@@ -28,6 +28,7 @@ export const tcpCartridge: LanguageCartridge<TcpMachineState> = {
   name: 'TCP State Machine',
   category: 'low-level',
   difficulty: 'beginner',
+  featuredRank: 11,
   dsaConceptTag: 'Network Automata & Handshakes',
   summary:
     'TCP is a two-sided state machine connected by packets. Each event moves the client or server state and puts a packet on the wire.',

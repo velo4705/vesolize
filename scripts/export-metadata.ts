@@ -21,6 +21,7 @@ const metadata: CartridgeMetadata[] = cartridges.map((cartridge) => ({
   name: cartridge.name,
   category: cartridge.category,
   difficulty: cartridge.difficulty,
+  featuredRank: cartridge.featuredRank,
   dsaConceptTag: cartridge.dsaConceptTag,
   summary: cartridge.summary,
   dsaTakeaway: cartridge.dsaTakeaway,

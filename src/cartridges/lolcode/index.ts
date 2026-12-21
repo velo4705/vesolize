@@ -32,6 +32,7 @@ export const lolcodeCartridge: LanguageCartridge<LolMachineState> = {
   name: 'LOLCODE',
   category: 'esoteric',
   difficulty: 'intermediate',
+  featuredRank: 10,
   dsaConceptTag: 'Dynamic Variables & Branching',
   summary:
     'LOLCODE is a playful language with dynamic variables, prefix expressions, and block-based branching. Values are created when you declare them and can change type as the program runs.',

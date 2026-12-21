@@ -27,6 +27,7 @@ export const enigmaCartridge: LanguageCartridge<EnigmaMachineState> = {
   name: 'Enigma Rotor Machine',
   category: 'low-level',
   difficulty: 'intermediate',
+  featuredRank: 8,
   dsaConceptTag: 'Polyalphabetic Ciphers & Rotor Stepping',
   summary:
     'Enigma is an electromechanical polyalphabetic cipher. Each keypress steps rotors, then a letter travels through the plugboard, rotors, reflector, and back.',

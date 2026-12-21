@@ -59,6 +59,7 @@ export const pathfindingCartridge: LanguageCartridge<PathfindingMachineState> = 
   name: 'Pathfinding Grid',
   category: 'low-level',
   difficulty: 'beginner',
+  featuredRank: 12,
   dsaConceptTag: 'Shortest-Path Graphs & Priority Queues',
   summary:
     'Pathfinding turns a map into a weighted graph. The frontier is a min-priority queue, and each pop settles the cheapest known route to a cell.',

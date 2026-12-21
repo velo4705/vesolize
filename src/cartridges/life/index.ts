@@ -30,6 +30,7 @@ export const lifeCartridge: LanguageCartridge<LifeMachineState> = {
   name: 'Game of Life',
   category: 'esoteric',
   difficulty: 'beginner',
+  featuredRank: 3,
   dsaConceptTag: '2D Cellular Automata',
   summary:
     "Conway's Game of Life is a grid of cells that live or die together each generation. A cell's next state depends only on how many of its eight neighbours are alive.",

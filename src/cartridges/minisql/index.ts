@@ -8,6 +8,7 @@ export const minisqlCartridge: LanguageCartridge<MiniSqlMachineState> = {
   name: 'Relational Query',
   category: 'low-level',
   difficulty: 'beginner',
+  featuredRank: 5,
   dsaConceptTag: 'Relational Table Pipelines',
   summary:
     'Relational Query runs table pipelines over two in-memory relations. The Mini-SQL dialect uses SELECT syntax, and the algebra dialect uses sigma for selection and pi for projection.',

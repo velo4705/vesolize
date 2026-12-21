@@ -152,6 +152,7 @@ export const brainfuckCartridge: LanguageCartridge<BrainfuckMachineState> = {
   name: 'Brainfuck',
   category: 'esoteric',
   difficulty: 'beginner',
+  featuredRank: 1,
   dsaConceptTag: 'Arrays & Pointers',
   summary:
     'Brainfuck gives you eight commands, a long strip of memory cells, and a pointer. Programs move the pointer, change cell values, loop while a cell is not zero, and read or print characters.',

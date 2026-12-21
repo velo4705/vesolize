@@ -41,6 +41,7 @@ export const chip8Cartridge: LanguageCartridge<Chip8MachineState> = {
   name: 'CHIP-8 Fantasy Console',
   category: 'low-level',
   difficulty: 'intermediate',
+  featuredRank: 4,
   dsaConceptTag: 'Retro VM & 64×32 Framebuffer',
   summary:
     'CHIP-8 is a tiny 8-bit virtual console with 16 registers, an index register, and a 64 by 32 monochrome display. Opcodes are 16-bit hex words, and sprites are XORed onto the framebuffer.',

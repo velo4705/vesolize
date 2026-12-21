@@ -40,7 +40,7 @@ Everything is simple as in coding from a side editor, and observing the changes 
 
 ## Cartridge catalog
 
-The selector opens a searchable browser with **All (60)**, **Esolangs (30)**, and **Low-level & systems (30)** tabs.
+The selector opens a searchable browser with **All (60)**, **Esolangs (30)**, and **Low-level & systems (30)** tabs. Sort by **Popular**, **A-Z**, or **Difficulty**.
 
 <details>
 <summary><strong>Esoteric Languages</strong> (30 families)</summary>

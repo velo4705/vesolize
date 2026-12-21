@@ -11,6 +11,7 @@ export const befungeCartridge: LanguageCartridge<BefungeMachineState> = {
   name: 'Funge',
   category: 'esoteric',
   difficulty: 'intermediate',
+  featuredRank: 7,
   dsaConceptTag: '2D Grids & Instruction Pointers',
   summary:
     'Befunge code is a two-dimensional grid. The instruction pointer moves through it, and direction commands decide where it goes next.',

@@ -8,6 +8,7 @@ export const turingCartridge: LanguageCartridge<TuringMachineState> = {
   name: 'Turing Machines',
   category: 'low-level',
   difficulty: 'beginner',
+  featuredRank: 9,
   dsaConceptTag: 'Finite State Automata',
   summary:
     'Turing machines pair an unbounded tape with a finite state table. This family includes a one-tape classic and a two-tape variant with independent read and write heads.',

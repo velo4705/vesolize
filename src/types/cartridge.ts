@@ -107,6 +107,7 @@ export interface LanguageCartridge<TState = unknown> {
   name: string;
   category: CartridgeCategory;
   difficulty: CartridgeDifficulty;
+  featuredRank?: number;
   /** e.g. "Arrays & Pointers", "LIFO Stacks", "2D Matrix & Stack" */
   dsaConceptTag: string;
   /** Two-sentence plain-English overview of the starting machine. */

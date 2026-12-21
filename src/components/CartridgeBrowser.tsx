@@ -1,4 +1,4 @@
-import { Search, X } from 'lucide-react';
+import { Search, Star, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { getCategoryLabel } from '../cartridges/registry';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -14,6 +14,13 @@ interface CartridgeBrowserProps {
 }
 
 type BrowserTab = 'all' | 'esoteric' | 'low-level';
+type SortMode = 'popular' | 'az' | 'difficulty';
+
+const DIFFICULTY_ORDER: Record<CartridgeDifficulty, number> = {
+  beginner: 0,
+  intermediate: 1,
+  'mind-bending': 2,
+};
 
 const DIFFICULTY_CLASS: Record<CartridgeDifficulty, string> = {
   beginner: 'border-moss bg-moss/10 text-moss shadow-[0_0_10px_-3px_currentColor]',
@@ -30,6 +37,7 @@ export function CartridgeBrowser({
 }: CartridgeBrowserProps) {
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<BrowserTab>('all');
+  const [sort, setSort] = useState<SortMode>('popular');
   const searchRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(open, dialogRef, searchRef);
@@ -77,6 +85,19 @@ export function CartridgeBrowser({
       .join(' ')
       .toLowerCase()
       .includes(needle);
+  });
+  const sorted = [...filtered].sort((left, right) => {
+    if (sort === 'az') return left.name.localeCompare(right.name);
+    if (sort === 'difficulty') {
+      return (
+        DIFFICULTY_ORDER[left.difficulty] - DIFFICULTY_ORDER[right.difficulty] ||
+        left.name.localeCompare(right.name)
+      );
+    }
+    return (
+      (left.featuredRank ?? 999) - (right.featuredRank ?? 999) ||
+      left.name.localeCompare(right.name)
+    );
   });
 
   return (
@@ -149,17 +170,40 @@ export function CartridgeBrowser({
                 {item.label} ({item.count})
               </button>
             ))}
+
+            <div className="ml-auto flex gap-1">
+              {([
+                ['popular', 'Popular'],
+                ['az', 'A-Z'],
+                ['difficulty', 'Difficulty'],
+              ] as Array<[SortMode, string]>).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setSort(id)}
+                  aria-pressed={sort === id}
+                  className={cn(
+                    'border px-1.5 py-1 text-[9px] transition-colors',
+                    sort === id
+                      ? 'border-signal bg-signal-soft text-signal'
+                      : 'border-line bg-panel text-ink-soft hover:bg-board hover:text-ink',
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-2.5 sm:p-3">
-          {filtered.length === 0 ? (
+          {sorted.length === 0 ? (
             <div className="flex min-h-[180px] items-center justify-center border border-dashed border-line px-4 text-center text-[11px] text-ink-faint">
               No cartridges match "{query}".
             </div>
           ) : (
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((item) => {
+              {sorted.map((item) => {
                 const selected = item.id === currentId;
                 return (
                   <button
@@ -188,6 +232,11 @@ export function CartridgeBrowser({
                     </span>
                     <span className="mt-1 flex items-center gap-2 text-[9px] text-ink-faint">
                       {getCategoryLabel(item.category)}
+                      {(item.featuredRank ?? 999) <= 12 && (
+                        <span className="inline-flex items-center gap-0.5 border border-ochre bg-ochre/10 px-1 py-0.5 text-[8px] text-ochre shadow-[0_0_8px_-3px_currentColor]">
+                          <Star className="h-2 w-2" /> Featured
+                        </span>
+                      )}
                       {(item.subCartridges?.length ?? 0) > 0 && (
                         <span className="ml-auto border border-moss/40 bg-moss/5 px-1 py-0.5 text-[8px] text-moss shadow-[0_0_8px_-3px_currentColor]">
                           {item.subCartridges?.length} Variant
@@ -209,7 +258,7 @@ export function CartridgeBrowser({
         </div>
 
         <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-line px-3 py-2 text-[9px] text-ink-faint sm:px-4">
-          <span>{filtered.length} shown</span>
+          <span>{sorted.length} shown</span>
           <span>Escape closes</span>
         </footer>
       </div>
