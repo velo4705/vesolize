@@ -703,6 +703,55 @@ export function AppHeader({
                   </span>
                 </button>
               ))}
+
+              <div className="mt-2 border-t border-line pt-2">
+                <div className="flex items-center justify-between text-[9px] text-ink-soft">
+                  <span>Max steps</span>
+                  <span className="font-mono text-ink">{maxSteps.toLocaleString()}</span>
+                </div>
+                <div className="mt-1 grid grid-cols-3 gap-1">
+                  {[5000, 25000, 100000].map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => onMaxStepsChange(value)}
+                      aria-pressed={maxSteps === value}
+                      className={cn(
+                        'border px-1 py-1 text-[8px]',
+                        maxSteps === value
+                          ? 'border-ink bg-board text-ink'
+                          : 'border-line bg-paper text-ink-soft',
+                      )}
+                    >
+                      {value.toLocaleString()}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-2 border-t border-line pt-2">
+                <div className="flex items-center gap-1 text-[9px]">
+                  <span
+                    className={cn(
+                      'border px-1 py-0.5',
+                      offlineReady ? 'border-moss text-moss' : 'border-ochre text-ochre',
+                    )}
+                  >
+                    {offlineReady ? 'Offline Ready' : 'Offline cache pending'}
+                  </span>
+                  <span className="ml-auto text-ink-faint">
+                    {offlineOnline ? 'online' : 'offline'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={onResyncOffline}
+                  disabled={offlineSyncing}
+                  className="mt-1 w-full border border-line bg-paper px-1.5 py-1 text-[9px] text-ink-soft disabled:opacity-40"
+                >
+                  {offlineSyncing ? 'Re-syncing…' : 'Re-sync Offline Cache'}
+                </button>
+              </div>
             </div>
 
             <div className="mt-3 flex items-center gap-2 border-t border-line pt-2 text-[9px] text-ink-faint">
