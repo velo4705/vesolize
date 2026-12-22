@@ -1,6 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect x="4" y="4" width="56" height="56" rx="14" fill="#FBF8EF" stroke="#1B1E19" stroke-width="2"/>
-  <g fill="#1B1E19">
+  <style>
+    :root {
+      --logo-bg: #F8F5EC;
+      --logo-ink: #2B2F29;
+      --logo-signal: #B8432A;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --logo-bg: #1A151A;
+        --logo-ink: #EDE6EA;
+        --logo-signal: #E07A86;
+      }
+    }
+  </style>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="var(--logo-bg)" stroke="var(--logo-ink)" stroke-width="2"/>
+  <g fill="var(--logo-ink)">
     <rect x="13" y="13" width="7" height="7" rx="1"/>
     <rect x="45" y="13" width="7" height="7" rx="1"/>
     <rect x="13" y="21" width="7" height="7" rx="1"/>
@@ -10,5 +24,5 @@
     <rect x="21" y="37" width="7" height="7" rx="1"/>
     <rect x="37" y="37" width="7" height="7" rx="1"/>
   </g>
-  <rect x="29" y="45" width="7" height="7" rx="1" fill="#B8432A"/>
+  <rect x="29" y="45" width="7" height="7" rx="1" fill="var(--logo-signal)"/>
 </svg>
