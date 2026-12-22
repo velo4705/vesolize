@@ -1,4 +1,4 @@
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Play } from 'lucide-react';
 import { lazy, useEffect, useRef, useState } from 'react';
 import type { ComponentType, LazyExoticComponent } from 'react';
 import { AppHeader } from './components/AppHeader';
@@ -29,6 +29,7 @@ import { ShortcutsPopover } from './components/ShortcutsPopover';
 import { useTheme } from './hooks/useTheme';
 import { useSoundEffects } from './hooks/useSoundEffects';
 import { useAccessibility } from './hooks/useAccessibility';
+import { useOfflineStatus } from './hooks/useOfflineStatus';
 import {
   StaleTraceError,
   traceWorkerClient,
@@ -111,10 +112,12 @@ export default function App() {
   const [maxSteps, setMaxSteps] = useState(5000);
   const [infoOpen, setInfoOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [mobileView, setMobileView] = useState<'machine' | 'code' | 'split'>('machine');
   const [toast, setToast] = useState<string | null>(null);
   const { theme, toggleTheme } = useTheme();
   const { colorblind, reducedMotion, toggleColorblind, toggleReducedMotion } =
     useAccessibility();
+  const offline = useOfflineStatus();
   const {
     soundEnabled,
     toggleSound,
@@ -227,7 +230,11 @@ export default function App() {
       })
       .catch((error: unknown) => {
         if (cancelled) return;
-        const message = error instanceof Error ? error.message : 'The cartridge failed to load.';
+        const message = navigator.onLine
+          ? error instanceof Error
+            ? error.message
+            : 'The cartridge failed to load.'
+          : 'Downloading machine assets. Reconnect briefly to finish offline install.';
         setSteps([
           {
             stepIndex: 0,
@@ -639,14 +646,14 @@ export default function App() {
   }, [currentIndex, infoOpen, isPlaying, steps.length, theme]);
 
   return (
-    <div className="deck-bg flex min-h-dvh flex-col p-0 text-ink sm:p-2 lg:h-dvh lg:overflow-hidden lg:p-3">
+    <div className="deck-bg flex min-h-dvh flex-col p-0 text-ink sm:p-2 md:h-dvh md:overflow-hidden md:p-3">
       <a
         href="#workspace"
         className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[90] focus:border focus:border-signal focus:bg-panel focus:px-3 focus:py-2 focus:text-xs focus:text-ink"
       >
         Skip to workspace
       </a>
-      <div className="flex flex-1 flex-col border-line bg-panel sm:border lg:min-h-0 lg:overflow-hidden">
+      <div className="flex flex-1 flex-col border-line bg-panel sm:border md:min-h-0 md:overflow-hidden">
         <AppHeader
           cartridge={metadata}
           cartridges={cartridgeRegistry}
@@ -673,9 +680,46 @@ export default function App() {
           onExportJson={handleExportJson}
           onImportJson={handleImportJson}
           shareUrlLength={shareUrlLength}
+          offlineOnline={offline.online}
+          offlineReady={offline.ready}
+          offlineSyncing={offline.syncing}
+          onResyncOffline={offline.resync}
         />
 
-        <main id="workspace" aria-label="Playground workspace" className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <div className="flex items-center gap-2 border-b border-line bg-panel px-3 py-1.5 md:hidden">
+          <div
+            role="group"
+            aria-label="Mobile view"
+            className="flex flex-1 border border-line bg-paper p-0.5"
+          >
+            {(['machine', 'code', 'split'] as const).map((view) => (
+              <button
+                key={view}
+                type="button"
+                onClick={() => setMobileView(view)}
+                aria-pressed={mobileView === view}
+                className={
+                  mobileView === view
+                    ? 'flex-1 bg-signal px-2 py-1 text-[10px] font-medium text-panel'
+                    : 'flex-1 px-2 py-1 text-[10px] text-ink-soft'
+                }
+              >
+                {view === 'machine' ? 'Machine' : view === 'code' ? 'Code' : 'Split'}
+              </button>
+            ))}
+          </div>
+          {mobileView === 'machine' && (
+            <button
+              type="button"
+              onClick={() => setMobileView('code')}
+              className="border border-ink bg-panel px-2 py-1 text-[10px] font-medium text-ink"
+            >
+              Edit Code
+            </button>
+          )}
+        </div>
+
+        <main id="workspace" aria-label="Playground workspace" className="flex min-h-0 flex-1 flex-col md:flex-row">
           <ControllerPane
             metadata={metadata}
             customEditor={loadedCartridge?.CustomEditorComponent}
@@ -684,6 +728,7 @@ export default function App() {
             stdin={stdin}
             activeSpan={currentStep.activeSpan}
             isPlaying={isPlaying}
+            mobileHidden={mobileView === 'machine'}
             breakpoints={breakpoints}
             onCodeChange={handleCodeChange}
             onStdinChange={handleStdinChange}
@@ -710,8 +755,27 @@ export default function App() {
               setIsPlaying(false);
               setCurrentIndex(index);
             }}
+            mobileHidden={mobileView === 'code'}
+            showTokenStrip={mobileView === 'machine'}
           />
         </main>
+
+        {mobileView === 'code' && (
+          <button
+            type="button"
+            onClick={() => {
+              setMobileView('machine');
+              if (!isPlaying && steps.length > 1) {
+                if (currentIndex >= steps.length - 1) setCurrentIndex(0);
+                setIsPlaying(true);
+                playStart();
+              }
+            }}
+            className="fixed bottom-44 right-4 z-40 flex items-center gap-1.5 border border-signal bg-signal px-3 py-2 text-[11px] font-medium text-panel shadow-[var(--shadow-popover)] md:hidden"
+          >
+            <Play className="h-3.5 w-3.5" /> Visualize
+          </button>
+        )}
 
         <PlaybackDock
           step={currentStep}
@@ -734,6 +798,7 @@ export default function App() {
             setCurrentIndex(index);
           }}
         />
+        <div className="h-44 shrink-0 md:hidden" aria-hidden="true" />
       </div>
 
       <InfoDrawer

@@ -27,6 +27,7 @@ interface ControllerPaneProps {
   stdin: string;
   activeSpan: TokenSpan | null;
   isPlaying: boolean;
+  mobileHidden?: boolean;
   breakpoints: Set<number>;
   onCodeChange: (code: string) => void;
   onStdinChange: (input: string) => void;
@@ -41,6 +42,7 @@ export function ControllerPane({
   stdin,
   activeSpan,
   isPlaying,
+  mobileHidden,
   breakpoints,
   onCodeChange,
   onStdinChange,
@@ -117,7 +119,10 @@ export function ControllerPane({
     <section
       role="region"
       aria-label="Controller pane"
-      className="flex h-[420px] shrink-0 flex-col overflow-hidden border-b border-line bg-panel lg:h-auto lg:min-h-0 lg:w-[43%] lg:border-b-0 lg:border-r"
+      className={cn(
+        'flex h-[420px] shrink-0 flex-col overflow-hidden border-b border-line bg-panel md:h-auto md:min-h-0 md:w-[43%] md:border-b-0 md:border-r',
+        mobileHidden && 'max-md:hidden',
+      )}
     >
       <header className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
         <Code2 className="h-3.5 w-3.5 text-ink-soft" />

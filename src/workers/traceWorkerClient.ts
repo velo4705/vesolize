@@ -59,6 +59,9 @@ class TraceWorkerClient {
 
   private ensureWorker(): void {
     if (this.worker) return;
+    if (import.meta.env.MODE === 'portable') {
+      throw new WorkerFallbackError('The portable build runs traces on the main thread.');
+    }
     if (typeof Worker === 'undefined') {
       throw new WorkerFallbackError('Web Workers are not available in this browser.');
     }

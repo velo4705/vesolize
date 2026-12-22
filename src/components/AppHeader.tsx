@@ -6,11 +6,13 @@ import {
   Info,
   Library,
   Moon,
+  MoreHorizontal,
   Settings,
   Share2,
   Sun,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type {
@@ -21,6 +23,7 @@ import type {
 import type { Theme } from '../hooks/useTheme';
 import { cn } from '../utils/cn';
 import { useDismissable } from '../hooks/useDismissable';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 import { CartridgeBrowser } from './CartridgeBrowser';
 import { BrandMark } from './BrandMark';
 
@@ -50,6 +53,10 @@ interface AppHeaderProps {
   onExportJson: () => void;
   onImportJson: (text: string) => void;
   shareUrlLength: number;
+  offlineOnline: boolean;
+  offlineReady: boolean;
+  offlineSyncing: boolean;
+  onResyncOffline: () => void;
 }
 
 type OpenMenu = 'examples' | null;
@@ -91,12 +98,20 @@ export function AppHeader({
   onExportJson,
   onImportJson,
   shareUrlLength,
+  offlineOnline,
+  offlineReady,
+  offlineSyncing,
+  onResyncOffline,
 }: AppHeaderProps) {
   const importRef = useRef<HTMLInputElement>(null);
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const [browserOpen, setBrowserOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const mobileCloseRef = useRef<HTMLButtonElement>(null);
+  useFocusTrap(mobileMenuOpen, mobileMenuRef, mobileCloseRef);
   const menuRef = useDismissable<HTMLDivElement>(openMenu !== null, () => setOpenMenu(null));
   const settingsRef = useDismissable<HTMLDivElement>(settingsOpen, () => setSettingsOpen(false));
   const shareRef = useDismissable<HTMLDivElement>(shareOpen, () => setShareOpen(false));
@@ -116,9 +131,21 @@ export function AppHeader({
         </div>
       </div>
 
+      <button
+        type="button"
+        onClick={() => setBrowserOpen(true)}
+        aria-haspopup="dialog"
+        aria-expanded={browserOpen}
+        className={cn(triggerClass, 'min-w-0 flex-1 sm:hidden')}
+      >
+        <Cpu className="h-3.5 w-3.5 shrink-0 text-ink-soft" />
+        <span className="min-w-0 flex-1 truncate text-left">{cartridge.name}</span>
+        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-ink-soft" />
+      </button>
+
       <div
         ref={menuRef}
-        className="order-3 flex w-full min-w-0 items-center gap-1.5 sm:order-none sm:w-auto"
+        className="order-3 flex w-full min-w-0 items-center gap-1.5 max-sm:hidden sm:order-none sm:w-auto"
       >
         <button
           type="button"
@@ -224,7 +251,7 @@ export function AppHeader({
           rel="noreferrer"
           aria-label="Open the vesolize GitHub repository"
           title="Open the vesolize GitHub repository"
-          className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
+          className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink max-sm:hidden"
         >
           <GithubMark className="h-3.5 w-3.5" />
         </a>
@@ -234,7 +261,7 @@ export function AppHeader({
           onClick={onRandom}
           aria-label="Open a random cartridge"
           title="Surprise me (random cartridge)"
-          className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
+          className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink max-sm:hidden"
         >
           <Dices className="h-3.5 w-3.5" />
         </button>
@@ -247,7 +274,7 @@ export function AppHeader({
             aria-expanded={settingsOpen}
             aria-label="Theme and accessibility settings"
             title="Theme and accessibility settings"
-            className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
+            className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink max-sm:hidden"
           >
             <Settings className="h-3.5 w-3.5" />
           </button>
@@ -350,6 +377,32 @@ export function AppHeader({
                   ))}
                 </div>
               </div>
+
+              <div className="mt-3 border-t border-line pt-2">
+                <div className="flex items-center gap-1 text-[9px]">
+                  <span
+                    className={cn(
+                      'border px-1 py-0.5',
+                      offlineReady
+                        ? 'border-moss text-moss'
+                        : 'border-ochre text-ochre',
+                    )}
+                  >
+                    {offlineReady ? 'Offline Ready: All 60 Machines Cached' : 'Offline cache pending'}
+                  </span>
+                  <span className="ml-auto text-ink-faint">
+                    {offlineOnline ? 'online' : 'offline'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={onResyncOffline}
+                  disabled={offlineSyncing}
+                  className="mt-1 w-full border border-line bg-paper px-1.5 py-1 text-[9px] text-ink-soft hover:bg-board hover:text-ink disabled:opacity-40"
+                >
+                  {offlineSyncing ? 'Re-syncing…' : 'Re-sync Offline Cache'}
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -360,7 +413,7 @@ export function AppHeader({
           aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
           aria-keyshortcuts="M"
           title={`${soundEnabled ? 'Mute sound effects' : 'Enable sound effects'} (M)`}
-          className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
+          className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink max-sm:hidden"
         >
           {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
         </button>
@@ -374,7 +427,7 @@ export function AppHeader({
           aria-label="Open info"
           aria-keyshortcuts="?"
           title="Open info (?)"
-          className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink"
+          className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink max-sm:hidden"
         >
           <Info className="h-3.5 w-3.5" />
         </button>
@@ -481,6 +534,15 @@ export function AppHeader({
             </div>
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(true)}
+          aria-label="Open menu"
+          className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft sm:hidden"
+        >
+          <MoreHorizontal className="h-4 w-4" />
+        </button>
       </div>
 
       <CartridgeBrowser
@@ -493,6 +555,182 @@ export function AppHeader({
         }}
         onClose={() => setBrowserOpen(false)}
       />
+
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 sm:hidden">
+          <div
+            className="absolute inset-0 bg-ink/40"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+          <div
+            ref={mobileMenuRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Cartridge menu"
+            tabIndex={-1}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') setMobileMenuOpen(false);
+            }}
+            className="animate-menu-in absolute bottom-0 left-0 right-0 max-h-[80vh] overflow-y-auto border-t border-line bg-panel p-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
+          >
+            <div className="flex items-center gap-2 border-b border-line pb-2">
+              <span className="text-[12px] font-medium text-ink">Menu</span>
+              <button
+                ref={mobileCloseRef}
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close menu"
+                className="ml-auto border border-line p-1 text-ink-soft"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            {subCartridges.length > 0 && (
+              <div className="mt-2">
+                <div className="text-[9px] text-ink-faint">Variant / dialect</div>
+                <select
+                  value={activeSub?.id ?? subCartridges[0].id}
+                  onChange={(event) => {
+                    onSubChange(event.target.value);
+                    setMobileMenuOpen(false);
+                  }}
+                  aria-label="Cartridge variant"
+                  className="mt-1 h-10 w-full border border-line bg-paper px-2 text-[12px] text-ink"
+                >
+                  {subCartridges.map((sub) => (
+                    <option key={sub.id} value={sub.id}>
+                      {sub.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <div className="mt-3">
+              <div className="text-[9px] text-ink-faint">Examples</div>
+              <div className="mt-1 grid grid-cols-2 gap-1">
+                {examples.slice(0, 8).map((example) => (
+                  <button
+                    key={example.id}
+                    type="button"
+                    onClick={() => {
+                      onExampleChange(example.id);
+                      setMobileMenuOpen(false);
+                    }}
+                    className={cn(
+                      'border px-1.5 py-1.5 text-left text-[9px]',
+                      activeExample?.id === example.id
+                        ? 'border-signal bg-signal-soft text-signal'
+                        : 'border-line bg-paper text-ink-soft',
+                    )}
+                  >
+                    {example.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-3 grid grid-cols-2 gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  onInfo();
+                  setMobileMenuOpen(false);
+                }}
+                className="border border-line bg-paper px-1.5 py-2 text-[10px] text-ink-soft"
+              >
+                INFO Cheat Sheet
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onRandom();
+                  setMobileMenuOpen(false);
+                }}
+                className="border border-line bg-paper px-1.5 py-2 text-[10px] text-ink-soft"
+              >
+                Random Machine
+              </button>
+            </div>
+
+            <div className="mt-3 border-t border-line pt-2">
+              <div className="text-[9px] text-ink-faint">Accessibility / theme</div>
+              <div className="mt-1 grid grid-cols-2 gap-1">
+                <button
+                  type="button"
+                  onClick={() => onThemeChange('light')}
+                  aria-pressed={theme === 'light'}
+                  className={cn(
+                    'border px-1.5 py-1.5 text-[9px]',
+                    theme === 'light'
+                      ? 'border-ink bg-board text-ink'
+                      : 'border-line bg-paper text-ink-soft',
+                  )}
+                >
+                  Light
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onThemeChange('dark')}
+                  aria-pressed={theme === 'dark'}
+                  className={cn(
+                    'border px-1.5 py-1.5 text-[9px]',
+                    theme === 'dark'
+                      ? 'border-ink bg-board text-ink'
+                      : 'border-line bg-paper text-ink-soft',
+                  )}
+                >
+                  Dark
+                </button>
+              </div>
+              {[
+                ['Colorblind / contrast', colorblind, onToggleColorblind],
+                ['Reduced motion', reducedMotion, onToggleReducedMotion],
+              ].map(([label, checked, toggle]) => (
+                <button
+                  key={label as string}
+                  type="button"
+                  role="switch"
+                  aria-checked={checked as boolean}
+                  onClick={toggle as () => void}
+                  className="mt-1 flex w-full items-center justify-between border border-line bg-paper px-2 py-1.5 text-[9px] text-ink"
+                >
+                  <span>{label as string}</span>
+                  <span className={(checked as boolean) ? 'text-moss' : 'text-ink-faint'}>
+                    {(checked as boolean) ? 'ON' : 'OFF'}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-3 flex items-center gap-2 border-t border-line pt-2 text-[9px] text-ink-faint">
+              <a
+                href="https://github.com/velo4705/vesolize"
+                target="_blank"
+                rel="noreferrer"
+                className="border border-line px-1.5 py-1 text-ink-soft"
+              >
+                GitHub
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  onToggleSound();
+                  setMobileMenuOpen(false);
+                }}
+                className="border border-line px-1.5 py-1 text-ink-soft"
+              >
+                {soundEnabled ? 'Mute sound' : 'Enable sound'}
+              </button>
+              <span className="ml-auto">
+                {offlineReady ? 'offline ready' : 'cache pending'}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

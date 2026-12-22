@@ -27,6 +27,8 @@ interface MachinePaneProps {
   code: string;
   previousOutput: string;
   onSelectStep: (index: number) => void;
+  mobileHidden?: boolean;
+  showTokenStrip?: boolean;
 }
 
 export function MachinePane({
@@ -40,6 +42,8 @@ export function MachinePane({
   code,
   previousOutput,
   onSelectStep,
+  mobileHidden,
+  showTokenStrip,
 }: MachinePaneProps) {
   const [view, setView] = useState<'machine' | 'log'>('machine');
   const [compact, setCompact] = useState(false);
@@ -55,7 +59,10 @@ export function MachinePane({
     <section
       role="region"
       aria-label="Machine pane"
-      className="flex min-h-[520px] min-w-0 flex-1 flex-col overflow-hidden bg-panel lg:min-h-0"
+      className={cn(
+        'flex min-h-[520px] min-w-0 flex-1 flex-col overflow-hidden bg-panel md:min-h-0',
+        mobileHidden && 'max-md:hidden',
+      )}
     >
       <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-2">
         <div className="flex items-center gap-1">
@@ -112,6 +119,29 @@ export function MachinePane({
           state: {status}
         </span>
       </header>
+
+      {showTokenStrip && (
+        <div className="border-b border-line bg-paper px-3 py-1.5 font-mono text-[10px] text-ink-soft md:hidden">
+          {(() => {
+            const span = step.activeSpan;
+            const from = span ? Math.max(0, Math.min(span.from, code.length)) : 0;
+            const to = span ? Math.max(from, Math.min(span.to, code.length)) : 0;
+            const start = Math.max(0, from - 24);
+            const end = Math.min(code.length, to + 28);
+            const clean = (text: string) => text.replaceAll('\n', '↵');
+            if (!span) return <span>{clean(code.slice(0, 72)) || 'machine tick'}</span>;
+            return (
+              <span className="whitespace-nowrap">
+                {start > 0 ? '…' : ''}
+                <span className="text-ink-faint">{clean(code.slice(start, from))}</span>
+                <span className="bg-signal px-0.5 text-panel">{clean(code.slice(from, to))}</span>
+                <span className="text-ink-faint">{clean(code.slice(to, end))}</span>
+                {end < code.length ? '…' : ''}
+              </span>
+            );
+          })()}
+        </div>
+      )}
 
       <div
         role="region"

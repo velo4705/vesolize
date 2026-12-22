@@ -84,10 +84,13 @@ export function PlaybackDock({
   const speedLabel = Number.isInteger(speed) ? `${speed}×` : `${speed.toFixed(1)}×`;
 
   const controlClass =
-    'flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-panel disabled:hover:text-ink-soft';
+    'flex h-11 w-11 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-panel disabled:hover:text-ink-soft';
 
   return (
-    <section className="shrink-0 border-t border-line bg-panel px-3 py-2.5 lg:px-4">
+    <section
+      className="shrink-0 border-t border-line bg-panel px-3 py-2.5 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:max-h-[45dvh] max-md:overflow-y-auto lg:px-4"
+      style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+    >
       <div
         className={cn(
           'min-w-0 border-l-2 pl-3',
@@ -194,7 +197,19 @@ export function PlaybackDock({
           </button>
         </div>
 
-        <div className="flex min-w-40 items-center gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            const values = [1, 2, 5, 10];
+            onSpeedChange(values.find((value) => value > speed) ?? values[0]);
+          }}
+          aria-label="Cycle playback speed"
+          className="min-h-11 min-w-11 border border-line bg-paper px-2 font-mono text-[10px] text-ink-soft sm:hidden"
+        >
+          {speedLabel}
+        </button>
+
+        <div className="hidden min-w-40 items-center gap-2 sm:flex">
           <Gauge className="h-3 w-3 shrink-0 text-ink-faint" />
           <span className="w-9 shrink-0 font-mono text-[10px] text-ink-soft">{speedLabel}</span>
           <input
