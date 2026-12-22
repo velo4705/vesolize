@@ -118,7 +118,7 @@ export function AppHeader({
   const subCartridges = cartridge.subCartridges ?? [];
 
   return (
-    <header className="relative z-30 flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-2.5 lg:px-4">
+    <header className="relative z-50 flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-2.5 lg:px-4">
       <div className="flex min-w-0 items-center gap-2.5">
         <BrandMark className="h-9 w-9 text-ink" />
         <div className="min-w-0">
