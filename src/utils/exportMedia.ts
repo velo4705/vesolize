@@ -11,6 +11,8 @@ export interface RenderMeta {
   layout: MediaLayout;
   stepIndex: number;
   totalSteps: number;
+  /** Solid background instead of the gradient (used for palette-limited GIF). */
+  flatBackdrop?: boolean;
 }
 
 export interface MediaExportOptions extends Omit<RenderMeta, 'stepIndex' | 'totalSteps'> {
@@ -583,12 +585,21 @@ function drawBackdrop(
   width: number,
   height: number,
   colors: ThemeColors,
+  flat = false,
 ) {
-  const gradient = ctx.createLinearGradient(0, 0, width, height);
-  gradient.addColorStop(0, colors.bg);
-  gradient.addColorStop(1, colors.panel);
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, width, height);
+  if (flat) {
+    // GIF's 256-color palette turns a full-frame gradient into visible
+    // contour bands (and dithering it triples the file size). A flat
+    // background keeps the palette for the content that matters.
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(0, 0, width, height);
+  } else {
+    const gradient = ctx.createLinearGradient(0, 0, width, height);
+    gradient.addColorStop(0, colors.bg);
+    gradient.addColorStop(1, colors.panel);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+  }
 
   ctx.save();
   ctx.globalAlpha = 0.28;
@@ -757,8 +768,9 @@ function drawLandscapeFrame(
   languageName: string,
   variantName: string | null,
   colors: ThemeColors,
+  flatBackdrop = false,
 ) {
-  drawBackdrop(ctx, WIDTH, HEIGHT, colors);
+  drawBackdrop(ctx, WIDTH, HEIGHT, colors, flatBackdrop);
   drawBrand(ctx, 24, 28, colors, 17, 'left');
   drawMetaInline(ctx, languageName, variantName, index, total, WIDTH - 24, 28, colors);
 
@@ -823,8 +835,9 @@ function drawVerticalFrame(
   languageName: string,
   variantName: string | null,
   colors: ThemeColors,
+  flatBackdrop = false,
 ) {
-  drawBackdrop(ctx, VERTICAL_WIDTH, VERTICAL_HEIGHT, colors);
+  drawBackdrop(ctx, VERTICAL_WIDTH, VERTICAL_HEIGHT, colors, flatBackdrop);
   drawBrand(ctx, VERTICAL_WIDTH - 12, 21, colors, 14);
 
   drawCodePane(ctx, step, code, colors, { x: 10, y: 34, w: 430, h: 220 }, false);
@@ -874,6 +887,7 @@ export function renderStepToCanvas(
       meta.languageName,
       meta.variantName,
       colors,
+      meta.flatBackdrop ?? false,
     );
   } else {
     drawVerticalFrame(
@@ -885,6 +899,7 @@ export function renderStepToCanvas(
       meta.languageName,
       meta.variantName,
       colors,
+      meta.flatBackdrop ?? false,
     );
   }
   ctx.restore();
@@ -981,7 +996,14 @@ export async function exportVideo({
   ];
   const mimeType =
     candidates.find((candidate) => MediaRecorder.isTypeSupported(candidate)) ?? '';
-  const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+  // Pin a healthy bitrate: MediaRecorder's default is often far too low for
+  // sharp text at 720p, which reads as blocky/pixelated frames.
+  const recorder = new MediaRecorder(
+    stream,
+    mimeType
+      ? { mimeType, videoBitsPerSecond: 8_000_000 }
+      : { videoBitsPerSecond: 8_000_000 },
+  );
   const chunks: Blob[] = [];
   recorder.ondataavailable = (event) => {
     if (event.data.size > 0) chunks.push(event.data);
@@ -1000,8 +1022,12 @@ export async function exportVideo({
       const tick = 1000 / 30;
       const tweenFrames = Math.max(1, Math.round(frameDelayMs / tick));
       for (let tween = 1; tween <= tweenFrames; tween += 1) {
+        // Compensate for draw time so the interval between presented
+        // frames stays at a steady tick instead of drifting with render
+        // cost (which shows up as judder / apparently dropped frames).
+        const drawStartedAt = performance.now();
         drawBlend(ctx, previous, current, tween / tweenFrames, width, height);
-        await wait(tick);
+        await wait(Math.max(0, tick - (performance.now() - drawStartedAt)));
       }
       ctx.globalAlpha = 1;
       ctx.drawImage(current, 0, 0);

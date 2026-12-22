@@ -67,7 +67,7 @@ export function GifExportDialog({
   if (!open) return null;
 
   const slug = languageName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const frameLimit = format === 'gif' ? 100 : 300;
+  const frameLimit = format === 'gif' ? 240 : 300;
 
   const previewFrame = (): string => {
     const canvas = document.createElement('canvas');
@@ -103,7 +103,7 @@ export function GifExportDialog({
           theme,
           layout,
           frameDelayMs: speed,
-          maxFrames: 100,
+          maxFrames: 240,
           onProgress: (done, total) => setProgress({ done, total }),
         });
         setPreview(result.previewUrl);

@@ -27,6 +27,69 @@ export interface GifExportResult {
   previewUrl: string;
 }
 
+export interface GifFramePlan {
+  /** Execution steps actually shown (after any sampling). */
+  stepCount: number;
+  /** Crossfade frames inserted between consecutive shown steps. */
+  tweenCount: number;
+  /** Delay written into every frame, in ms (multiple of GIF's 10ms unit). */
+  perFrameDelayMs: number;
+  /** Total frames that will be encoded. */
+  totalFrames: number;
+}
+
+function roundTo10(value: number): number {
+  return Math.max(10, Math.round(value / 10) * 10);
+}
+
+/**
+ * Decide how to spend the GIF frame budget.
+ *
+ * Quality priorities, in order:
+ * 1. Show as many real execution steps as possible — a crossfade between two
+ *    distant states still looks like skipping, so tweens are sacrificed
+ *    before steps are sampled away.
+ * 2. Keep the encoded frame interval near 60ms (GIF decoders get unreliable
+ *    below 50ms), crossfading smoothly when the budget allows.
+ */
+export function planGifFrames(
+  availableSteps: number,
+  frameDelayMs: number,
+  maxFrames: number,
+): GifFramePlan {
+  const steps = Math.max(1, availableSteps);
+  const budget = Math.max(1, maxFrames);
+
+  // Tween frames that would put the interval near 60ms at the chosen speed.
+  let tweenCount = Math.min(7, Math.max(1, Math.round(frameDelayMs / 60) - 1));
+  const framesFor = (shownSteps: number, tweens: number) =>
+    shownSteps <= 1 ? 1 : 1 + (shownSteps - 1) * (tweens + 1);
+
+  // Sacrifice tweens before sampling steps: find the largest tween count
+  // that still shows every step within budget.
+  while (tweenCount > 0 && framesFor(steps, tweenCount) > budget) {
+    tweenCount -= 1;
+  }
+
+  const stepCount =
+    tweenCount === 0
+      ? Math.min(steps, budget)
+      : Math.min(steps, Math.floor((budget - 1) / (tweenCount + 1)) + 1);
+
+  const divisor = tweenCount + 1;
+  const perFrameDelayMs =
+    tweenCount > 0
+      ? Math.max(50, roundTo10(frameDelayMs / divisor))
+      : Math.max(50, roundTo10(frameDelayMs));
+
+  return {
+    stepCount,
+    tweenCount,
+    perFrameDelayMs,
+    totalFrames: framesFor(stepCount, tweenCount),
+  };
+}
+
 export async function exportAnimatedGif({
   steps,
   code,
@@ -35,39 +98,16 @@ export async function exportAnimatedGif({
   theme,
   layout = 'landscape',
   frameDelayMs,
-  maxFrames = 100,
+  maxFrames = 240,
   onProgress,
 }: GifExportOptions): Promise<GifExportResult> {
   const width = layout === 'vertical' ? 720 : 1280;
   const height = layout === 'vertical' ? 1280 : 720;
-  const tweenCount = frameDelayMs <= 100 ? 2 : 3;
-  const stepLimit = Math.max(
-    1,
-    Math.floor((maxFrames - 1) / (tweenCount + 1)) + 1,
-  );
-  const frames = sampleSteps(steps, stepLimit);
-  const perFrameDelay = Math.max(20, Math.round(frameDelayMs / (tweenCount + 1)));
-  const totalWrites =
-    frames.length <= 1 ? 1 : 1 + (frames.length - 1) * (tweenCount + 1);
-
-  const previous = document.createElement('canvas');
-  previous.width = width;
-  previous.height = height;
-  const previousCtx = previous.getContext('2d') as CanvasRenderingContext2D;
-
-  const current = document.createElement('canvas');
-  current.width = width;
-  current.height = height;
-  const currentCtx = current.getContext('2d') as CanvasRenderingContext2D;
-
-  const blend = document.createElement('canvas');
-  blend.width = width;
-  blend.height = height;
-  const blendCtx = blend.getContext('2d') as CanvasRenderingContext2D;
-
-  const gif = GIFEncoder();
-  let previewUrl = '';
-  let written = 0;
+  const plan = planGifFrames(steps.length, frameDelayMs, maxFrames);
+  const frames = sampleSteps(steps, plan.stepCount);
+  const { tweenCount, perFrameDelayMs } = plan;
+  // Hold the last frame a beat longer before the loop restarts.
+  const finalDelayMs = Math.max(perFrameDelayMs, Math.min(1000, perFrameDelayMs * 4));
 
   const meta = (index: number) => ({
     code,
@@ -77,30 +117,84 @@ export async function exportAnimatedGif({
     layout,
     stepIndex: index,
     totalSteps: frames.length,
+    flatBackdrop: true,
   });
 
-  const writeFrame = async (canvas: HTMLCanvasElement, delay: number) => {
+  // Supersample step frames at 2x and downsample with high-quality smoothing
+  // so text and 1px lines keep clean anti-aliasing at the final resolution.
+  const hiPrevious = document.createElement('canvas');
+  hiPrevious.width = width * 2;
+  hiPrevious.height = height * 2;
+  const hiPreviousCtx = hiPrevious.getContext('2d') as CanvasRenderingContext2D;
+  const hiCurrent = document.createElement('canvas');
+  hiCurrent.width = width * 2;
+  hiCurrent.height = height * 2;
+  const hiCurrentCtx = hiCurrent.getContext('2d') as CanvasRenderingContext2D;
+
+  const previous = document.createElement('canvas');
+  previous.width = width;
+  previous.height = height;
+  const previousCtx = previous.getContext('2d') as CanvasRenderingContext2D;
+  const current = document.createElement('canvas');
+  current.width = width;
+  current.height = height;
+  const currentCtx = current.getContext('2d') as CanvasRenderingContext2D;
+  const blend = document.createElement('canvas');
+  blend.width = width;
+  blend.height = height;
+  const blendCtx = blend.getContext('2d') as CanvasRenderingContext2D;
+
+  const gif = GIFEncoder();
+  let previewUrl = '';
+  let written = 0;
+
+  const writeFrame = async (canvas: HTMLCanvasElement, isFinal: boolean) => {
     const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
     const image = ctx.getImageData(0, 0, width, height);
+    // Per-frame palette (all 256 slots for this exact frame). A single
+    // shared palette starved anti-aliased edges to ~110 colors and snapped
+    // crossfade colors back to their endpoint colors, which read as both
+    // pixelation and skipped frames. The flat backdrop (see
+    // renderStepToCanvas) keeps this palette for content instead of a
+    // full-frame gradient, so no dithering noise is needed to hide banding.
     const palette = quantize(image.data, 256);
     const indexed = applyPalette(image.data, palette);
-    gif.writeFrame(indexed, width, height, { palette, delay });
+    gif.writeFrame(indexed, width, height, {
+      palette,
+      delay: isFinal ? finalDelayMs : perFrameDelayMs,
+      ...(written === 0 ? { repeat: 0 } : {}),
+    });
     if (!previewUrl) previewUrl = canvas.toDataURL('image/png');
     written += 1;
-    onProgress?.(written, totalWrites);
+    onProgress?.(written, plan.totalFrames);
     await new Promise((resolve) => window.setTimeout(resolve, 0));
   };
 
-  renderStepToCanvas(previous, previousCtx, frames[0], meta(0));
-  await writeFrame(previous, perFrameDelay);
+  const renderDownsampled = (
+    hi: HTMLCanvasElement,
+    hiCtx: CanvasRenderingContext2D,
+    outCtx: CanvasRenderingContext2D,
+    index: number,
+  ) => {
+    renderStepToCanvas(hi, hiCtx, frames[index], meta(index));
+    outCtx.clearRect(0, 0, width, height);
+    outCtx.imageSmoothingEnabled = true;
+    outCtx.imageSmoothingQuality = 'high';
+    outCtx.drawImage(hi, 0, 0, width, height);
+  };
+
+  renderDownsampled(hiPrevious, hiPreviousCtx, previousCtx, 0);
+  await writeFrame(previous, frames.length === 1);
 
   for (let index = 1; index < frames.length; index += 1) {
-    renderStepToCanvas(current, currentCtx, frames[index], meta(index));
+    const isLast = index === frames.length - 1;
+    renderDownsampled(hiCurrent, hiCurrentCtx, currentCtx, index);
     for (let tween = 1; tween <= tweenCount; tween += 1) {
       drawBlend(blendCtx, previous, current, tween / (tweenCount + 1), width, height);
-      await writeFrame(blend, perFrameDelay);
+      await writeFrame(blend, false);
     }
-    await writeFrame(current, perFrameDelay);
+    await writeFrame(current, isLast);
+    previousCtx.clearRect(0, 0, width, height);
     previousCtx.drawImage(current, 0, 0);
   }
 
