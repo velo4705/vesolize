@@ -77,7 +77,7 @@ export function BrainfuckStage({ state }: BrainfuckStageProps) {
               <div className="flex h-full flex-col items-center justify-end pb-0.5">
                 <span className="text-[9px] leading-none text-signal">ptr</span>
                 <span className="mt-1 h-2.5 w-px bg-signal" />
-                <span className="-mt-1 h-1.5 w-1.5 rotate-45 border-b border-r border-signal" />
+                <span className="h-0 w-0 border-l-[5px] border-r-[5px] border-t-[6px] border-l-transparent border-r-transparent border-t-signal" />
               </div>
             </div>
 

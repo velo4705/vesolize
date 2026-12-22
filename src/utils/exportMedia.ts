@@ -151,43 +151,32 @@ function drawBar(
   ctx.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
 }
 
-function drawPill(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  colors: ThemeColors,
-  accent = colors.blueprint,
-) {
-  ctx.font = '500 11px "IBM Plex Mono", monospace';
-  const width = ctx.measureText(text).width + 14;
-  roundRect(ctx, x, y, width, 20, 3);
-  ctx.fillStyle = colors.panel;
-  ctx.fill();
-  ctx.strokeStyle = accent;
-  ctx.stroke();
-  ctx.fillStyle = accent;
-  ctx.fillText(text, x + 7, y + 14);
-  return width;
-}
-
 function drawCodePane(
   ctx: CanvasRenderingContext2D,
   step: ExecutionStep<unknown>,
   code: string,
   colors: ThemeColors,
   rect: Rect,
+  chrome = true,
 ) {
   const { x, y, w: width, h: height } = rect;
-  drawBar(ctx, x, y, width, height, colors);
-  ctx.fillStyle = colors.ink;
-  ctx.font = '600 11px "Instrument Sans", sans-serif';
-  ctx.fillText('Code', x + 10, y + 18);
+  if (chrome) drawBar(ctx, x, y, width, height, colors);
+  ctx.fillStyle = chrome ? colors.ink : colors.faint;
+  ctx.font = chrome
+    ? '600 11px "Instrument Sans", sans-serif'
+    : '9px "Instrument Sans", sans-serif';
+  ctx.fillText('Code', x + (chrome ? 10 : 0), y + (chrome ? 18 : 11));
 
-  ctx.font = '12px "IBM Plex Mono", monospace';
-  const charWidth = ctx.measureText('M').width;
-  const lineHeight = 18;
+  const gutterWidth = chrome ? 30 : 36;
   const lines = code.split('\n');
+  const maxLineLength = Math.max(1, ...lines.map((line) => line.length));
+  const desiredLines = Math.min(Math.max(1, lines.length), 6);
+  const widthBased = (width - gutterWidth - 8) / (maxLineLength * 0.6);
+  const heightBased = (height - 30) / (desiredLines * 1.35);
+  const codeFont = Math.max(17, Math.min(48, Math.floor(Math.min(widthBased, heightBased))));
+  ctx.font = `${codeFont}px "IBM Plex Mono", monospace`;
+  const charWidth = ctx.measureText('M').width;
+  const lineHeight = codeFont + 9;
   const activeFrom = step.activeSpan?.from ?? 0;
   const activeTo = step.activeSpan?.to ?? activeFrom;
   let activeLine = 0;
@@ -200,18 +189,31 @@ function drawCodePane(
     running += lines[index].length + 1;
   }
 
-  const visibleCount = Math.max(3, Math.floor((height - 44) / lineHeight));
-  const startLine = Math.max(0, activeLine - Math.floor(visibleCount / 2));
+  const maxChars = Math.floor((width - (chrome ? gutterWidth : 0) - 8) / charWidth);
+  const visibleCount = Math.max(
+    1,
+    Math.min(lines.length, Math.floor((height - 10 - codeFont) / lineHeight)),
+  );
+  const startLine = Math.max(
+    0,
+    Math.min(lines.length - visibleCount, activeLine - Math.floor(visibleCount / 2)),
+  );
   const visible = lines.slice(startLine, startLine + visibleCount);
-  const maxChars = Math.floor((width - 34) / charWidth);
+  const blockHeight = visible.length * lineHeight;
+  const firstBaseline = chrome
+    ? y + 42
+    : y + Math.max(codeFont + 6, (height - blockHeight) / 2 + codeFont);
   let lineStart = lines.slice(0, startLine).reduce((sum, line) => sum + line.length + 1, 0);
 
   visible.forEach((line, index) => {
     const lineNumber = startLine + index + 1;
-    const drawY = y + 42 + index * lineHeight;
-    ctx.fillStyle = colors.faint;
-    ctx.font = '10px "IBM Plex Mono", monospace';
-    ctx.fillText(String(lineNumber).padStart(2, ' '), x + 8, drawY);
+    const drawY = firstBaseline + index * lineHeight;
+
+    if (chrome) {
+      ctx.fillStyle = colors.faint;
+      ctx.font = `${Math.max(9, Math.min(12, codeFont - 8))}px "IBM Plex Mono", monospace`;
+      ctx.fillText(String(lineNumber).padStart(2, ' '), x + 8, drawY);
+    }
 
     const isActiveLine = startLine + index === activeLine;
     let text = line;
@@ -224,8 +226,11 @@ function drawCodePane(
       text = text.slice(0, maxChars);
     }
 
-    const textX = x + 30;
-    ctx.font = '12px "IBM Plex Mono", monospace';
+    const textWidth = text.length * charWidth;
+    const textX = chrome
+      ? x + gutterWidth
+      : x + Math.max(4, (width - textWidth) / 2);
+    ctx.font = `${codeFont}px "IBM Plex Mono", monospace`;
     ctx.fillStyle = colors.soft;
     ctx.fillText(text, textX, drawY);
 
@@ -239,7 +244,7 @@ function drawCodePane(
         ctx.shadowColor = colors.signal;
         ctx.shadowBlur = 10;
         ctx.fillStyle = colors.signal;
-        roundRect(ctx, highlightX - 1, drawY - 12, highlightW + 2, 16, 2);
+        roundRect(ctx, highlightX - 1, drawY - codeFont, highlightW + 2, codeFont + 5, 2);
         ctx.fill();
         ctx.restore();
         ctx.fillStyle = colors.panel;
@@ -316,7 +321,7 @@ function drawStack(
   colors: ThemeColors,
 ) {
   const items = stack.slice(-8).reverse();
-  const blockHeight = Math.min(32, (height - 16) / Math.max(1, items.length));
+  const blockHeight = Math.min(48, (height - 16) / Math.max(1, items.length));
   items.forEach((item, index) => {
     const blockY = y + height - (index + 1) * (blockHeight + 4);
     roundRect(ctx, x + 12, blockY, width - 24, blockHeight, 3);
@@ -344,8 +349,11 @@ function drawTape(
   const count = 15;
   const start = Math.max(0, pointer - 7);
   const cellWidth = (width - 16) / count;
-  const cellHeight = Math.min(54, height * 0.42);
-  const top = y + 50;
+  const cellHeight = Math.min(
+    Math.min(110, Math.max(58, height * 0.68)),
+    Math.max(56, cellWidth * 1.45),
+  );
+  const top = y + Math.max(30, (height - cellHeight) / 2 - 4);
   for (let index = 0; index < count; index += 1) {
     const address = start + index;
     const value = Array.isArray(cells) ? cells[address] : cells[address];
@@ -357,17 +365,18 @@ function drawTape(
     ctx.strokeStyle = active ? colors.signal : colors.line;
     ctx.stroke();
     ctx.fillStyle = active ? colors.panel : colors.ink;
-    ctx.font = '10px "IBM Plex Mono", monospace';
-    ctx.fillText(String(value ?? 0).slice(0, 4), cx + 5, top + 22);
+    ctx.font = `${Math.max(10, Math.min(22, cellHeight * 0.26))}px "IBM Plex Mono", monospace`;
+    ctx.fillText(String(value ?? 0).slice(0, 4), cx + 5, top + cellHeight * 0.48);
     ctx.fillStyle = active ? colors.panel : colors.faint;
-    ctx.font = '7px "IBM Plex Mono", monospace';
+    ctx.font = `${Math.max(7, Math.min(10, cellHeight * 0.12))}px "IBM Plex Mono", monospace`;
     ctx.fillText(String(address), cx + 4, top + cellHeight - 5);
   }
+  const pointerX = x + 8 + (pointer - start + 0.5) * cellWidth;
   ctx.fillStyle = colors.signal;
   ctx.beginPath();
-  ctx.moveTo(x + 8 + (pointer - start + 0.5) * cellWidth, top - 12);
-  ctx.lineTo(x + 8 + (pointer - start + 0.5) * cellWidth - 5, top - 4);
-  ctx.lineTo(x + 8 + (pointer - start + 0.5) * cellWidth + 5, top - 4);
+  ctx.moveTo(pointerX - 6, top - 12);
+  ctx.lineTo(pointerX + 6, top - 12);
+  ctx.lineTo(pointerX, top - 3);
   ctx.closePath();
   ctx.fill();
 }
@@ -382,12 +391,25 @@ function drawRegisters(
   colors: ThemeColors,
 ) {
   const entries: Array<[string, unknown]> = Array.isArray(registers)
-    ? registers.map((value, index) => [String(index), value])
+    ? registers.map((value, index) => {
+        if (value && typeof value === 'object') {
+          const record = value as Record<string, unknown>;
+          const name =
+            typeof record.abi === 'string'
+              ? record.abi
+              : typeof record.name === 'string'
+                ? record.name
+                : String(index);
+          const shown = 'value' in record ? record.value : record;
+          return [name, shown];
+        }
+        return [String(index), value];
+      })
     : Object.entries(registers as Record<string, unknown>);
   const shown = entries.slice(0, 12);
   const cols = 3;
   const cellW = (width - 20) / cols;
-  const cellH = Math.min(44, (height - 20) / Math.ceil(shown.length / cols));
+  const cellH = Math.min(56, (height - 20) / Math.ceil(shown.length / cols));
   shown.forEach(([name, value], index) => {
     const cx = x + 10 + (index % cols) * cellW;
     const cy = y + 12 + Math.floor(index / cols) * cellH;
@@ -444,17 +466,26 @@ function drawMachinePane(
   colors: ThemeColors,
   rect: Rect,
   includeOutput = true,
+  chrome = true,
 ) {
   const { x, y, w: width, h: height } = rect;
-  drawBar(ctx, x, y, width, height, colors);
+  if (chrome) drawBar(ctx, x, y, width, height, colors);
   ctx.fillStyle = colors.ink;
   ctx.font = '600 11px "Instrument Sans", sans-serif';
-  ctx.fillText('Machine', x + 10, y + 18);
+  ctx.fillText('Machine', x + (chrome ? 10 : 0), y + (chrome ? 18 : 12));
 
-  const state = (step.machineState ?? {}) as Record<string, unknown>;
+  let state = (step.machineState ?? {}) as Record<string, unknown>;
+  if (
+    typeof state.kind === 'string' &&
+    state.state &&
+    typeof state.state === 'object'
+  ) {
+    state = state.state as Record<string, unknown>;
+  }
+  const header = chrome ? 30 : 22;
   const outputH = includeOutput ? Math.min(90, Math.max(58, height * 0.22)) : 0;
-  const visualY = y + 30;
-  const visualH = Math.max(70, height - 30 - outputH - (includeOutput ? 8 : 0));
+  const visualY = y + header;
+  const visualH = Math.max(70, height - header - outputH - (includeOutput ? 8 : 0));
 
   if (Array.isArray(state.stack)) {
     drawStack(ctx, state.stack, x + 8, visualY, width - 16, visualH, colors);
@@ -508,18 +539,27 @@ function drawNarrator(
   step: ExecutionStep<unknown>,
   colors: ThemeColors,
   rect: Rect,
+  chrome = true,
 ) {
-  drawBar(ctx, rect.x, rect.y, rect.w, rect.h, colors);
-  ctx.fillStyle = colors.faint;
-  ctx.font = '8px "Instrument Sans", sans-serif';
-  ctx.fillText('Narrator', rect.x + 10, rect.y + 14);
+  if (chrome) drawBar(ctx, rect.x, rect.y, rect.w, rect.h, colors);
+  if (chrome) {
+    ctx.fillStyle = colors.faint;
+    ctx.font = '8px "Instrument Sans", sans-serif';
+    ctx.fillText('Narrator', rect.x + 10, rect.y + 14);
+  } else {
+    ctx.fillStyle = colors.signal;
+    ctx.fillRect(rect.x, rect.y, 2, rect.h);
+    ctx.fillStyle = colors.faint;
+    ctx.font = '8px "Instrument Sans", sans-serif';
+    ctx.fillText('Narrator', rect.x + 12, rect.y + 10);
+  }
 
   ctx.font = '12px "Instrument Sans", sans-serif';
-  const maxLines = Math.max(1, Math.floor((rect.h - 28) / 15));
-  const lines = wrapText(ctx, step.narration, rect.w - 20, maxLines);
+  const maxLines = Math.max(1, Math.floor((rect.h - (chrome ? 28 : 18)) / 15));
+  const lines = wrapText(ctx, step.narration, rect.w - (chrome ? 20 : 14), maxLines);
   const tokens = lines.join(' ').split(/(\b[A-Za-z]{1,2}\d+\b|\b(?:PC|SP|RA|IP)\b|-?\d+)/g);
-  let drawX = rect.x + 10;
-  let drawY = rect.y + 30;
+  let drawX = rect.x + (chrome ? 10 : 12);
+  let drawY = rect.y + (chrome ? 30 : 26);
   for (const token of tokens) {
     if (!token) continue;
     const emphasized = /^[A-Za-z]{1,2}\d+$|^(?:PC|SP|RA|IP)$|^-?\d+$/.test(token);
@@ -527,8 +567,8 @@ function drawNarrator(
       ? '600 12px "Instrument Sans", sans-serif'
       : '12px "Instrument Sans", sans-serif';
     const tokenWidth = ctx.measureText(token).width;
-    if (drawX + tokenWidth > rect.x + rect.w - 10) {
-      drawX = rect.x + 10;
+    if (drawX + tokenWidth > rect.x + rect.w - (chrome ? 10 : 0)) {
+      drawX = rect.x + (chrome ? 10 : 12);
       drawY += 15;
       if (drawY > rect.y + rect.h - 6) break;
     }
@@ -536,6 +576,137 @@ function drawNarrator(
     ctx.fillText(token, drawX, drawY);
     drawX += tokenWidth;
   }
+}
+
+function drawBackdrop(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  colors: ThemeColors,
+) {
+  const gradient = ctx.createLinearGradient(0, 0, width, height);
+  gradient.addColorStop(0, colors.bg);
+  gradient.addColorStop(1, colors.panel);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.save();
+  ctx.globalAlpha = 0.28;
+  ctx.fillStyle = colors.line;
+  for (let x = 16; x < width; x += 24) {
+    for (let y = 16; y < height; y += 24) {
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+  ctx.restore();
+}
+
+function drawProgress(
+  ctx: CanvasRenderingContext2D,
+  index: number,
+  total: number,
+  width: number,
+  height: number,
+  colors: ThemeColors,
+) {
+  const ratio = total <= 1 ? 0 : index / (total - 1);
+  ctx.fillStyle = colors.line;
+  ctx.fillRect(0, height - 3, width, 3);
+  ctx.fillStyle = colors.moss;
+  ctx.fillRect(0, height - 3, width * Math.min(1, Math.max(0, ratio)), 3);
+}
+
+function drawBrand(
+  ctx: CanvasRenderingContext2D,
+  xOrRight: number,
+  y: number,
+  colors: ThemeColors,
+  fontSize: number,
+  align: 'left' | 'right' = 'right',
+) {
+  ctx.font = `700 ${fontSize}px "Instrument Sans", sans-serif`;
+  const parts: Array<[string, string]> = [
+    ['v', colors.ink],
+    ['eso', colors.signal],
+    ['lize', colors.ink],
+  ];
+  const total = parts.reduce((sum, [text]) => sum + ctx.measureText(text).width, 0);
+  let x = align === 'right' ? xOrRight - total : xOrRight;
+  for (const [text, color] of parts) {
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+    x += ctx.measureText(text).width;
+  }
+}
+
+function drawMetaRight(
+  ctx: CanvasRenderingContext2D,
+  languageName: string,
+  variantName: string | null,
+  index: number,
+  total: number,
+  rightX: number,
+  y: number,
+  colors: ThemeColors,
+) {
+  const label = variantName ? `${languageName} / ${variantName}` : languageName;
+  ctx.textAlign = 'right';
+  ctx.fillStyle = colors.soft;
+  ctx.font = '10px "Instrument Sans", sans-serif';
+  ctx.fillText(label.length > 58 ? `${label.slice(0, 58)}…` : label, rightX, y);
+  ctx.fillStyle = colors.faint;
+  ctx.font = '9px "IBM Plex Mono", monospace';
+  ctx.fillText(`Step ${index} / ${Math.max(0, total - 1)}`, rightX, y + 13);
+  ctx.textAlign = 'left';
+}
+
+function drawPlainOutput(
+  ctx: CanvasRenderingContext2D,
+  step: ExecutionStep<unknown>,
+  colors: ThemeColors,
+  rect: Rect,
+) {
+  ctx.fillStyle = colors.faint;
+  ctx.font = '8px "Instrument Sans", sans-serif';
+  ctx.fillText('Output', rect.x, rect.y + 10);
+  ctx.fillStyle = colors.soft;
+  ctx.font = '10px "IBM Plex Mono", monospace';
+  const maxLines = Math.max(1, Math.floor((rect.h - 16) / 12));
+  const lines = wrapText(ctx, step.output || '(waiting for output)', rect.w, maxLines);
+  lines.forEach((line, index) => {
+    ctx.fillText(line, rect.x, rect.y + 24 + index * 12);
+  });
+}
+
+function drawOutline(
+  ctx: CanvasRenderingContext2D,
+  rect: Rect,
+  colors: ThemeColors,
+  radius = 6,
+) {
+  roundRect(ctx, rect.x, rect.y, rect.w, rect.h, radius);
+  ctx.strokeStyle = colors.line;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+function drawMetaInline(
+  ctx: CanvasRenderingContext2D,
+  languageName: string,
+  variantName: string | null,
+  index: number,
+  total: number,
+  rightX: number,
+  y: number,
+  colors: ThemeColors,
+) {
+  const label = variantName ? `${languageName} / ${variantName}` : languageName;
+  const text = `${label}  |  Step ${index} / ${Math.max(0, total - 1)}`;
+  ctx.textAlign = 'right';
+  ctx.fillStyle = colors.soft;
+  ctx.font = '10px "Instrument Sans", sans-serif';
+  ctx.fillText(text.length > 86 ? `${text.slice(0, 86)}…` : text, rightX, y);
+  ctx.textAlign = 'left';
 }
 
 function drawLandscapeFrame(
@@ -548,39 +719,59 @@ function drawLandscapeFrame(
   variantName: string | null,
   colors: ThemeColors,
 ) {
-  ctx.fillStyle = colors.bg;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  drawBackdrop(ctx, WIDTH, HEIGHT, colors);
+  drawBrand(ctx, 24, 28, colors, 17, 'left');
+  drawMetaInline(ctx, languageName, variantName, index, total, WIDTH - 24, 28, colors);
 
-  ctx.fillStyle = colors.panel;
-  ctx.fillRect(0, 0, WIDTH, 44);
-  ctx.strokeStyle = colors.line;
-  ctx.beginPath();
-  ctx.moveTo(0, 44.5);
-  ctx.lineTo(WIDTH, 44.5);
-  ctx.stroke();
+  const codeLines = code.split('\n').length;
+  const codeHeight = codeLines > 3 ? 150 : 120;
+  const codeBox: Rect = { x: 24, y: 42, w: 752, h: codeHeight };
+  drawOutline(ctx, codeBox, colors);
+  drawCodePane(
+    ctx,
+    step,
+    code,
+    colors,
+    { x: codeBox.x + 12, y: codeBox.y + 8, w: codeBox.w - 24, h: codeBox.h - 16 },
+    false,
+  );
 
-  ctx.font = '700 15px "Instrument Sans", sans-serif';
-  ctx.fillStyle = colors.ink;
-  ctx.fillText('v', 16, 28);
-  const vWidth = ctx.measureText('v').width;
-  ctx.fillStyle = colors.signal;
-  ctx.fillText('ESO', 16 + vWidth, 28);
-  const esoWidth = ctx.measureText('ESO').width;
-  ctx.fillStyle = colors.ink;
-  ctx.fillText('lize', 16 + vWidth + esoWidth, 28);
+  const machineBox: Rect = {
+    x: 24,
+    y: codeBox.y + codeBox.h + 10,
+    w: 752,
+    h: 368 - (codeBox.y + codeBox.h + 10),
+  };
+  drawOutline(ctx, machineBox, colors);
+  drawMachinePane(
+    ctx,
+    step,
+    colors,
+    { x: machineBox.x + 12, y: machineBox.y + 8, w: machineBox.w - 24, h: machineBox.h - 16 },
+    false,
+    false,
+  );
 
-  let pillX = 120;
-  pillX += drawPill(ctx, languageName, pillX, 12, colors) + 8;
-  if (variantName) drawPill(ctx, variantName, pillX, 12, colors, colors.moss);
+  const narratorBox: Rect = { x: 24, y: 378, w: 470, h: 80 };
+  drawOutline(ctx, narratorBox, colors);
+  drawNarrator(
+    ctx,
+    step,
+    colors,
+    { x: narratorBox.x + 12, y: narratorBox.y + 8, w: narratorBox.w - 24, h: narratorBox.h - 16 },
+    false,
+  );
 
-  ctx.fillStyle = colors.faint;
-  ctx.font = '10px "IBM Plex Mono", monospace';
-  const counter = `Step ${index} / ${Math.max(0, total - 1)}`;
-  ctx.fillText(counter, WIDTH - ctx.measureText(counter).width - 16, 27);
+  const outputBox: Rect = { x: 502, y: 378, w: 274, h: 80 };
+  drawOutline(ctx, outputBox, colors);
+  drawPlainOutput(ctx, step, colors, {
+    x: outputBox.x + 12,
+    y: outputBox.y + 8,
+    w: outputBox.w - 24,
+    h: outputBox.h - 16,
+  });
 
-  drawCodePane(ctx, step, code, colors, { x: 16, y: 52, w: 380, h: 352 });
-  drawMachinePane(ctx, step, colors, { x: 412, y: 52, w: 372, h: 352 });
-  drawNarrator(ctx, step, colors, { x: 16, y: 414, w: 768, h: 54 });
+  drawProgress(ctx, index, total, WIDTH, HEIGHT, colors);
 }
 
 function drawVerticalFrame(
@@ -593,38 +784,31 @@ function drawVerticalFrame(
   variantName: string | null,
   colors: ThemeColors,
 ) {
-  ctx.fillStyle = colors.bg;
-  ctx.fillRect(0, 0, VERTICAL_WIDTH, VERTICAL_HEIGHT);
+  drawBackdrop(ctx, VERTICAL_WIDTH, VERTICAL_HEIGHT, colors);
+  drawBrand(ctx, VERTICAL_WIDTH - 12, 21, colors, 14);
 
-  ctx.fillStyle = colors.panel;
-  ctx.fillRect(0, 0, VERTICAL_WIDTH, 32);
-  ctx.strokeStyle = colors.line;
-  ctx.beginPath();
-  ctx.moveTo(0, 32.5);
-  ctx.lineTo(VERTICAL_WIDTH, 32.5);
-  ctx.stroke();
+  drawCodePane(ctx, step, code, colors, { x: 10, y: 34, w: 430, h: 220 }, false);
 
-  ctx.font = '700 13px "Instrument Sans", sans-serif';
-  ctx.fillStyle = colors.ink;
-  ctx.fillText('v', 10, 21);
-  const vWidth = ctx.measureText('v').width;
-  ctx.fillStyle = colors.signal;
-  ctx.fillText('ESO', 10 + vWidth, 21);
-  const esoWidth = ctx.measureText('ESO').width;
-  ctx.fillStyle = colors.ink;
-  ctx.fillText('lize', 10 + vWidth + esoWidth, 21);
+  const machineRect: Rect = { x: 10, y: 266, w: 430, h: 350 };
+  const outputHeight = 58;
+  drawMachinePane(
+    ctx,
+    step,
+    colors,
+    { ...machineRect, h: machineRect.h - outputHeight - 4 },
+    false,
+    false,
+  );
+  drawPlainOutput(ctx, step, colors, {
+    x: machineRect.x,
+    y: machineRect.y + machineRect.h - outputHeight,
+    w: machineRect.w,
+    h: outputHeight,
+  });
 
-  const label = variantName ? `${languageName}: ${variantName}` : languageName;
-  drawPill(ctx, label.length > 22 ? `${label.slice(0, 22)}…` : label, 96, 6, colors);
-  ctx.fillStyle = colors.faint;
-  ctx.font = '8px "IBM Plex Mono", monospace';
-  const counter = `${index}/${Math.max(0, total - 1)}`;
-  ctx.fillText(counter, VERTICAL_WIDTH - ctx.measureText(counter).width - 8, 20);
-
-  drawCodePane(ctx, step, code, colors, { x: 10, y: 38, w: 430, h: 196 });
-  drawMachinePane(ctx, step, colors, { x: 10, y: 240, w: 430, h: 292 }, false);
-  drawOutputBox(ctx, step, colors, { x: 10, y: 538, w: 430, h: 72 });
-  drawNarrator(ctx, step, colors, { x: 10, y: 616, w: 430, h: 174 });
+  drawMetaRight(ctx, languageName, variantName, index, total, VERTICAL_WIDTH - 12, 632, colors);
+  drawNarrator(ctx, step, colors, { x: 10, y: 658, w: 430, h: 112 }, false);
+  drawProgress(ctx, index, total, VERTICAL_WIDTH, VERTICAL_HEIGHT, colors);
 }
 
 export function renderStepToCanvas(

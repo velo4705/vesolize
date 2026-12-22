@@ -834,7 +834,7 @@ export default function App() {
         onClose={() => setGifOpen(false)}
         steps={steps}
         code={code}
-        languageName={effectiveMetadata.name}
+        languageName={metadata.name}
         variantName={activeSubMeta?.name ?? null}
         theme={theme}
       />
