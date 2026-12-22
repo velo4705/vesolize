@@ -709,6 +709,45 @@ function drawMetaInline(
   ctx.textAlign = 'left';
 }
 
+function drawCenteredNarration(
+  ctx: CanvasRenderingContext2D,
+  step: ExecutionStep<unknown>,
+  colors: ThemeColors,
+  rect: Rect,
+) {
+  ctx.fillStyle = colors.soft;
+  ctx.font = '10px "Instrument Sans", sans-serif';
+  ctx.textAlign = 'center';
+  const line = truncate(ctx, step.narration, rect.w);
+  ctx.fillText(line, rect.x + rect.w / 2, rect.y + rect.h / 2 + 3);
+  ctx.textAlign = 'left';
+}
+
+function drawBigOutput(
+  ctx: CanvasRenderingContext2D,
+  step: ExecutionStep<unknown>,
+  colors: ThemeColors,
+  rect: Rect,
+) {
+  const text = step.output || '(waiting for output)';
+  let size = Math.min(34, Math.floor(rect.h / 3));
+  ctx.textAlign = 'center';
+  let lines: string[] = [];
+  while (size >= 14) {
+    ctx.font = `600 ${size}px "IBM Plex Mono", monospace`;
+    lines = wrapText(ctx, text, rect.w, 3);
+    if (lines.every((line) => ctx.measureText(line).width <= rect.w)) break;
+    size -= 2;
+  }
+  ctx.fillStyle = colors.ink;
+  const totalHeight = lines.length * (size + 6);
+  const firstY = rect.y + (rect.h - totalHeight) / 2 + size;
+  lines.forEach((line, index) => {
+    ctx.fillText(line, rect.x + rect.w / 2, firstY + index * (size + 6));
+  });
+  ctx.textAlign = 'left';
+}
+
 function drawLandscapeFrame(
   ctx: CanvasRenderingContext2D,
   step: ExecutionStep<unknown>,
@@ -724,7 +763,7 @@ function drawLandscapeFrame(
   drawMetaInline(ctx, languageName, variantName, index, total, WIDTH - 24, 28, colors);
 
   const codeLines = code.split('\n').length;
-  const codeHeight = codeLines > 3 ? 150 : 120;
+  const codeHeight = codeLines > 3 ? 130 : 110;
   const codeBox: Rect = { x: 24, y: 42, w: 752, h: codeHeight };
   drawOutline(ctx, codeBox, colors);
   drawCodePane(
@@ -740,35 +779,36 @@ function drawLandscapeFrame(
     x: 24,
     y: codeBox.y + codeBox.h + 10,
     w: 752,
-    h: 368 - (codeBox.y + codeBox.h + 10),
+    h: 350 - (codeBox.y + codeBox.h + 10),
   };
   drawOutline(ctx, machineBox, colors);
   drawMachinePane(
     ctx,
     step,
     colors,
-    { x: machineBox.x + 12, y: machineBox.y + 8, w: machineBox.w - 24, h: machineBox.h - 16 },
+    {
+      x: machineBox.x + 12,
+      y: machineBox.y + 8,
+      w: machineBox.w - 24,
+      h: machineBox.h - 40,
+    },
     false,
     false,
   );
+  drawCenteredNarration(ctx, step, colors, {
+    x: machineBox.x + 12,
+    y: machineBox.y + machineBox.h - 30,
+    w: machineBox.w - 24,
+    h: 22,
+  });
 
-  const narratorBox: Rect = { x: 24, y: 378, w: 470, h: 80 };
-  drawOutline(ctx, narratorBox, colors);
-  drawNarrator(
-    ctx,
-    step,
-    colors,
-    { x: narratorBox.x + 12, y: narratorBox.y + 8, w: narratorBox.w - 24, h: narratorBox.h - 16 },
-    false,
-  );
-
-  const outputBox: Rect = { x: 502, y: 378, w: 274, h: 80 };
+  const outputBox: Rect = { x: 24, y: 360, w: 752, h: 100 };
   drawOutline(ctx, outputBox, colors);
-  drawPlainOutput(ctx, step, colors, {
-    x: outputBox.x + 12,
-    y: outputBox.y + 8,
-    w: outputBox.w - 24,
-    h: outputBox.h - 16,
+  drawBigOutput(ctx, step, colors, {
+    x: outputBox.x + 16,
+    y: outputBox.y + 10,
+    w: outputBox.w - 32,
+    h: outputBox.h - 20,
   });
 
   drawProgress(ctx, index, total, WIDTH, HEIGHT, colors);
@@ -864,6 +904,26 @@ export function sampleSteps(
   return sampled;
 }
 
+function easeInOut(t: number): number {
+  return t < 0.5 ? 2 * t * t : 1 - ((-2 * t + 2) ** 2) / 2;
+}
+
+export function drawBlend(
+  ctx: CanvasRenderingContext2D,
+  from: HTMLCanvasElement,
+  to: HTMLCanvasElement,
+  t: number,
+  width: number,
+  height: number,
+) {
+  ctx.clearRect(0, 0, width, height);
+  ctx.globalAlpha = 1;
+  ctx.drawImage(from, 0, 0);
+  ctx.globalAlpha = easeInOut(Math.min(1, Math.max(0, t)));
+  ctx.drawImage(to, 0, 0);
+  ctx.globalAlpha = 1;
+}
+
 export async function exportVideo({
   steps,
   code,
@@ -880,12 +940,39 @@ export async function exportVideo({
   if (steps.length === 0) throw new Error('There are no steps to export.');
 
   const frames = sampleSteps(steps, 300);
+  const width = layout === 'landscape' ? 1280 : 720;
+  const height = layout === 'landscape' ? 720 : 1280;
   const canvas = document.createElement('canvas');
-  canvas.width = layout === 'landscape' ? 1280 : 720;
-  canvas.height = layout === 'landscape' ? 720 : 1280;
+  canvas.width = width;
+  canvas.height = height;
   canvas.style.cssText = 'position:fixed;left:-10000px;top:0;';
   document.body.appendChild(canvas);
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+
+  let previous = document.createElement('canvas');
+  previous.width = width;
+  previous.height = height;
+  let previousCtx = previous.getContext('2d') as CanvasRenderingContext2D;
+  let current = document.createElement('canvas');
+  current.width = width;
+  current.height = height;
+  let currentCtx = current.getContext('2d') as CanvasRenderingContext2D;
+
+  const meta = (index: number) => ({
+    code,
+    languageName,
+    variantName,
+    theme,
+    layout,
+    stepIndex: index,
+    totalSteps: frames.length,
+  });
+  const wait = (ms: number) =>
+    new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+  renderStepToCanvas(previous, previousCtx, frames[0], meta(0));
+  ctx.drawImage(previous, 0, 0);
+
   const stream = canvas.captureStream(30);
   const candidates = [
     'video/mp4;codecs=avc1',
@@ -905,20 +992,25 @@ export async function exportVideo({
 
   recorder.start(100);
   try {
-    for (let index = 0; index < frames.length; index += 1) {
-      renderStepToCanvas(canvas, ctx, frames[index], {
-        code,
-        languageName,
-        variantName,
-        theme,
-        layout,
-        stepIndex: index,
-        totalSteps: frames.length,
-      });
+    onProgress?.(1, frames.length);
+    await wait(frameDelayMs);
+
+    for (let index = 1; index < frames.length; index += 1) {
+      renderStepToCanvas(current, currentCtx, frames[index], meta(index));
+      const tick = 1000 / 30;
+      const tweenFrames = Math.max(1, Math.round(frameDelayMs / tick));
+      for (let tween = 1; tween <= tweenFrames; tween += 1) {
+        drawBlend(ctx, previous, current, tween / tweenFrames, width, height);
+        await wait(tick);
+      }
+      ctx.globalAlpha = 1;
+      ctx.drawImage(current, 0, 0);
+      [previous, current] = [current, previous];
+      [previousCtx, currentCtx] = [currentCtx, previousCtx];
       onProgress?.(index + 1, frames.length);
-      await new Promise((resolve) => window.setTimeout(resolve, frameDelayMs));
     }
-    await new Promise((resolve) => window.setTimeout(resolve, 1200));
+
+    await wait(1200);
   } finally {
     recorder.stop();
     await stopped;

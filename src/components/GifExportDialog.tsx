@@ -239,7 +239,7 @@ export function GifExportDialog({
               : `${steps.length} step${steps.length === 1 ? '' : 's'} will be rendered.`}
             {format === 'video'
               ? ' Video exports at 1280 by 720, or 720 by 1280 in vertical mode.'
-              : ' GIF exports at 800 by 480, or 450 by 800 in vertical mode.'}
+              : ' GIF exports at 1280 by 720, or 720 by 1280 in vertical mode.'}
           </div>
 
           <button
