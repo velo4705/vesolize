@@ -572,7 +572,7 @@ export function AppHeader({
             onKeyDown={(event) => {
               if (event.key === 'Escape') setMobileMenuOpen(false);
             }}
-            className="animate-menu-in absolute bottom-0 left-0 right-0 max-h-[80vh] overflow-y-auto border-t border-line bg-panel p-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
+            className="animate-menu-in absolute bottom-0 left-0 right-0 max-h-[88vh] overflow-y-auto border-t border-line bg-panel p-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
           >
             <div className="flex items-center gap-2 border-b border-line pb-2">
               <span className="text-[12px] font-medium text-ink">Menu</span>
