@@ -9,18 +9,18 @@
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-paper: #f3eee2;
-  --color-board: #e9e3d5;
-  --color-panel: #fbf8ef;
-  --color-panel-strong: #f7f2e6;
-  --color-ink: #1b1e19;
+  --color-paper: #f1ecdf;
+  --color-board: #e7e0d2;
+  --color-panel: #f8f5ec;
+  --color-panel-strong: #f3eee2;
+  --color-ink: #2b2f29;
   --color-ink-soft: #62675d;
   --color-ink-faint: #666b61;
-  --color-line: #cec7b7;
-  --color-line-strong: #a9a293;
+  --color-line: #d5cfc0;
+  --color-line-strong: #b3ac9c;
   --color-signal: #b8432a;
   --color-signal-dark: #8f2f1c;
-  --color-signal-soft: #f9e9e4;
+  --color-signal-soft: #f7e7e2;
   --color-alert-text: #f1d6cd;
   --color-blueprint: #2f607c;
   --color-moss: #4f6b46;
@@ -50,24 +50,24 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-paper: #0d0d0d;
-  --color-board: #050505;
-  --color-panel: #080808;
-  --color-panel-strong: #121212;
-  --color-ink: #f2f2f2;
-  --color-ink-soft: #b8b8b8;
-  --color-ink-faint: #8f8f8f;
-  --color-line: #3a3a3a;
-  --color-line-strong: #6e6e6e;
-  --color-signal: #ff5d5d;
-  --color-signal-dark: #ff8a8a;
-  --color-signal-soft: #2b1010;
-  --color-alert-text: #ffb3b3;
-  --color-blueprint: #69a7ff;
-  --color-moss: #62e6a3;
-  --color-ochre: #c9c9c9;
-  --color-console: #050505;
-  --color-console-text: #d6f5d9;
+  --color-paper: #211a21;
+  --color-board: #120f13;
+  --color-panel: #1a151a;
+  --color-panel-strong: #2a222a;
+  --color-ink: #ede6ea;
+  --color-ink-soft: #b9adb4;
+  --color-ink-faint: #988c94;
+  --color-line: #3a2f38;
+  --color-line-strong: #61525e;
+  --color-signal: #e07a86;
+  --color-signal-dark: #f0a0ab;
+  --color-signal-soft: #3a2028;
+  --color-alert-text: #ffb3c0;
+  --color-blueprint: #8aa7cf;
+  --color-moss: #8db59a;
+  --color-ochre: #b9a0c9;
+  --color-console: #100d10;
+  --color-console-text: #e6d9df;
 }
 
 html,
