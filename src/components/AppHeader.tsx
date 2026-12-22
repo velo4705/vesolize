@@ -52,6 +52,8 @@ interface AppHeaderProps {
   onExportTrace: () => void;
   onExportJson: () => void;
   onImportJson: (text: string) => void;
+  onCopyEmbed: () => void;
+  onExportGif: () => void;
   shareUrlLength: number;
   offlineOnline: boolean;
   offlineReady: boolean;
@@ -97,6 +99,8 @@ export function AppHeader({
   onExportTrace,
   onExportJson,
   onImportJson,
+  onCopyEmbed,
+  onExportGif,
   shareUrlLength,
   offlineOnline,
   offlineReady,
@@ -245,17 +249,6 @@ export function AppHeader({
       </div>
 
       <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
-        <a
-          href="https://github.com/velo4705/vesolize"
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Open the vesolize GitHub repository"
-          title="Open the vesolize GitHub repository"
-          className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink max-sm:hidden"
-        >
-          <GithubMark className="h-3.5 w-3.5" />
-        </a>
-
         <button
           type="button"
           onClick={onRandom}
@@ -264,6 +257,31 @@ export function AppHeader({
           className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink max-sm:hidden"
         >
           <Dices className="h-3.5 w-3.5" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setOpenMenu(null);
+            onInfo();
+          }}
+          aria-label="Open info"
+          aria-keyshortcuts="?"
+          title="Open info (?)"
+          className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink max-sm:hidden"
+        >
+          <Info className="h-3.5 w-3.5" />
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggleSound}
+          aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+          aria-keyshortcuts="M"
+          title={`${soundEnabled ? 'Mute sound effects' : 'Enable sound effects'} (M)`}
+          className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink max-sm:hidden"
+        >
+          {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
         </button>
 
         <div className="relative" ref={settingsRef}>
@@ -407,30 +425,16 @@ export function AppHeader({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={onToggleSound}
-          aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
-          aria-keyshortcuts="M"
-          title={`${soundEnabled ? 'Mute sound effects' : 'Enable sound effects'} (M)`}
+        <a
+          href="https://github.com/velo4705/vesolize"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Open the vesolize GitHub repository"
+          title="Open the vesolize GitHub repository"
           className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink max-sm:hidden"
         >
-          {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setOpenMenu(null);
-            onInfo();
-          }}
-          aria-label="Open info"
-          aria-keyshortcuts="?"
-          title="Open info (?)"
-          className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-line bg-panel text-ink-soft transition-colors hover:bg-board hover:text-ink max-sm:hidden"
-        >
-          <Info className="h-3.5 w-3.5" />
-        </button>
+          <GithubMark className="h-3.5 w-3.5" />
+        </a>
 
         <div className="relative" ref={shareRef}>
           <button
@@ -476,11 +480,33 @@ export function AppHeader({
                 role="menuitem"
                 onClick={() => {
                   setShareOpen(false);
+                  onCopyEmbed();
+                }}
+                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[11px] text-ink-soft hover:bg-board hover:text-ink"
+              >
+                Copy iframe Embed
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setShareOpen(false);
                   onExportTrace();
                 }}
                 className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[11px] text-ink-soft hover:bg-board hover:text-ink"
               >
                 Export trace (.md)
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setShareOpen(false);
+                  onExportGif();
+                }}
+                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[11px] text-ink-soft hover:bg-board hover:text-ink"
+              >
+                Export animated GIF
               </button>
               <button
                 type="button"

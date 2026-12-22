@@ -2,7 +2,9 @@ import { CheckCircle2, Play } from 'lucide-react';
 import { lazy, useEffect, useRef, useState } from 'react';
 import type { ComponentType, LazyExoticComponent } from 'react';
 import { AppHeader } from './components/AppHeader';
+import { EmbedHeader } from './components/EmbedHeader';
 import { ControllerPane } from './components/ControllerPane';
+import { GifExportDialog } from './components/GifExportDialog';
 import { InfoDrawer } from './components/InfoDrawer';
 import { MachinePane } from './components/MachinePane';
 import { PlaybackDock } from './components/PlaybackDock';
@@ -21,6 +23,7 @@ import { loadCartridge } from './cartridges/loaders';
 import type { AnyLanguageCartridge, ExecutionStep } from './types/cartridge';
 import { copyText } from './utils/clipboard';
 import { parseShareHash, shareHash } from './utils/shareUrl';
+import { isEmbedMode } from './utils/embed';
 import {
   compileWithVariant,
   findSubCartridge,
@@ -112,7 +115,9 @@ export default function App() {
   const [maxSteps, setMaxSteps] = useState(5000);
   const [infoOpen, setInfoOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [gifOpen, setGifOpen] = useState(false);
   const [mobileView, setMobileView] = useState<'machine' | 'code' | 'split'>('machine');
+  const [isEmbed] = useState(() => isEmbedMode());
   const [toast, setToast] = useState<string | null>(null);
   const { theme, toggleTheme } = useTheme();
   const { colorblind, reducedMotion, toggleColorblind, toggleReducedMotion } =
@@ -455,11 +460,12 @@ export default function App() {
     setToast('Trace exported as Markdown.');
   };
 
-  const shareUrlLength = shareHash({
+  const currentShareHash = shareHash({
     lang: metadata.id,
     subId: activeSubMeta?.id,
     code,
-  }).length;
+  });
+  const shareUrlLength = currentShareHash.length;
 
   const handleExportJson = () => {
     const payload = {
@@ -522,15 +528,17 @@ export default function App() {
   };
 
   const handleShare = async () => {
-    const hash = shareHash({
-      lang: metadata.id,
-      subId: activeSubMeta?.id,
-      code,
-    });
-    const url = `${window.location.origin}${window.location.pathname}${hash}`;
-    window.history.replaceState(null, '', hash);
+    const url = `${window.location.origin}${window.location.pathname}${currentShareHash}`;
+    window.history.replaceState(null, '', currentShareHash);
     const copied = await copyText(url);
     setToast(copied ? 'Shareable link copied!' : 'Shareable link is ready in the address bar.');
+  };
+
+  const handleCopyEmbed = async () => {
+    const source = `${window.location.origin}${window.location.pathname}?embed=1${currentShareHash}`;
+    const snippet = `<iframe src="${source}" width="100%" height="520" style="border:1px solid #334155;border-radius:8px;" loading="lazy"></iframe>`;
+    const copied = await copyText(snippet);
+    setToast(copied ? 'Copied iframe code!' : 'Could not copy iframe code.');
   };
 
   const handleTogglePlay = () => {
@@ -654,37 +662,48 @@ export default function App() {
         Skip to workspace
       </a>
       <div className="flex flex-1 flex-col border-line bg-panel sm:border md:min-h-0 md:overflow-hidden">
-        <AppHeader
-          cartridge={metadata}
-          cartridges={cartridgeRegistry}
-          activeSub={activeSubMeta}
-          examples={examples}
-          activeExample={activeExample}
-          theme={theme}
-          soundEnabled={soundEnabled}
-          colorblind={colorblind}
-          reducedMotion={reducedMotion}
-          onLanguageChange={handleLanguageChange}
-          onRandom={handleRandom}
-          onSubChange={handleSubChange}
-          onExampleChange={handleExampleChange}
-          onThemeChange={handleThemeChange}
-          onToggleColorblind={toggleColorblind}
-          onToggleReducedMotion={toggleReducedMotion}
-          maxSteps={maxSteps}
-          onMaxStepsChange={setMaxSteps}
-          onToggleSound={toggleSound}
-          onInfo={() => setInfoOpen(true)}
-          onShare={handleShare}
-          onExportTrace={handleExportTrace}
-          onExportJson={handleExportJson}
-          onImportJson={handleImportJson}
-          shareUrlLength={shareUrlLength}
-          offlineOnline={offline.online}
-          offlineReady={offline.ready}
-          offlineSyncing={offline.syncing}
-          onResyncOffline={offline.resync}
-        />
+        {isEmbed ? (
+          <EmbedHeader
+            cartridgeName={metadata.name}
+            variantName={activeSubMeta?.name ?? null}
+            exploreHref={`${window.location.origin}${window.location.pathname}${currentShareHash}`}
+            onInfo={() => setInfoOpen(true)}
+          />
+        ) : (
+          <AppHeader
+            cartridge={metadata}
+            cartridges={cartridgeRegistry}
+            activeSub={activeSubMeta}
+            examples={examples}
+            activeExample={activeExample}
+            theme={theme}
+            soundEnabled={soundEnabled}
+            colorblind={colorblind}
+            reducedMotion={reducedMotion}
+            onLanguageChange={handleLanguageChange}
+            onRandom={handleRandom}
+            onSubChange={handleSubChange}
+            onExampleChange={handleExampleChange}
+            onThemeChange={handleThemeChange}
+            onToggleColorblind={toggleColorblind}
+            onToggleReducedMotion={toggleReducedMotion}
+            maxSteps={maxSteps}
+            onMaxStepsChange={setMaxSteps}
+            onToggleSound={toggleSound}
+            onInfo={() => setInfoOpen(true)}
+            onShare={handleShare}
+            onExportTrace={handleExportTrace}
+            onExportJson={handleExportJson}
+            onImportJson={handleImportJson}
+            onCopyEmbed={handleCopyEmbed}
+            onExportGif={() => setGifOpen(true)}
+            shareUrlLength={shareUrlLength}
+            offlineOnline={offline.online}
+            offlineReady={offline.ready}
+            offlineSyncing={offline.syncing}
+            onResyncOffline={offline.resync}
+          />
+        )}
 
         <div className="flex items-center gap-2 border-b border-line bg-panel px-3 py-1.5 md:hidden">
           <div
@@ -809,6 +828,16 @@ export default function App() {
       />
 
       <ShortcutsPopover open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+
+      <GifExportDialog
+        open={gifOpen}
+        onClose={() => setGifOpen(false)}
+        steps={steps}
+        code={code}
+        languageName={effectiveMetadata.name}
+        variantName={activeSubMeta?.name ?? null}
+        theme={theme}
+      />
 
       {toast && (
         <div
