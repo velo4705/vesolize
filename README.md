@@ -7,14 +7,16 @@
 <p align="center"><strong>An Online Compiler and Visualizer for Esolangs, Low-level Languages and Systems</strong></p>
 
 <p align="center">
-  <a href="https://velo4705.github.io/vesolize/"><img alt="Live playground" src="https://img.shields.io/badge/playground-live-62e6a3?style=flat-square&labelColor=080808" /></a>
   <a href="#cartridge-catalog"><img alt="60 cartridge families" src="https://img.shields.io/badge/cartridge%20families-60-ff5d5d?style=flat-square&labelColor=080808" /></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-69a7ff?style=flat-square&labelColor=080808" /></a>
   <a href="https://github.com/velo4705/vesolize/actions/workflows/deploy.yml"><img alt="Deploy status" src="https://github.com/velo4705/vesolize/actions/workflows/deploy.yml/badge.svg" /></a>
 </p>
 
 <p align="center">
+  <a href="https://velo4705.github.io/vesolize"><strong> > Full playground < </strong></a><br>
   <img src="media/vesolize-brainfuck.gif" width="800" alt="Brainfuck program running in Vesolize: the code at the top, the memory tape stepping with the pointer in the middle, and the output below" />
+  
+  
 </p>
 
 ---
