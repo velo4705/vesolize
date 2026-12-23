@@ -11,12 +11,13 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-69a7ff?style=flat-square&labelColor=080808" /></a>
   <a href="https://github.com/velo4705/vesolize/actions/workflows/deploy.yml"><img alt="Deploy status" src="https://github.com/velo4705/vesolize/actions/workflows/deploy.yml/badge.svg" /></a>
 </p>
+<div align="center">
 
+### 🚀 **[Launch Live Playground → `https://velo4705.github.io/vesolize/`](https://velo4705.github.io/vesolize/)**
+
+</div>
 <p align="center">
-  <a href="https://velo4705.github.io/vesolize"><strong> > Full playground < </strong></a><br>
   <img src="media/vesolize-brainfuck.gif" width="800" alt="Brainfuck program running in Vesolize: the code at the top, the memory tape stepping with the pointer in the middle, and the output below" />
-  
-  
 </p>
 
 ---
