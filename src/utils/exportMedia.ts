@@ -1,4 +1,5 @@
 import type { ExecutionStep } from '../types/cartridge';
+import { formatCellAscii, formatHex } from './format';
 
 export type MediaTheme = 'light' | 'dark';
 export type MediaLayout = 'landscape' | 'vertical';
@@ -339,6 +340,18 @@ function drawStack(
   });
 }
 
+function tapeWindow(
+  cells: Record<string, unknown> | unknown[],
+  pointer: number,
+) {
+  const count = 17;
+  let start = Math.max(0, pointer - 8);
+  if (Array.isArray(cells) && cells.length > count) {
+    start = Math.min(start, cells.length - count);
+  }
+  return { start, count };
+}
+
 function drawTape(
   ctx: CanvasRenderingContext2D,
   cells: Record<string, unknown> | unknown[],
@@ -349,39 +362,109 @@ function drawTape(
   height: number,
   colors: ThemeColors,
 ) {
-  const count = 15;
-  const start = Math.max(0, pointer - 7);
+  const { start, count } = tapeWindow(cells, pointer);
   const cellWidth = (width - 16) / count;
   const cellHeight = Math.min(
     Math.min(110, Math.max(58, height * 0.68)),
-    Math.max(56, cellWidth * 1.45),
+    Math.max(64, cellWidth * 2),
   );
   const top = y + Math.max(30, (height - cellHeight) / 2 - 4);
+  const centerX = (index: number) => x + 8 + (index + 0.5) * cellWidth;
+  // Hex needs vertical room for value + hex + glyph chip; narrow/short
+  // cells (vertical layout) drop it, mirroring the stage's responsive hide.
+  const showHex = cellHeight >= 72;
+  const addressFont = Math.max(8, Math.min(11, cellWidth * 0.24));
+  const valueFont = Math.max(13, Math.min(26, cellHeight * 0.26));
+  const smallFont = Math.max(8, Math.min(11, cellWidth * 0.26));
+
   for (let index = 0; index < count; index += 1) {
     const address = start + index;
-    const value = Array.isArray(cells) ? cells[address] : cells[address];
+    const rawValue = Array.isArray(cells) ? cells[address] : cells[address];
+    const numericValue = Number(rawValue ?? 0);
+    const hasNumericValue = Number.isFinite(numericValue);
     const active = address === pointer;
-    const cx = x + 8 + index * cellWidth;
-    roundRect(ctx, cx + 1, top, cellWidth - 3, cellHeight, 3);
+    const cx = centerX(index);
+    const cellX = cx - cellWidth / 2 + 1;
+    const cellW = cellWidth - 3;
+
+    roundRect(ctx, cellX, top, cellW, cellHeight, 2);
     ctx.fillStyle = active ? colors.signal : colors.panel;
     ctx.fill();
     ctx.strokeStyle = active ? colors.signal : colors.line;
     ctx.stroke();
-    ctx.fillStyle = active ? colors.panel : colors.ink;
-    ctx.font = `${Math.max(10, Math.min(22, cellHeight * 0.26))}px "IBM Plex Mono", monospace`;
-    ctx.fillText(String(value ?? 0).slice(0, 4), cx + 5, top + cellHeight * 0.48);
+
+    ctx.textAlign = 'center';
+    // Address index, top center.
     ctx.fillStyle = active ? colors.panel : colors.faint;
-    ctx.font = `${Math.max(7, Math.min(10, cellHeight * 0.12))}px "IBM Plex Mono", monospace`;
-    ctx.fillText(String(address), cx + 4, top + cellHeight - 5);
+    ctx.font = `${addressFont}px "IBM Plex Mono", monospace`;
+    ctx.fillText(String(address), cx, top + 12);
+
+    // Cell value, big and centered (faint when zero, like the stage).
+    ctx.fillStyle = active
+      ? colors.panel
+      : numericValue === 0
+        ? colors.faint
+        : colors.ink;
+    ctx.font = `600 ${valueFont}px "IBM Plex Mono", monospace`;
+    ctx.fillText(
+      String(rawValue ?? 0).slice(0, 4),
+      cx,
+      top + cellHeight * 0.52,
+    );
+
+    // Hex reading under the value (dropped on short cells, like the
+    // stage dropping it on narrow viewports).
+    if (showHex && hasNumericValue) {
+      ctx.fillStyle = active ? colors.panel : colors.faint;
+      ctx.font = `${smallFont}px "IBM Plex Mono", monospace`;
+      ctx.fillText(formatHex(numericValue), cx, top + cellHeight - 24);
+    }
+
+    // ASCII glyph chip at the bottom of the cell.
+    const glyph = hasNumericValue
+      ? formatCellAscii(numericValue)
+      : typeof rawValue === 'string' && rawValue.length === 1
+        ? rawValue
+        : '·';
+    ctx.font = `${smallFont}px "IBM Plex Mono", monospace`;
+    const chipW = Math.max(16, ctx.measureText(glyph).width + 8);
+    const chipH = 16;
+    const chipX = cx - chipW / 2;
+    const chipY = top + cellHeight - chipH - 2;
+    roundRect(ctx, chipX, chipY, chipW, chipH, 2);
+    if (active) {
+      ctx.save();
+      ctx.globalAlpha = 0.4;
+      ctx.strokeStyle = colors.panel;
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      ctx.strokeStyle = colors.line;
+      ctx.stroke();
+    }
+    ctx.fillStyle = active ? colors.panel : colors.soft;
+    ctx.fillText(glyph, cx, chipY + chipH / 2 + smallFont * 0.38);
   }
-  const pointerX = x + 8 + (pointer - start + 0.5) * cellWidth;
+
+  // Pointer marker above the active cell: "ptr" label, stem, triangle.
+  const pointerX = centerX(pointer - start);
+  ctx.textAlign = 'center';
   ctx.fillStyle = colors.signal;
+  ctx.font = '600 9px "Instrument Sans", sans-serif';
+  ctx.fillText('ptr', pointerX, top - 17);
+  ctx.strokeStyle = colors.signal;
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(pointerX - 6, top - 12);
-  ctx.lineTo(pointerX + 6, top - 12);
-  ctx.lineTo(pointerX, top - 3);
+  ctx.moveTo(pointerX, top - 14);
+  ctx.lineTo(pointerX, top - 8);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(pointerX - 5, top - 8);
+  ctx.lineTo(pointerX + 5, top - 8);
+  ctx.lineTo(pointerX, top - 2);
   ctx.closePath();
   ctx.fill();
+  ctx.textAlign = 'left';
 }
 
 function drawRegisters(
@@ -473,9 +556,6 @@ function drawMachinePane(
 ) {
   const { x, y, w: width, h: height } = rect;
   if (chrome) drawBar(ctx, x, y, width, height, colors);
-  ctx.fillStyle = colors.ink;
-  ctx.font = '600 11px "Instrument Sans", sans-serif';
-  ctx.fillText('Machine', x + (chrome ? 10 : 0), y + (chrome ? 18 : 12));
 
   let state = (step.machineState ?? {}) as Record<string, unknown>;
   if (
@@ -484,6 +564,39 @@ function drawMachinePane(
     typeof state.state === 'object'
   ) {
     state = state.state as Record<string, unknown>;
+  }
+
+  const isTape = Boolean(state.cells && (state.pointer !== undefined || state.tape));
+  if (isTape) {
+    // Match the stage heading for tape machines.
+    ctx.fillStyle = colors.soft;
+    ctx.font = '10px "Instrument Sans", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Memory tape', x + (chrome ? 10 : 8), y + (chrome ? 18 : 12));
+    const pointer = Number(state.pointer ?? state.head ?? 0);
+    const { start, count } = tapeWindow(
+      state.cells as Record<string, unknown> | unknown[],
+      pointer,
+    );
+    ctx.fillStyle = colors.faint;
+    ctx.font = '9px "Instrument Sans", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(
+      `window ${start} to ${start + count - 1}`,
+      x + width - (chrome ? 10 : 8),
+      y + (chrome ? 18 : 12),
+    );
+    ctx.textAlign = 'left';
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x + (chrome ? 10 : 8), y + (chrome ? 24 : 17));
+    ctx.lineTo(x + width - (chrome ? 10 : 8), y + (chrome ? 24 : 17));
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = colors.ink;
+    ctx.font = '600 11px "Instrument Sans", sans-serif';
+    ctx.fillText('Machine', x + (chrome ? 10 : 0), y + (chrome ? 18 : 12));
   }
   const header = chrome ? 30 : 22;
   const outputH = includeOutput ? Math.min(90, Math.max(58, height * 0.22)) : 0;
