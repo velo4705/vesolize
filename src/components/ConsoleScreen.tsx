@@ -39,8 +39,8 @@ export function ConsoleScreen({ output, previousOutput, error }: ConsoleScreenPr
     >
       <div className="flex items-center gap-2 px-3 py-1.5">
         <Terminal className="h-3 w-3 text-console-text/55" />
-        <span className="text-[10px] text-console-text/65">Output</span>
-        <span className="ml-auto text-[10px] text-console-text/55">
+        <span className="text-[11px] text-console-text/65">Output</span>
+        <span className="ml-auto text-[11px] text-console-text/55">
           {output.length} chars
         </span>
       </div>
@@ -53,7 +53,7 @@ export function ConsoleScreen({ output, previousOutput, error }: ConsoleScreenPr
       <div
         ref={scrollRef}
         aria-live="polite"
-        className="h-24 overflow-y-auto px-3 pb-2.5 text-[11px] leading-5 text-console-text/75"
+        className="h-36 overflow-y-auto px-3 pb-3 text-[22px] leading-9 text-console-text/75"
       >
         {output.length === 0 ? (
           <span className="inline-flex items-center gap-1 font-sans text-console-text/55">

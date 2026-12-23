@@ -32,7 +32,7 @@ Everything is simple as in coding from a side editor, and observing the changes 
     - **Intermediate** (Needs time to understand)
     - **Mind-Bending** (Still confusing to understand)
 - **Logs**: Check the logs what narration has saved to read for.
-- **Controller**: Play, Step, Speed up, etc.
+- **Code Editor**: Play, Step, Speed up, etc.
 - **Share**: Shareable Links to provide users to test your code.
 - **Info**: Helpful reference for syntaxes, keywords and other stuff for each language.
 - **Examples**: Test Examples to see how they work with Machines, before you try them.

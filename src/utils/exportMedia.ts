@@ -271,7 +271,8 @@ function drawOutputBox(
   ctx.fillStyle = colors.consoleText;
   ctx.font = '9px "IBM Plex Mono", monospace';
   ctx.fillText('Output', rect.x + 8, rect.y + 14);
-  const output = step.output || '(waiting for output)';
+  const output = step.output;
+  if (!output) return;
   const maxLines = Math.max(1, Math.floor((rect.h - 22) / 13));
   const lines = wrapText(ctx, output.slice(-300), rect.w - 24, maxLines);
   lines.forEach((line, index) => {
@@ -536,50 +537,6 @@ function drawMachinePane(
   }
 }
 
-function drawNarrator(
-  ctx: CanvasRenderingContext2D,
-  step: ExecutionStep<unknown>,
-  colors: ThemeColors,
-  rect: Rect,
-  chrome = true,
-) {
-  if (chrome) drawBar(ctx, rect.x, rect.y, rect.w, rect.h, colors);
-  if (chrome) {
-    ctx.fillStyle = colors.faint;
-    ctx.font = '8px "Instrument Sans", sans-serif';
-    ctx.fillText('Narrator', rect.x + 10, rect.y + 14);
-  } else {
-    ctx.fillStyle = colors.signal;
-    ctx.fillRect(rect.x, rect.y, 2, rect.h);
-    ctx.fillStyle = colors.faint;
-    ctx.font = '8px "Instrument Sans", sans-serif';
-    ctx.fillText('Narrator', rect.x + 12, rect.y + 10);
-  }
-
-  ctx.font = '12px "Instrument Sans", sans-serif';
-  const maxLines = Math.max(1, Math.floor((rect.h - (chrome ? 28 : 18)) / 15));
-  const lines = wrapText(ctx, step.narration, rect.w - (chrome ? 20 : 14), maxLines);
-  const tokens = lines.join(' ').split(/(\b[A-Za-z]{1,2}\d+\b|\b(?:PC|SP|RA|IP)\b|-?\d+)/g);
-  let drawX = rect.x + (chrome ? 10 : 12);
-  let drawY = rect.y + (chrome ? 30 : 26);
-  for (const token of tokens) {
-    if (!token) continue;
-    const emphasized = /^[A-Za-z]{1,2}\d+$|^(?:PC|SP|RA|IP)$|^-?\d+$/.test(token);
-    ctx.font = emphasized
-      ? '600 12px "Instrument Sans", sans-serif'
-      : '12px "Instrument Sans", sans-serif';
-    const tokenWidth = ctx.measureText(token).width;
-    if (drawX + tokenWidth > rect.x + rect.w - (chrome ? 10 : 0)) {
-      drawX = rect.x + (chrome ? 10 : 12);
-      drawY += 15;
-      if (drawY > rect.y + rect.h - 6) break;
-    }
-    ctx.fillStyle = emphasized ? colors.ink : colors.soft;
-    ctx.fillText(token, drawX, drawY);
-    drawX += tokenWidth;
-  }
-}
-
 function drawBackdrop(
   ctx: CanvasRenderingContext2D,
   width: number,
@@ -650,45 +607,6 @@ function drawBrand(
   }
 }
 
-function drawMetaRight(
-  ctx: CanvasRenderingContext2D,
-  languageName: string,
-  variantName: string | null,
-  index: number,
-  total: number,
-  rightX: number,
-  y: number,
-  colors: ThemeColors,
-) {
-  const label = variantName ? `${languageName} / ${variantName}` : languageName;
-  ctx.textAlign = 'right';
-  ctx.fillStyle = colors.soft;
-  ctx.font = '10px "Instrument Sans", sans-serif';
-  ctx.fillText(label.length > 58 ? `${label.slice(0, 58)}…` : label, rightX, y);
-  ctx.fillStyle = colors.faint;
-  ctx.font = '9px "IBM Plex Mono", monospace';
-  ctx.fillText(`Step ${index} / ${Math.max(0, total - 1)}`, rightX, y + 13);
-  ctx.textAlign = 'left';
-}
-
-function drawPlainOutput(
-  ctx: CanvasRenderingContext2D,
-  step: ExecutionStep<unknown>,
-  colors: ThemeColors,
-  rect: Rect,
-) {
-  ctx.fillStyle = colors.faint;
-  ctx.font = '8px "Instrument Sans", sans-serif';
-  ctx.fillText('Output', rect.x, rect.y + 10);
-  ctx.fillStyle = colors.soft;
-  ctx.font = '10px "IBM Plex Mono", monospace';
-  const maxLines = Math.max(1, Math.floor((rect.h - 16) / 12));
-  const lines = wrapText(ctx, step.output || '(waiting for output)', rect.w, maxLines);
-  lines.forEach((line, index) => {
-    ctx.fillText(line, rect.x, rect.y + 24 + index * 12);
-  });
-}
-
 function drawOutline(
   ctx: CanvasRenderingContext2D,
   rect: Rect,
@@ -729,8 +647,13 @@ function drawCenteredNarration(
   ctx.fillStyle = colors.soft;
   ctx.font = '10px "Instrument Sans", sans-serif';
   ctx.textAlign = 'center';
-  const line = truncate(ctx, step.narration, rect.w);
-  ctx.fillText(line, rect.x + rect.w / 2, rect.y + rect.h / 2 + 3);
+  const maxLines = rect.h >= 34 ? 2 : 1;
+  const lines = wrapText(ctx, step.narration, rect.w, maxLines);
+  const lineHeight = 13;
+  const firstY = rect.y + (rect.h - lines.length * lineHeight) / 2 + 10;
+  lines.forEach((line, lineIndex) => {
+    ctx.fillText(line, rect.x + rect.w / 2, firstY + lineIndex * lineHeight);
+  });
   ctx.textAlign = 'left';
 }
 
@@ -740,8 +663,19 @@ function drawBigOutput(
   colors: ThemeColors,
   rect: Rect,
 ) {
-  const text = step.output || '(waiting for output)';
-  let size = Math.min(34, Math.floor(rect.h / 3));
+  ctx.textAlign = 'left';
+  ctx.fillStyle = colors.faint;
+  ctx.font = '8px "Instrument Sans", sans-serif';
+  ctx.fillText('Output', rect.x, rect.y + 9);
+
+  const text = step.output;
+  if (!text) return;
+
+  // Center the output below the label so big multi-line output never
+  // collides with it.
+  const contentY = rect.y + 14;
+  const contentH = rect.h - 14;
+  let size = Math.min(34, Math.floor(contentH / 3));
   ctx.textAlign = 'center';
   let lines: string[] = [];
   while (size >= 14) {
@@ -752,7 +686,7 @@ function drawBigOutput(
   }
   ctx.fillStyle = colors.ink;
   const totalHeight = lines.length * (size + 6);
-  const firstY = rect.y + (rect.h - totalHeight) / 2 + size;
+  const firstY = contentY + (contentH - totalHeight) / 2 + size;
   lines.forEach((line, index) => {
     ctx.fillText(line, rect.x + rect.w / 2, firstY + index * (size + 6));
   });
@@ -838,29 +772,73 @@ function drawVerticalFrame(
   flatBackdrop = false,
 ) {
   drawBackdrop(ctx, VERTICAL_WIDTH, VERTICAL_HEIGHT, colors, flatBackdrop);
-  drawBrand(ctx, VERTICAL_WIDTH - 12, 21, colors, 14);
+  drawBrand(ctx, 12, 26, colors, 15, 'left');
+  drawMetaInline(
+    ctx,
+    languageName,
+    variantName,
+    index,
+    total,
+    VERTICAL_WIDTH - 12,
+    26,
+    colors,
+  );
 
-  drawCodePane(ctx, step, code, colors, { x: 10, y: 34, w: 430, h: 220 }, false);
+  const margin = 12;
+  const boxW = VERTICAL_WIDTH - margin * 2;
+  const codeLines = code.split('\n').length;
+  const codeBox: Rect = {
+    x: margin,
+    y: 38,
+    w: boxW,
+    h: codeLines > 3 ? 210 : 190,
+  };
+  drawOutline(ctx, codeBox, colors);
+  drawCodePane(
+    ctx,
+    step,
+    code,
+    colors,
+    { x: codeBox.x + 12, y: codeBox.y + 8, w: codeBox.w - 24, h: codeBox.h - 16 },
+    false,
+  );
 
-  const machineRect: Rect = { x: 10, y: 266, w: 430, h: 350 };
-  const outputHeight = 58;
+  const outputBox: Rect = { x: margin, y: VERTICAL_HEIGHT - 192, w: boxW, h: 180 };
+  const machineBox: Rect = {
+    x: margin,
+    y: codeBox.y + codeBox.h + 10,
+    w: boxW,
+    h: outputBox.y - 10 - (codeBox.y + codeBox.h + 10),
+  };
+  drawOutline(ctx, machineBox, colors);
   drawMachinePane(
     ctx,
     step,
     colors,
-    { ...machineRect, h: machineRect.h - outputHeight - 4 },
+    {
+      x: machineBox.x + 12,
+      y: machineBox.y + 8,
+      w: machineBox.w - 24,
+      h: machineBox.h - 54,
+    },
     false,
     false,
   );
-  drawPlainOutput(ctx, step, colors, {
-    x: machineRect.x,
-    y: machineRect.y + machineRect.h - outputHeight,
-    w: machineRect.w,
-    h: outputHeight,
+  drawCenteredNarration(ctx, step, colors, {
+    x: machineBox.x + 12,
+    y: machineBox.y + machineBox.h - 46,
+    w: machineBox.w - 24,
+    h: 38,
   });
 
-  drawMetaRight(ctx, languageName, variantName, index, total, VERTICAL_WIDTH - 12, 632, colors);
-  drawNarrator(ctx, step, colors, { x: 10, y: 658, w: 430, h: 112 }, false);
+  drawOutline(ctx, outputBox, colors);
+  drawBigOutput(ctx, step, colors, {
+    x: outputBox.x + 16,
+    y: outputBox.y + 10,
+    w: outputBox.w - 32,
+    h: outputBox.h - 20,
+  });
+
   drawProgress(ctx, index, total, VERTICAL_WIDTH, VERTICAL_HEIGHT, colors);
 }
 
@@ -1015,7 +993,23 @@ export async function exportVideo({
   recorder.start(100);
   try {
     onProgress?.(1, frames.length);
-    await wait(frameDelayMs);
+    // Redraw + requestFrame each tick during static holds: captureStream
+    // only emits a frame when the canvas is painted, so a plain sleep
+    // records nothing and the hold collapses out of the video timeline.
+    const videoTrack = stream.getVideoTracks()[0] as
+      | CanvasCaptureMediaStreamTrack
+      | undefined;
+    const holdFor = async (ms: number, source: HTMLCanvasElement) => {
+      const tickMs = 1000 / 30;
+      const ticks = Math.max(1, Math.round(ms / tickMs));
+      for (let tickIndex = 0; tickIndex < ticks; tickIndex += 1) {
+        const drawStartedAt = performance.now();
+        ctx.drawImage(source, 0, 0);
+        videoTrack?.requestFrame?.();
+        await wait(Math.max(0, tickMs - (performance.now() - drawStartedAt)));
+      }
+    };
+    await holdFor(frameDelayMs, previous);
 
     for (let index = 1; index < frames.length; index += 1) {
       renderStepToCanvas(current, currentCtx, frames[index], meta(index));
@@ -1036,7 +1030,10 @@ export async function exportVideo({
       onProgress?.(index + 1, frames.length);
     }
 
-    await wait(1200);
+    // End pause: hold the finished frame ~1.2s before the loop cut, so
+    // viewers register the ending instead of snapping back to the start.
+    // (`previous` holds the final frame after the swap in the loop above.)
+    await holdFor(1200, previous);
   } finally {
     recorder.stop();
     await stopped;

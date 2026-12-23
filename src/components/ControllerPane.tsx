@@ -118,7 +118,7 @@ export function ControllerPane({
   return (
     <section
       role="region"
-      aria-label="Controller pane"
+      aria-label="Code editor pane"
       className={cn(
         'flex h-[420px] shrink-0 flex-col overflow-hidden border-b border-line bg-panel md:h-auto md:min-h-0 md:w-[43%] md:border-b-0 md:border-r',
         mobileHidden && 'max-md:hidden',
@@ -126,7 +126,7 @@ export function ControllerPane({
     >
       <header className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
         <Code2 className="h-3.5 w-3.5 text-ink-soft" />
-        <span className="text-[13px] font-medium text-ink">Controller</span>
+        <span className="text-[13px] font-medium text-ink">Code Editor</span>
         <span className="border-l border-line pl-2 font-mono text-[10px] text-ink-soft">
           {metadata.name}
         </span>

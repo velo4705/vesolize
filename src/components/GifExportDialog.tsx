@@ -1,9 +1,9 @@
-import { Download, Film, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Download, Film, Gauge, Pause, Play, X } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import type { ExecutionStep } from '../types/cartridge';
 import { cn } from '../utils/cn';
-import { exportAnimatedGif } from '../utils/exportGif';
+import { exportAnimatedGif, frameDelayForSpeed } from '../utils/exportGif';
 import {
   exportVideo,
   renderStepToCanvas,
@@ -19,13 +19,24 @@ interface GifExportDialogProps {
   languageName: string;
   variantName: string | null;
   theme: MediaTheme;
+  /** Playback speed used as the media-speed default when none is saved. */
+  speed: number;
 }
 
-const SPEEDS = [
-  { label: 'Slow', value: 450 },
-  { label: 'Normal', value: 180 },
-  { label: 'Fast', value: 80 },
-];
+const MEDIA_SPEED_STORAGE_KEY = 'vesolize-media-speed';
+
+function rangeStyle(percent: number): CSSProperties {
+  return { '--range-fill': `${percent}%` } as CSSProperties;
+}
+
+function initialMediaSpeed(fallback: number): number {
+  try {
+    const stored = Number(window.localStorage.getItem(MEDIA_SPEED_STORAGE_KEY));
+    return stored >= 0.5 && stored <= 20 ? stored : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 export function GifExportDialog({
   open,
@@ -35,19 +46,40 @@ export function GifExportDialog({
   languageName,
   variantName,
   theme,
+  speed,
 }: GifExportDialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const previewCanvasRef = useRef<HTMLCanvasElement>(null);
+  const previewIndexRef = useRef(0);
   useFocusTrap(open, panelRef, closeRef);
   const [format, setFormat] = useState<'gif' | 'video'>('gif');
   const [layout, setLayout] = useState<MediaLayout>('landscape');
-  const [speed, setSpeed] = useState(180);
+  // Independent of the control-panel playback speed: this slider alone
+  // drives the preview and the exported GIF/video timing.
+  const [mediaSpeed, setMediaSpeed] = useState(() => initialMediaSpeed(speed));
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
-  const [preview, setPreview] = useState<string | null>(null);
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
   const [extension, setExtension] = useState('gif');
   const [error, setError] = useState<string | null>(null);
+  const [previewPlaying, setPreviewPlaying] = useState(true);
+  const [previewIndex, setPreviewIndex] = useState(0);
+
+  const frameDelayMs = frameDelayForSpeed(mediaSpeed);
+  const mediaSpeedLabel = Number.isInteger(mediaSpeed)
+    ? `${mediaSpeed}×`
+    : `${mediaSpeed.toFixed(1)}×`;
+  const mediaSpeedPercent = ((mediaSpeed - 0.5) / (20 - 0.5)) * 100;
+
+  const handleMediaSpeedChange = (value: number) => {
+    setMediaSpeed(value);
+    try {
+      window.localStorage.setItem(MEDIA_SPEED_STORAGE_KEY, String(value));
+    } catch {
+      // Storage unavailable (private mode etc.) — slider still works.
+    }
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -64,32 +96,70 @@ export function GifExportDialog({
     };
   }, [mediaUrl]);
 
+  // Restart the preview from the first step each time the dialog opens,
+  // honoring the OS reduced-motion preference by starting paused.
+  useEffect(() => {
+    if (!open) return;
+    previewIndexRef.current = 0;
+    setPreviewIndex(0);
+    setPreviewPlaying(
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    );
+  }, [open]);
+
+  // Live preview: loop the rendered steps at the export speed so the
+  // preview animates exactly like the generated GIF/video will.
+  useEffect(() => {
+    if (!open || steps.length === 0) return;
+    const canvas = previewCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+
+    const drawCurrent = () => {
+      const index = previewIndexRef.current % steps.length;
+      renderStepToCanvas(canvas, ctx, steps[index], {
+        code,
+        languageName,
+        variantName,
+        theme,
+        layout,
+        stepIndex: index,
+        totalSteps: steps.length,
+        flatBackdrop: true,
+      });
+    };
+
+    drawCurrent();
+    if (!previewPlaying || steps.length <= 1) return;
+
+    const timer = window.setInterval(() => {
+      previewIndexRef.current = (previewIndexRef.current + 1) % steps.length;
+      setPreviewIndex(previewIndexRef.current);
+      drawCurrent();
+    }, frameDelayMs);
+    return () => window.clearInterval(timer);
+  }, [
+    open,
+    previewPlaying,
+    steps,
+    code,
+    languageName,
+    variantName,
+    theme,
+    layout,
+    frameDelayMs,
+  ]);
+
   if (!open) return null;
 
   const slug = languageName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const frameLimit = format === 'gif' ? 240 : 300;
-
-  const previewFrame = (): string => {
-    const canvas = document.createElement('canvas');
-    canvas.width = layout === 'vertical' ? 225 : 400;
-    canvas.height = layout === 'vertical' ? 400 : 240;
-    const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
-    renderStepToCanvas(canvas, ctx, steps[0], {
-      code,
-      languageName,
-      variantName,
-      theme,
-      layout,
-      stepIndex: 0,
-      totalSteps: steps.length,
-    });
-    return canvas.toDataURL('image/png');
-  };
+  const previewWidth = layout === 'vertical' ? 225 : 400;
+  const previewHeight = layout === 'vertical' ? 400 : 240;
 
   const generate = async () => {
     setGenerating(true);
     setError(null);
-    setPreview(null);
     if (mediaUrl) URL.revokeObjectURL(mediaUrl);
     setMediaUrl(null);
     setProgress({ done: 0, total: 0 });
@@ -102,11 +172,10 @@ export function GifExportDialog({
           variantName,
           theme,
           layout,
-          frameDelayMs: speed,
+          frameDelayMs,
           maxFrames: 240,
           onProgress: (done, total) => setProgress({ done, total }),
         });
-        setPreview(result.previewUrl);
         setMediaUrl(URL.createObjectURL(result.blob));
         setExtension('gif');
       } else {
@@ -117,10 +186,9 @@ export function GifExportDialog({
           variantName,
           theme,
           layout,
-          frameDelayMs: speed,
+          frameDelayMs,
           onProgress: (done, total) => setProgress({ done, total }),
         });
-        setPreview(previewFrame());
         setMediaUrl(URL.createObjectURL(result.blob));
         setExtension(result.extension);
       }
@@ -167,8 +235,8 @@ export function GifExportDialog({
           <div className="text-[10px] text-ink-soft">Format</div>
           <div className="mt-1 grid grid-cols-2 gap-1">
             {[
-              ['gif', 'GIF (README / Discord)'],
-              ['video', 'Video (Social / HD)'],
+              ['gif', 'Convert to GIF'],
+              ['video', 'Convert to Video'],
             ].map(([value, label]) => (
               <button
                 key={value}
@@ -188,25 +256,27 @@ export function GifExportDialog({
             ))}
           </div>
 
-          <div className="mt-3 text-[10px] text-ink-soft">Playback speed</div>
-          <div className="mt-1 grid grid-cols-3 gap-1">
-            {SPEEDS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => setSpeed(option.value)}
-                disabled={generating}
-                aria-pressed={speed === option.value}
-                className={cn(
-                  'border px-1.5 py-1.5 text-[9px]',
-                  speed === option.value
-                    ? 'border-ink bg-board text-ink'
-                    : 'border-line bg-paper text-ink-soft',
-                )}
-              >
-                {option.label} ({option.value}ms)
-              </button>
-            ))}
+          <div className="mt-3 text-[10px] text-ink-soft">Media speed</div>
+          <div className="mt-1 flex items-center gap-2 border border-line bg-paper px-2 py-1.5">
+            <Gauge className="h-3 w-3 shrink-0 text-ink-faint" />
+            <span className="w-9 shrink-0 font-mono text-[10px] text-ink-soft">
+              {mediaSpeedLabel}
+            </span>
+            <input
+              type="range"
+              min={0.5}
+              max={20}
+              step={0.5}
+              value={mediaSpeed}
+              disabled={generating}
+              onChange={(event) => handleMediaSpeedChange(Number(event.target.value))}
+              aria-label="Media speed"
+              className="deck-range min-w-0 flex-1"
+              style={rangeStyle(mediaSpeedPercent)}
+            />
+            <span className="shrink-0 text-[10px] tabular-nums text-ink-soft">
+              {frameDelayMs}ms/step
+            </span>
           </div>
 
           <div className="mt-3 text-[10px] text-ink-soft">Layout</div>
@@ -240,7 +310,40 @@ export function GifExportDialog({
             {format === 'video'
               ? ' Video exports at 1280 by 720, or 720 by 1280 in vertical mode.'
               : ' GIF exports at 1280 by 720, or 720 by 1280 in vertical mode.'}
+            {` The preview and the export use the media speed above (${mediaSpeedLabel}, ${frameDelayMs}ms per step), and the final frame holds for ~1.2s before the loop cut.`}
           </div>
+
+          {steps.length > 0 && (
+            <div className="mt-3 border border-line bg-paper p-2">
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-ink-soft">Preview</span>
+                <span className="ml-auto text-[10px] tabular-nums text-ink-soft">
+                  Step {previewIndex} / {Math.max(0, steps.length - 1)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPreviewPlaying((playing) => !playing)}
+                  disabled={steps.length <= 1}
+                  aria-label={previewPlaying ? 'Pause preview' : 'Play preview'}
+                  aria-pressed={previewPlaying}
+                  className="border border-line bg-panel p-1 text-ink-soft hover:bg-board hover:text-ink disabled:opacity-30"
+                >
+                  {previewPlaying ? (
+                    <Pause className="h-3 w-3" />
+                  ) : (
+                    <Play className="h-3 w-3" />
+                  )}
+                </button>
+              </div>
+              <canvas
+                ref={previewCanvasRef}
+                width={previewWidth}
+                height={previewHeight}
+                aria-label="Animated preview of the export at your playback speed"
+                className="mt-1 max-h-56 w-full object-contain"
+              />
+            </div>
+          )}
 
           <button
             type="button"
@@ -277,17 +380,6 @@ export function GifExportDialog({
           {error && (
             <div className="mt-3 border border-signal bg-signal-soft px-2 py-1.5 text-[10px] text-signal">
               {error}
-            </div>
-          )}
-
-          {preview && (
-            <div className="mt-3 border border-line bg-paper p-2">
-              <div className="text-[10px] text-ink-soft">Preview frame</div>
-              <img
-                src={preview}
-                alt="First frame of the exported animation"
-                className="mt-1 max-h-56 w-full object-contain"
-              />
             </div>
           )}
 

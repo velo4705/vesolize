@@ -837,6 +837,7 @@ export default function App() {
         languageName={metadata.name}
         variantName={activeSubMeta?.name ?? null}
         theme={theme}
+        speed={speed}
       />
 
       {toast && (

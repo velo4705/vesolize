@@ -36,6 +36,18 @@ export interface GifFramePlan {
   perFrameDelayMs: number;
   /** Total frames that will be encoded. */
   totalFrames: number;
+  /** End pause: how long the final frame holds before the GIF loops. */
+  finalDelayMs: number;
+}
+
+/**
+ * Export delay per step for a playback-speed multiplier, matching the
+ * control-panel model (interval = 1000 / speed). Floored at 50ms, the
+ * shortest frame interval GIF decoders reliably honor.
+ */
+export function frameDelayForSpeed(speed: number): number {
+  const safeSpeed = Number.isFinite(speed) && speed > 0 ? speed : 1;
+  return Math.max(50, Math.round(1000 / safeSpeed));
 }
 
 function roundTo10(value: number): number {
@@ -82,11 +94,16 @@ export function planGifFrames(
       ? Math.max(50, roundTo10(frameDelayMs / divisor))
       : Math.max(50, roundTo10(frameDelayMs));
 
+  // End pause before the loop cut: ~1.2s on the final frame (kept within
+  // 1–1.5s even when frames themselves are longer than that).
+  const finalDelayMs = Math.min(1500, Math.max(perFrameDelayMs, 1200));
+
   return {
     stepCount,
     tweenCount,
     perFrameDelayMs,
     totalFrames: framesFor(stepCount, tweenCount),
+    finalDelayMs,
   };
 }
 
@@ -105,9 +122,7 @@ export async function exportAnimatedGif({
   const height = layout === 'vertical' ? 1280 : 720;
   const plan = planGifFrames(steps.length, frameDelayMs, maxFrames);
   const frames = sampleSteps(steps, plan.stepCount);
-  const { tweenCount, perFrameDelayMs } = plan;
-  // Hold the last frame a beat longer before the loop restarts.
-  const finalDelayMs = Math.max(perFrameDelayMs, Math.min(1000, perFrameDelayMs * 4));
+  const { tweenCount, perFrameDelayMs, finalDelayMs } = plan;
 
   const meta = (index: number) => ({
     code,
