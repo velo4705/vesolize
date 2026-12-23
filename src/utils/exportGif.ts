@@ -118,8 +118,8 @@ export async function exportAnimatedGif({
   maxFrames = 240,
   onProgress,
 }: GifExportOptions): Promise<GifExportResult> {
-  const width = layout === 'vertical' ? 720 : 1280;
-  const height = layout === 'vertical' ? 1280 : 720;
+  const width = layout === 'vertical' ? 1080 : 1920;
+  const height = layout === 'vertical' ? 1920 : 1080;
   const plan = planGifFrames(steps.length, frameDelayMs, maxFrames);
   const frames = sampleSteps(steps, plan.stepCount);
   const { tweenCount, perFrameDelayMs, finalDelayMs } = plan;
@@ -135,15 +135,17 @@ export async function exportAnimatedGif({
     flatBackdrop: true,
   });
 
-  // Supersample step frames at 2x and downsample with high-quality smoothing
-  // so text and 1px lines keep clean anti-aliasing at the final resolution.
+  // Supersample step frames at 1.5x and downsample with high-quality
+  // smoothing so text and 1px lines keep clean anti-aliasing at the final
+  // 1080p resolution (a full 2x canvas at this size is costly in memory).
+  const SUPER_SAMPLE = 1.5;
   const hiPrevious = document.createElement('canvas');
-  hiPrevious.width = width * 2;
-  hiPrevious.height = height * 2;
+  hiPrevious.width = Math.round(width * SUPER_SAMPLE);
+  hiPrevious.height = Math.round(height * SUPER_SAMPLE);
   const hiPreviousCtx = hiPrevious.getContext('2d') as CanvasRenderingContext2D;
   const hiCurrent = document.createElement('canvas');
-  hiCurrent.width = width * 2;
-  hiCurrent.height = height * 2;
+  hiCurrent.width = Math.round(width * SUPER_SAMPLE);
+  hiCurrent.height = Math.round(height * SUPER_SAMPLE);
   const hiCurrentCtx = hiCurrent.getContext('2d') as CanvasRenderingContext2D;
 
   const previous = document.createElement('canvas');

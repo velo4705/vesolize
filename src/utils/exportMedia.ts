@@ -1046,8 +1046,8 @@ export async function exportVideo({
   if (steps.length === 0) throw new Error('There are no steps to export.');
 
   const frames = sampleSteps(steps, 300);
-  const width = layout === 'landscape' ? 1280 : 720;
-  const height = layout === 'landscape' ? 720 : 1280;
+  const width = layout === 'landscape' ? 1920 : 1080;
+  const height = layout === 'landscape' ? 1080 : 1920;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -1088,12 +1088,12 @@ export async function exportVideo({
   const mimeType =
     candidates.find((candidate) => MediaRecorder.isTypeSupported(candidate)) ?? '';
   // Pin a healthy bitrate: MediaRecorder's default is often far too low for
-  // sharp text at 720p, which reads as blocky/pixelated frames.
+  // sharp text at 1080p, which reads as blocky/pixelated frames.
   const recorder = new MediaRecorder(
     stream,
     mimeType
-      ? { mimeType, videoBitsPerSecond: 8_000_000 }
-      : { videoBitsPerSecond: 8_000_000 },
+      ? { mimeType, videoBitsPerSecond: 12_000_000 }
+      : { videoBitsPerSecond: 12_000_000 },
   );
   const chunks: Blob[] = [];
   recorder.ondataavailable = (event) => {

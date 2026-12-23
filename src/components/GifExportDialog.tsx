@@ -308,8 +308,8 @@ export function GifExportDialog({
               ? `${steps.length} steps will be sampled down to ${frameLimit} frames, keeping the first and last step.`
               : `${steps.length} step${steps.length === 1 ? '' : 's'} will be rendered.`}
             {format === 'video'
-              ? ' Video exports at 1280 by 720, or 720 by 1280 in vertical mode.'
-              : ' GIF exports at 1280 by 720, or 720 by 1280 in vertical mode.'}
+              ? ' Video exports at 1920 by 1080, or 1080 by 1920 in vertical mode.'
+              : ' GIF exports at 1920 by 1080, or 1080 by 1920 in vertical mode.'}
             {` The preview and the export use the media speed above (${mediaSpeedLabel}, ${frameDelayMs}ms per step), and the final frame holds for ~1.2s before the loop cut.`}
           </div>
 
