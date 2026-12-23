@@ -118,8 +118,8 @@ export async function exportAnimatedGif({
   maxFrames = 240,
   onProgress,
 }: GifExportOptions): Promise<GifExportResult> {
-  const width = layout === 'vertical' ? 1080 : 1920;
-  const height = layout === 'vertical' ? 1920 : 1080;
+  const width = layout === 'vertical' ? 810 : 1440;
+  const height = layout === 'vertical' ? 1440 : 810;
   const plan = planGifFrames(steps.length, frameDelayMs, maxFrames);
   const frames = sampleSteps(steps, plan.stepCount);
   const { tweenCount, perFrameDelayMs, finalDelayMs } = plan;
@@ -137,7 +137,7 @@ export async function exportAnimatedGif({
 
   // Supersample step frames at 1.5x and downsample with high-quality
   // smoothing so text and 1px lines keep clean anti-aliasing at the final
-  // 1080p resolution (a full 2x canvas at this size is costly in memory).
+  // final resolution (a full 2x canvas at this size is costly in memory).
   const SUPER_SAMPLE = 1.5;
   const hiPrevious = document.createElement('canvas');
   hiPrevious.width = Math.round(width * SUPER_SAMPLE);
