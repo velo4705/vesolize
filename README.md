@@ -12,8 +12,9 @@
   <a href="https://github.com/velo4705/vesolize/actions/workflows/deploy.yml"><img alt="Deploy status" src="https://github.com/velo4705/vesolize/actions/workflows/deploy.yml/badge.svg" /></a>
 </p>
 
+<h3 align="center"><a href="https://velo4705.github.io/vesolize"><strong> > Live Playground < </strong></a></h3>
+
 <p align="center">
-    <a href="https://velo4705.github.io/vesolize"><strong> > Live Playground < </strong></a><br><br>
   <img src="media/vesolize-brainfuck.gif" width="800" alt="Brainfuck program running in Vesolize: the code at the top, the memory tape stepping with the pointer in the middle, and the output below" />
 </p>
 
