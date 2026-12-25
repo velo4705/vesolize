@@ -112,6 +112,9 @@ export default function App() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(4);
+  // Learner "explain it back" notes, keyed `${effectiveMetadata.name}:${stepIndex}`.
+  // Lifted here so the run log copy and trace export can include them.
+  const [explanations, setExplanations] = useState<Record<string, string>>({});
   const [maxSteps, setMaxSteps] = useState(5000);
   const [infoOpen, setInfoOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -433,8 +436,8 @@ export default function App() {
       code,
       '```',
       '',
-      '| Step | Token | Narration | Output |',
-      '| --- | --- | --- | --- |',
+      '| Step | Token | Narration | Output | Learner explanation |',
+      '| --- | --- | --- | --- | --- |',
     ];
     for (let index = 0; index < steps.length; index += 1) {
       const step = steps[index];
@@ -443,8 +446,9 @@ export default function App() {
         : 'machine tick';
       const out =
         step.output.length > 240 ? `…${step.output.slice(-240)}` : step.output;
+      const learnerNote = explanations[`${effectiveMetadata.name}:${index}`] ?? '';
       lines.push(
-        `| ${index} | \`${escape(token)}\` | ${escape(step.narration)} | \`${escape(out)}\` |`,
+        `| ${index} | \`${escape(token)}\` | ${escape(step.narration)} | \`${escape(out)}\` | ${escape(learnerNote)} |`,
       );
     }
 
@@ -776,6 +780,7 @@ export default function App() {
             }}
             mobileHidden={mobileView === 'code'}
             showTokenStrip={mobileView === 'machine'}
+            explanations={explanations}
           />
         </main>
 
@@ -810,6 +815,15 @@ export default function App() {
           onStepForward={handleStepForward}
           onReset={handleReset}
           onSpeedChange={setSpeed}
+          explanation={
+            explanations[`${effectiveMetadata.name}:${currentIndex}`] ?? ''
+          }
+          onExplanationChange={(text) =>
+            setExplanations((prev) => ({
+              ...prev,
+              [`${effectiveMetadata.name}:${currentIndex}`]: text,
+            }))
+          }
           canExtend={canExtend}
           onExtend={extendRun}
           onScrub={(index) => {

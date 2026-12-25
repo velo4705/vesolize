@@ -27,6 +27,8 @@ interface PlaybackDockProps {
   onStepForward: () => void;
   onReset: () => void;
   onSpeedChange: (speed: number) => void;
+  explanation: string;
+  onExplanationChange: (text: string) => void;
   onScrub: (index: number) => void;
   canExtend?: boolean;
   onExtend?: () => void;
@@ -71,6 +73,8 @@ export function PlaybackDock({
   onStepForward,
   onReset,
   onSpeedChange,
+  explanation,
+  onExplanationChange,
   onScrub,
   canExtend,
   onExtend,
@@ -90,7 +94,7 @@ export function PlaybackDock({
   const [revealedSteps, setRevealedSteps] = useState<ReadonlySet<number>>(
     () => new Set(),
   );
-  const [explanations, setExplanations] = useState<Record<string, string>>({});
+  // (Learner explanations are owned by App so exports can include them.)
 
   const togglePredictMode = () => {
     setPredictMode((on) => {
@@ -110,8 +114,6 @@ export function PlaybackDock({
   const activeCommand = findCheatCommand(activeToken, metadata.cheatSheet);
   const predictHidden =
     predictMode && !step.error && !revealedSteps.has(currentIndex);
-  const explanationKey = `${metadata.name}:${currentIndex}`;
-
   useEffect(() => {
     if (predictHidden && isPlaying) onTogglePlay();
   }, [predictHidden, isPlaying, onTogglePlay]);
@@ -212,21 +214,16 @@ export function PlaybackDock({
             <div className="mt-2">
               <div className="text-[9px] text-ink-faint">Explain it back</div>
               <textarea
-                value={explanations[explanationKey] ?? ''}
-                onChange={(event) =>
-                  setExplanations((prev) => ({
-                    ...prev,
-                    [explanationKey]: event.target.value,
-                  }))
-                }
+                value={explanation}
+                onChange={(event) => onExplanationChange(event.target.value)}
                 rows={3}
                 aria-label="Explain this step in your own words"
                 placeholder="In your own words: what changed on this step, and why?"
                 className="mt-1 w-full border border-line bg-paper px-2 py-1.5 text-[12px] leading-5 text-ink"
               />
               <p className="mt-0.5 text-[9px] leading-4 text-ink-faint">
-                Kept for this step during your session. Explain before you reveal the
-                narration to test yourself.
+                Kept for this step and included in the copied run log and trace
+                export. Explain before you reveal the narration to test yourself.
               </p>
             </div>
           </>

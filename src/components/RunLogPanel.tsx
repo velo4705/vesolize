@@ -9,6 +9,7 @@ interface RunLogPanelProps {
   currentIndex: number;
   code: string;
   cartridgeName: string;
+  explanations?: Record<string, string>;
   onSelectStep: (index: number) => void;
 }
 
@@ -54,6 +55,7 @@ function LogRow({
   current,
   code,
   delta,
+  explanation,
   onSelect,
 }: {
   step: ExecutionStep<unknown>;
@@ -61,6 +63,7 @@ function LogRow({
   current: boolean;
   code: string;
   delta: string;
+  explanation?: string;
   onSelect: () => void;
 }) {
   const [stateOpen, setStateOpen] = useState(false);
@@ -118,6 +121,11 @@ function LogRow({
       </div>
 
       <p className="mt-1 text-[11px] leading-5 text-ink">{step.narration}</p>
+      {explanation && (
+        <p className="mt-0.5 text-[11px] leading-5 text-ink-soft">
+          <span className="text-ink-faint">learner:</span> {explanation}
+        </p>
+      )}
 
       <div className="mt-0.5 flex flex-wrap gap-x-3 text-[9px] text-ink-faint">
         <span>
@@ -140,8 +148,17 @@ export function RunLogPanel({
   currentIndex,
   code,
   cartridgeName,
+  explanations,
   onSelectStep,
 }: RunLogPanelProps) {
+  const explanationFor = (index: number) =>
+    explanations?.[`${cartridgeName}:${index}`]?.trim() || undefined;
+  const explainedCount = explanations
+    ? Object.entries(explanations).filter(
+        ([key, value]) =>
+          key.startsWith(`${cartridgeName}:`) && value.trim().length > 0,
+      ).length
+    : 0;
   const currentRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
 
@@ -157,10 +174,12 @@ export function RunLogPanel({
       ...steps.map((step, index) => {
         const token = tokenFor(step, code);
         const delta = outputDelta(steps, index);
+        const explanation = explanationFor(index);
         return [
           `## Step ${index}${step.error ? ' [error]' : step.isHalted ? ' [halt]' : ''}`,
           `token: ${token ? JSON.stringify(token) : 'machine tick'}`,
           step.narration,
+          explanation ? `learner explanation: ${explanation}` : '',
           `output delta: ${delta ? JSON.stringify(visibleText(delta)) : 'none'}`,
           step.error ? `error: ${step.error}` : '',
         ]
@@ -181,6 +200,11 @@ export function RunLogPanel({
         <List className="h-3.5 w-3.5 text-ink-faint" />
         <span className="text-[11px] font-medium text-ink">Step log</span>
         <span className="text-[10px] text-ink-faint">{steps.length} entries</span>
+        {explainedCount > 0 && (
+          <span className="text-[10px] text-ink-faint">
+            {explainedCount} explained
+          </span>
+        )}
         <button
           type="button"
           onClick={copyLog}
@@ -204,6 +228,7 @@ export function RunLogPanel({
               current={index === currentIndex}
               code={code}
               delta={outputDelta(steps, index)}
+              explanation={explanationFor(index)}
               onSelect={() => onSelectStep(index)}
             />
           </div>

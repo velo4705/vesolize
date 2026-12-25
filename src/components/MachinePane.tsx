@@ -26,6 +26,7 @@ interface MachinePaneProps {
   currentIndex: number;
   code: string;
   previousOutput: string;
+  explanations?: Record<string, string>;
   onSelectStep: (index: number) => void;
   mobileHidden?: boolean;
   showTokenStrip?: boolean;
@@ -41,6 +42,7 @@ export function MachinePane({
   currentIndex,
   code,
   previousOutput,
+  explanations,
   onSelectStep,
   mobileHidden,
   showTokenStrip,
@@ -170,6 +172,7 @@ export function MachinePane({
             currentIndex={currentIndex}
             code={code}
             cartridgeName={displayName}
+            explanations={explanations}
             onSelectStep={onSelectStep}
           />
         )}
