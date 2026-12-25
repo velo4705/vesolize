@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import {
   ChevronDown,
@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import type { CartridgeMetadata, ExecutionStep } from '../types/cartridge';
 import { cn } from '../utils/cn';
-import { StepExplainer } from './StepExplainer';
+import { findCheatCommand, StepExplainer } from './StepExplainer';
 
 interface PlaybackDockProps {
   step: ExecutionStep<unknown>;
@@ -76,6 +76,45 @@ export function PlaybackDock({
   onExtend,
 }: PlaybackDockProps) {
   const [explainOpen, setExplainOpen] = useState(false);
+  // Predict mode: hide each step's narration behind a prediction prompt
+  // (generated from the cheat sheet) until the learner reveals it.
+  // Playback auto-pauses on unrevealed steps so prompts can't be skipped
+  // by pressing play. Errors always show their narration immediately.
+  const [predictMode, setPredictMode] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('vesolize-predict-mode') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [revealedSteps, setRevealedSteps] = useState<ReadonlySet<number>>(
+    () => new Set(),
+  );
+  const [explanations, setExplanations] = useState<Record<string, string>>({});
+
+  const togglePredictMode = () => {
+    setPredictMode((on) => {
+      const next = !on;
+      try {
+        window.localStorage.setItem('vesolize-predict-mode', next ? '1' : '0');
+      } catch {
+        // Storage unavailable: the toggle still works for this session.
+      }
+      return next;
+    });
+  };
+
+  const activeToken = step.activeSpan
+    ? code.slice(step.activeSpan.from, step.activeSpan.to).trim()
+    : '';
+  const activeCommand = findCheatCommand(activeToken, metadata.cheatSheet);
+  const predictHidden =
+    predictMode && !step.error && !revealedSteps.has(currentIndex);
+  const explanationKey = `${metadata.name}:${currentIndex}`;
+
+  useEffect(() => {
+    if (predictHidden && isPlaying) onTogglePlay();
+  }, [predictHidden, isPlaying, onTogglePlay]);
   const lastIndex = Math.max(0, totalSteps - 1);
   const atStart = currentIndex <= 0;
   const atEnd = currentIndex >= lastIndex;
@@ -105,9 +144,23 @@ export function PlaybackDock({
           )}
           <button
             type="button"
+            onClick={togglePredictMode}
+            aria-pressed={predictMode}
+            title="Predict mode: narration hides until you reveal it, and playback pauses on each new step"
+            className={cn(
+              'ml-auto border px-1.5 py-0.5 text-[9px] transition-colors',
+              predictMode
+                ? 'border-ink bg-board text-ink'
+                : 'border-line bg-paper text-ink-soft hover:bg-board hover:text-ink',
+            )}
+          >
+            Predict
+          </button>
+          <button
+            type="button"
             onClick={() => setExplainOpen((open) => !open)}
             aria-expanded={explainOpen}
-            className="ml-auto flex items-center gap-1 border border-line bg-paper px-1.5 py-0.5 text-[9px] text-ink-soft hover:bg-board hover:text-ink"
+            className="flex items-center gap-1 border border-line bg-paper px-1.5 py-0.5 text-[9px] text-ink-soft hover:bg-board hover:text-ink"
           >
             Explain
             <ChevronDown
@@ -123,16 +176,60 @@ export function PlaybackDock({
             step.error ? 'text-signal' : 'text-ink',
           )}
         >
-          {renderNarration(step.narration)}
+          {predictHidden ? (
+            <>
+              Predict: this step runs{' '}
+              <code className="border border-blueprint bg-blueprint/5 px-1 font-mono text-[11px] text-blueprint">
+                {activeToken || 'a machine tick'}
+              </code>
+              {activeCommand?.label ? ` (${activeCommand.label})` : ''}. What do you
+              think will change in the machine?
+            </>
+          ) : (
+            renderNarration(step.narration)
+          )}
         </p>
+        {predictHidden && (
+          <button
+            type="button"
+            onClick={() =>
+              setRevealedSteps((prev) => new Set(prev).add(currentIndex))
+            }
+            className="mt-1 border border-line bg-paper px-1.5 py-0.5 text-[9px] text-ink-soft hover:bg-board hover:text-ink"
+          >
+            Reveal narration
+          </button>
+        )}
 
         {explainOpen && (
-          <StepExplainer
-            step={step}
-            previousStep={previousStep}
-            code={code}
-            metadata={metadata}
-          />
+          <>
+            <StepExplainer
+              step={step}
+              previousStep={previousStep}
+              code={code}
+              metadata={metadata}
+            />
+            <div className="mt-2">
+              <div className="text-[9px] text-ink-faint">Explain it back</div>
+              <textarea
+                value={explanations[explanationKey] ?? ''}
+                onChange={(event) =>
+                  setExplanations((prev) => ({
+                    ...prev,
+                    [explanationKey]: event.target.value,
+                  }))
+                }
+                rows={3}
+                aria-label="Explain this step in your own words"
+                placeholder="In your own words: what changed on this step, and why?"
+                className="mt-1 w-full border border-line bg-paper px-2 py-1.5 text-[12px] leading-5 text-ink"
+              />
+              <p className="mt-0.5 text-[9px] leading-4 text-ink-faint">
+                Kept for this step during your session. Explain before you reveal the
+                narration to test yourself.
+              </p>
+            </div>
+          </>
         )}
 
         {canExtend && onExtend && (

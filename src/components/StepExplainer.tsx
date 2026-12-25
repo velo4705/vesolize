@@ -1,10 +1,30 @@
-import type { CartridgeMetadata, ExecutionStep } from '../types/cartridge';
+import type {
+  CartridgeMetadata,
+  CheatSheetItem,
+  ExecutionStep,
+} from '../types/cartridge';
 
 interface StepExplainerProps {
   step: ExecutionStep<unknown>;
   previousStep?: ExecutionStep<unknown>;
   code: string;
   metadata: CartridgeMetadata;
+}
+
+/** Match the source token at the active span against the cheat sheet. */
+export function findCheatCommand(
+  token: string,
+  cheatSheet: CheatSheetItem[],
+): CheatSheetItem | undefined {
+  const tokenUpper = token.trim().toUpperCase();
+  if (!tokenUpper) return undefined;
+  return (
+    cheatSheet.find((item) => item.command.trim().toUpperCase() === tokenUpper) ??
+    cheatSheet.find((item) =>
+      item.command.trim().toUpperCase().startsWith(tokenUpper),
+    ) ??
+    cheatSheet.find((item) => item.command.toUpperCase().includes(tokenUpper))
+  );
 }
 
 function shortValue(value: unknown): string {
@@ -45,13 +65,7 @@ export function StepExplainer({
   const token = step.activeSpan
     ? code.slice(step.activeSpan.from, step.activeSpan.to).trim()
     : '';
-  const tokenUpper = token.toUpperCase();
-  const command =
-    metadata.cheatSheet.find((item) => item.command.trim().toUpperCase() === tokenUpper) ??
-    metadata.cheatSheet.find((item) =>
-      item.command.trim().toUpperCase().startsWith(tokenUpper),
-    ) ??
-    metadata.cheatSheet.find((item) => item.command.toUpperCase().includes(tokenUpper));
+  const command = findCheatCommand(token, metadata.cheatSheet);
   const changes = stateChanges(previousStep, step);
 
   return (
