@@ -31,7 +31,7 @@ Everything is simple as in coding from a side editor, and observing the changes 
 ## Features
 
 - **Languages**: 60 families and 73 dialects available to discover behind the scenes.
-- **Narrator**: To Narrate the step-by-step process.
+- **Narrator**: To Narrate the step-by-step process, with explanations.
 - **Difficulties**: It's not a game :P. Difficulties can be of:
     - **Beginner** (Easy to know of)
     - **Intermediate** (Needs time to understand)
@@ -42,6 +42,7 @@ Everything is simple as in coding from a side editor, and observing the changes 
 - **Info**: Helpful reference for syntaxes, keywords and other stuff for each language.
 - **Examples**: Test Examples to see how they work with Machines, before you try them.
 - **Input**: Useful for Some Esolangs/Languages.
+- **Export**: You can Export it as Media such as GIFs and Videos.
 
 ## Cartridge catalog
 
