@@ -67,6 +67,39 @@ function getLazyStage(id: string) {
   return stage;
 }
 
+const SESSION_STORAGE_KEY = 'vesolize-session-v1';
+
+type SavedSession = {
+  cartridgeId: string;
+  subId: string | null;
+  code: string;
+  stdin: string;
+  maxSteps?: number;
+};
+
+function readSavedSession(): SavedSession | null {
+  try {
+    const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedSession>;
+    if (typeof parsed.cartridgeId !== 'string' || typeof parsed.code !== 'string') {
+      return null;
+    }
+    return {
+      cartridgeId: parsed.cartridgeId,
+      subId: typeof parsed.subId === 'string' ? parsed.subId : null,
+      code: parsed.code,
+      stdin: typeof parsed.stdin === 'string' ? parsed.stdin : '',
+      maxSteps:
+        typeof parsed.maxSteps === 'number' && Number.isFinite(parsed.maxSteps)
+          ? parsed.maxSteps
+          : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
   const [initial] = useState(() => {
     const shared = parseShareHash(window.location.hash);
@@ -82,6 +115,24 @@ export default function App() {
           subId: sub?.id ?? null,
           code: shared.code,
           stdin: '',
+          maxSteps: 5000,
+        };
+      }
+    }
+
+    const saved = readSavedSession();
+    if (saved) {
+      const family = findCartridgeMetadata(saved.cartridgeId);
+      if (family) {
+        const sub = saved.subId
+          ? findSubCartridgeMetadata(family, saved.subId)
+          : defaultSubCartridgeMetadata(family);
+        return {
+          family,
+          subId: sub?.id ?? saved.subId ?? null,
+          code: saved.code,
+          stdin: saved.stdin,
+          maxSteps: saved.maxSteps ?? 5000,
         };
       }
     }
@@ -94,6 +145,7 @@ export default function App() {
       subId: sub?.id ?? null,
       code: example?.code ?? '',
       stdin: example?.input ?? '',
+      maxSteps: 5000,
     };
   });
 
@@ -112,7 +164,22 @@ export default function App() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(4);
-  const [maxSteps, setMaxSteps] = useState(5000);
+  const [maxSteps, setMaxSteps] = useState(initial.maxSteps);
+
+  useEffect(() => {
+    try {
+      const payload: SavedSession = {
+        cartridgeId,
+        subId,
+        code,
+        stdin,
+        maxSteps,
+      };
+      window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Storage unavailable; keep running without persistence.
+    }
+  }, [cartridgeId, subId, code, stdin, maxSteps]);
   const [infoOpen, setInfoOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [gifOpen, setGifOpen] = useState(false);

@@ -72,30 +72,30 @@ export function StepExplainer({
     <div className="mt-2 border-t border-line pt-2">
       <div className="grid gap-2 sm:grid-cols-3">
         <section className="border border-line bg-paper p-2">
-          <div className="text-[9px] text-ink-faint">Active command</div>
+          <div className="text-[11px] text-ink-faint">Active command</div>
           <div className="mt-1 flex items-center gap-1.5">
-            <code className="border border-blueprint bg-blueprint/5 px-1.5 py-0.5 font-mono text-[11px] text-blueprint">
+            <code className="border border-blueprint bg-blueprint/5 px-1.5 py-0.5 font-mono text-[12px] text-blueprint">
               {token || 'machine tick'}
             </code>
             {command?.label && (
-              <span className="truncate text-[10px] text-ink-soft">{command.label}</span>
+              <span className="truncate text-[12px] text-ink-soft">{command.label}</span>
             )}
           </div>
-          <p className="mt-1 text-[9px] leading-4 text-ink-faint">
+          <p className="mt-1 text-[11px] leading-5 text-ink-faint">
             {command?.description ?? 'This step has no source token. It is a machine transition.'}
           </p>
         </section>
 
         <section className="border border-line bg-paper p-2">
-          <div className="text-[9px] text-ink-faint">What changed</div>
+          <div className="text-[11px] text-ink-faint">What changed</div>
           {changes.length === 0 ? (
-            <p className="mt-1 text-[9px] leading-4 text-ink-faint">
+            <p className="mt-1 text-[11px] leading-5 text-ink-faint">
               No visible machine field changed, or this is the first step.
             </p>
           ) : (
             <div className="mt-1 space-y-0.5">
               {changes.map((change) => (
-                <div key={change.key} className="flex items-center gap-1 text-[9px]">
+                <div key={change.key} className="flex items-center gap-1 text-[11px]">
                   <span className="w-20 shrink-0 truncate text-ink-faint">{change.key}</span>
                   <span className="truncate text-ink-soft">{change.from}</span>
                   <span className="shrink-0 text-ink-faint">→</span>
@@ -107,9 +107,9 @@ export function StepExplainer({
         </section>
 
         <section className="border border-moss/40 bg-moss/5 p-2">
-          <div className="text-[9px] text-moss">Concept</div>
-          <div className="mt-0.5 text-[10px] font-medium text-ink">{metadata.dsaConceptTag}</div>
-          <p className="mt-1 text-[9px] leading-4 text-ink-soft">{metadata.dsaTakeaway}</p>
+          <div className="text-[11px] text-moss">Concept</div>
+          <div className="mt-0.5 text-[12px] font-medium text-ink">{metadata.dsaConceptTag}</div>
+          <p className="mt-1 text-[11px] leading-5 text-ink-soft">{metadata.dsaTakeaway}</p>
         </section>
       </div>
     </div>
