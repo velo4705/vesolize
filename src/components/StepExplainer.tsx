@@ -9,6 +9,8 @@ interface StepExplainerProps {
   previousStep?: ExecutionStep<unknown>;
   code: string;
   metadata: CartridgeMetadata;
+  /** Predict mode: suppress the state diff until the learner reveals. */
+  hideChanges?: boolean;
 }
 
 /** Match the source token at the active span against the cheat sheet. */
@@ -61,6 +63,7 @@ export function StepExplainer({
   previousStep,
   code,
   metadata,
+  hideChanges = false,
 }: StepExplainerProps) {
   const token = step.activeSpan
     ? code.slice(step.activeSpan.from, step.activeSpan.to).trim()
@@ -88,7 +91,11 @@ export function StepExplainer({
 
         <section className="border border-line bg-paper p-2">
           <div className="text-[9px] text-ink-faint">What changed</div>
-          {changes.length === 0 ? (
+          {hideChanges ? (
+            <p className="mt-1 text-[9px] leading-4 text-ink-faint">
+              Hidden until you reveal the narration. Predict first, then check.
+            </p>
+          ) : changes.length === 0 ? (
             <p className="mt-1 text-[9px] leading-4 text-ink-faint">
               No visible machine field changed, or this is the first step.
             </p>

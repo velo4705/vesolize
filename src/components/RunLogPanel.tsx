@@ -10,6 +10,7 @@ interface RunLogPanelProps {
   code: string;
   cartridgeName: string;
   explanations?: Record<string, string>;
+  explanationKeyPrefix?: string;
   onSelectStep: (index: number) => void;
 }
 
@@ -149,14 +150,18 @@ export function RunLogPanel({
   code,
   cartridgeName,
   explanations,
+  explanationKeyPrefix,
   onSelectStep,
 }: RunLogPanelProps) {
+  // Notes are bound to one exact trace (see App); the prefix keeps notes
+  // from a different code/run out of this log and its counts.
+  const prefix = explanationKeyPrefix ?? cartridgeName;
   const explanationFor = (index: number) =>
-    explanations?.[`${cartridgeName}:${index}`]?.trim() || undefined;
+    explanations?.[`${prefix}:${index}`]?.trim() || undefined;
   const explainedCount = explanations
     ? Object.entries(explanations).filter(
         ([key, value]) =>
-          key.startsWith(`${cartridgeName}:`) && value.trim().length > 0,
+          key.startsWith(`${prefix}:`) && value.trim().length > 0,
       ).length
     : 0;
   const currentRef = useRef<HTMLDivElement>(null);

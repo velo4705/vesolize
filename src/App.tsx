@@ -1,5 +1,5 @@
 import { CheckCircle2, Play } from 'lucide-react';
-import { lazy, useEffect, useRef, useState } from 'react';
+import { lazy, useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentType, LazyExoticComponent } from 'react';
 import { AppHeader } from './components/AppHeader';
 import { EmbedHeader } from './components/EmbedHeader';
@@ -112,10 +112,21 @@ export default function App() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(4);
-  // Learner "explain it back" notes, keyed `${effectiveMetadata.name}:${stepIndex}`.
-  // Lifted here so the run log copy and trace export can include them.
+  // Learner "explain it back" notes, keyed `${traceFingerprint}:${stepIndex}`.
+  // Lifted here so the run log copy and trace export can include them. The
+  // fingerprint binds notes to the exact trace (cartridge + variant + code +
+  // stdin + step cap): editing any of those orphans old notes instead of
+  // attaching them to steps of a different run.
   const [explanations, setExplanations] = useState<Record<string, string>>({});
   const [maxSteps, setMaxSteps] = useState(5000);
+  const explanationPrefix = useMemo(() => {
+    const seed = `${metadata.id}|${activeSubMeta?.id ?? ''}|${stdin}|${maxSteps}|${code}`;
+    let hash = 5381;
+    for (let i = 0; i < seed.length; i += 1) {
+      hash = ((hash << 5) + hash + seed.charCodeAt(i)) | 0;
+    }
+    return `${seed.length}:${(hash >>> 0).toString(36)}`;
+  }, [metadata.id, activeSubMeta?.id, stdin, maxSteps, code]);
   const [infoOpen, setInfoOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [gifOpen, setGifOpen] = useState(false);
@@ -446,7 +457,7 @@ export default function App() {
         : 'machine tick';
       const out =
         step.output.length > 240 ? `…${step.output.slice(-240)}` : step.output;
-      const learnerNote = explanations[`${effectiveMetadata.name}:${index}`] ?? '';
+      const learnerNote = explanations[`${explanationPrefix}:${index}`] ?? '';
       lines.push(
         `| ${index} | \`${escape(token)}\` | ${escape(step.narration)} | \`${escape(out)}\` | ${escape(learnerNote)} |`,
       );
@@ -781,6 +792,7 @@ export default function App() {
             mobileHidden={mobileView === 'code'}
             showTokenStrip={mobileView === 'machine'}
             explanations={explanations}
+            explanationKeyPrefix={explanationPrefix}
           />
         </main>
 
@@ -815,13 +827,11 @@ export default function App() {
           onStepForward={handleStepForward}
           onReset={handleReset}
           onSpeedChange={setSpeed}
-          explanation={
-            explanations[`${effectiveMetadata.name}:${currentIndex}`] ?? ''
-          }
+          explanation={explanations[`${explanationPrefix}:${currentIndex}`] ?? ''}
           onExplanationChange={(text) =>
             setExplanations((prev) => ({
               ...prev,
-              [`${effectiveMetadata.name}:${currentIndex}`]: text,
+              [`${explanationPrefix}:${currentIndex}`]: text,
             }))
           }
           canExtend={canExtend}

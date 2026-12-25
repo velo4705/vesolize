@@ -210,6 +210,7 @@ export function PlaybackDock({
               previousStep={previousStep}
               code={code}
               metadata={metadata}
+              hideChanges={predictHidden}
             />
             <div className="mt-2">
               <div className="text-[9px] text-ink-faint">Explain it back</div>
