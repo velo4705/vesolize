@@ -55,11 +55,11 @@ export function HexagonyStage({ state }: HexagonyStageProps) {
           {state.lastAction ? `Last cell: ${state.lastAction.label}` : 'Hexagon idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
-        <span className="text-[10px] text-ink-faint">
+        <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">
           ip {state.ip.q},{state.ip.r}
         </span>
       </div>
@@ -67,8 +67,8 @@ export function HexagonyStage({ state }: HexagonyStageProps) {
       <div className="grid min-h-0 flex-1 gap-2.5 md:grid-cols-[minmax(0,1fr)_210px]">
         <section className="flex min-h-[260px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium text-ink">Honeycomb</span>
-            <span className="ml-auto text-[10px] text-ink-faint">
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Honeycomb</span>
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
               radius {state.radius}
             </span>
           </div>
@@ -120,8 +120,8 @@ export function HexagonyStage({ state }: HexagonyStageProps) {
           <section className="border border-line bg-panel p-2.5">
             <div className="flex items-center gap-2">
               <Compass className="h-3.5 w-3.5 text-ink-faint" />
-              <span className="text-[11px] font-medium text-ink">Compass</span>
-              <span className="ml-auto text-[10px] text-ink-faint">
+              <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Compass</span>
+              <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
                 {DIRECTIONS[state.direction]}
               </span>
             </div>
@@ -130,7 +130,7 @@ export function HexagonyStage({ state }: HexagonyStageProps) {
                 <div
                   key={index}
                   className={cn(
-                    'flex h-8 items-center justify-center border text-[9px]',
+                    'flex h-8 items-center justify-center border text-[11px] min-[1700px]:text-[13px]',
                     slot.direction === null
                       ? 'border-transparent text-ink-faint'
                       : slot.direction === state.direction
@@ -141,7 +141,7 @@ export function HexagonyStage({ state }: HexagonyStageProps) {
                   {slot.direction === null ? (
                     slot.label === 'IP' ? (
                       <span
-                        className="inline-block text-[11px]"
+                        className="inline-block text-[13px] min-[1700px]:text-[15px]"
                         style={{ transform: `rotate(${90 + state.direction * 60}deg)` }}
                       >
                         ↑
@@ -160,8 +160,8 @@ export function HexagonyStage({ state }: HexagonyStageProps) {
           <section className="flex min-h-[180px] flex-1 flex-col border border-line bg-panel p-2.5">
             <div className="flex items-center gap-2">
               <MemoryStick className="h-3.5 w-3.5 text-ink-faint" />
-              <span className="text-[11px] font-medium text-ink">Hex memory</span>
-              <span className="ml-auto text-[10px] text-ink-faint">
+              <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Hex memory</span>
+              <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
                 dir {state.memoryDirection > 0 ? '+1' : '-1'}
               </span>
             </div>
@@ -177,7 +177,7 @@ export function HexagonyStage({ state }: HexagonyStageProps) {
                   )}
                 >
                   <span className="text-[8px] opacity-70">#{index}</span>
-                  <span className="font-mono text-[12px]">{value}</span>
+                  <span className="font-mono text-[12px] min-[1700px]:text-[14px]">{value}</span>
                 </div>
               ))}
             </div>

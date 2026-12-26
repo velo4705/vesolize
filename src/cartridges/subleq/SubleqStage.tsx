@@ -12,8 +12,8 @@ interface SubleqStageProps {
 function Stat({ label, value, accent }: { label: string; value: string; accent?: string }) {
   return (
     <div className="min-w-0 bg-panel px-2.5 py-2">
-      <div className="text-[10px] text-ink-faint">{label}</div>
-      <div className={cn('mt-0.5 truncate font-mono text-[12px] text-ink', accent)}>{value}</div>
+      <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">{label}</div>
+      <div className={cn('mt-0.5 truncate font-mono text-[12px] min-[1700px]:text-[14px] text-ink', accent)}>{value}</div>
     </div>
   );
 }
@@ -47,7 +47,7 @@ export function SubleqStage({ state }: SubleqStageProps) {
           {state.lastAction ? `Last action: ${state.lastAction.kind}` : 'Machine idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
@@ -73,8 +73,8 @@ export function SubleqStage({ state }: SubleqStageProps) {
         <section className="flex min-h-[220px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2">
             <MemoryStick className="h-3.5 w-3.5 text-ink-faint" />
-            <span className="text-[11px] font-medium text-ink">Memory</span>
-            <span className="ml-auto text-[10px] text-ink-faint">
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Memory</span>
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
               window {windowStart} to {windowStart + cells.length - 1} of {memoryLength}
             </span>
           </div>
@@ -114,7 +114,7 @@ export function SubleqStage({ state }: SubleqStageProps) {
                     </span>
                     <span
                       className={cn(
-                        'font-mono text-[13px] font-semibold tabular-nums',
+                        'font-mono text-[13px] min-[1700px]:text-[15px] font-semibold tabular-nums',
                         isPc ? 'text-signal' : value === 0 ? 'text-ink-faint' : 'text-ink',
                       )}
                     >
@@ -144,7 +144,7 @@ export function SubleqStage({ state }: SubleqStageProps) {
             </div>
           </div>
 
-          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[9px] text-ink-faint">
+          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
             <span className="text-signal">pc</span>
             <span className="text-blueprint">a</span>
             <span className="text-moss">b</span>
@@ -156,7 +156,7 @@ export function SubleqStage({ state }: SubleqStageProps) {
         <section className="flex min-h-[180px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2">
             <Cpu className="h-3.5 w-3.5 text-ink-faint" />
-            <span className="text-[11px] font-medium text-ink">Instruction</span>
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Instruction</span>
           </div>
 
           <div className="mt-2 flex flex-1 flex-col gap-2">
@@ -172,7 +172,7 @@ export function SubleqStage({ state }: SubleqStageProps) {
                       key={item.label}
                       className="flex flex-col items-center justify-center bg-paper px-2 py-2 text-center"
                     >
-                      <div className="text-[9px] text-ink-faint">{item.label}</div>
+                      <div className="text-[11px] min-[1700px]:text-[13px] text-ink-faint">{item.label}</div>
                       <div className={cn('font-mono text-lg tabular-nums', item.className)}>
                         {item.value}
                       </div>
@@ -200,16 +200,16 @@ export function SubleqStage({ state }: SubleqStageProps) {
               </>
             ) : nextInstruction ? (
               <>
-                <p className="text-[10px] text-ink-soft">Next instruction at pc {state.pc}:</p>
+                <p className="text-[12px] min-[1700px]:text-[14px] text-ink-soft">Next instruction at pc {state.pc}:</p>
                 <div className="border border-line bg-paper px-2.5 py-2 font-mono text-sm text-ink">
                   {nextInstruction.join(' ')}
                 </div>
               </>
             ) : (
-              <p className="text-[11px] text-ink-faint">The program counter is outside memory.</p>
+              <p className="text-[13px] min-[1700px]:text-[15px] text-ink-faint">The program counter is outside memory.</p>
             )}
 
-            <div className="mt-auto border-t border-line pt-1.5 text-[10px] leading-4 text-ink-faint">
+            <div className="mt-auto border-t border-line pt-1.5 text-[12px] min-[1700px]:text-[14px] leading-4 text-ink-faint">
               A normal instruction subtracts mem[a] from mem[b]. If the result is zero or negative,
               execution jumps to c.
             </div>

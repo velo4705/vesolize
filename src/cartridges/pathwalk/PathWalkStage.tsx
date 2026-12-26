@@ -37,7 +37,7 @@ export function PathWalkStage({ state }: PathWalkStageProps) {
           type="button"
           onClick={() => setSelected(node.id)}
           className={cn(
-            'flex w-full items-center gap-1.5 border-b border-line px-1.5 py-1 text-left text-[10px] transition-colors',
+            'flex w-full items-center gap-1.5 border-b border-line px-1.5 py-1 text-left text-[12px] min-[1700px]:text-[14px] transition-colors',
             active
               ? 'bg-signal-soft text-signal'
               : 'text-ink-soft hover:bg-board',
@@ -74,19 +74,19 @@ export function PathWalkStage({ state }: PathWalkStageProps) {
         <span className="font-mono text-[10px] text-ink-soft">
           {state.lastAction?.detail ?? 'Filesystem idle'}
         </span>
-        <span className="ml-auto text-[10px] text-ink-faint">event {state.event}</span>
+        <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">event {state.event}</span>
       </div>
 
       <div className="grid min-h-0 flex-1 gap-2.5 md:grid-cols-[minmax(0,1fr)_210px]">
         <section className="flex min-h-[240px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2">
             <FolderOpen className="h-3.5 w-3.5 text-ink-faint" />
-            <span className="text-[11px] font-medium text-ink">File explorer</span>
-            <span className="ml-auto text-[10px] text-ink-faint">open depth {depth}</span>
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">File explorer</span>
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">open depth {depth}</span>
           </div>
           <div className="mt-2 min-h-0 flex-1 overflow-auto border border-line bg-paper">
             {state.roots.length === 0 ? (
-              <div className="flex h-full min-h-[100px] items-center justify-center text-[11px] text-ink-faint">
+              <div className="flex h-full min-h-[100px] items-center justify-center text-[13px] min-[1700px]:text-[15px] text-ink-faint">
                 No folders.
               </div>
             ) : (
@@ -99,21 +99,21 @@ export function PathWalkStage({ state }: PathWalkStageProps) {
           <section className="border border-line bg-panel p-2.5">
             <div className="flex items-center gap-2">
               <Hash className="h-3.5 w-3.5 text-ink-faint" />
-              <span className="text-[11px] font-medium text-ink">Variable</span>
+              <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Variable</span>
             </div>
             <div className="mt-1.5 font-mono text-3xl font-semibold tabular-nums text-signal">
               {state.variable}
             </div>
-            <div className="mt-1 flex justify-between text-[9px] text-ink-faint">
+            <div className="mt-1 flex justify-between text-[11px] min-[1700px]:text-[13px] text-ink-faint">
               <span>iteration {state.iteration}</span>
               <span>depth {depth}</span>
             </div>
           </section>
 
           <section className="flex min-h-[160px] flex-1 flex-col border border-line bg-panel p-2.5">
-            <div className="text-[11px] font-medium text-ink">Selection</div>
+            <div className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Selection</div>
             {detail ? (
-              <div className="mt-1.5 space-y-1 text-[10px] text-ink-soft">
+              <div className="mt-1.5 space-y-1 text-[12px] min-[1700px]:text-[14px] text-ink-soft">
                 <div className="flex items-center gap-1.5">
                   {detail.kind === 'dir' ? (
                     <Folder className="h-3 w-3 text-moss" />
@@ -125,12 +125,12 @@ export function PathWalkStage({ state }: PathWalkStageProps) {
                 <div>kind: {detail.kind}</div>
                 {detail.kind === 'file' && <div>value: {detail.value}</div>}
                 <div>children: {detail.children.length}</div>
-                <div className="border-t border-line pt-1 text-[9px] text-ink-faint">
+                <div className="border-t border-line pt-1 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
                   Click any folder or file to inspect it.
                 </div>
               </div>
             ) : (
-              <div className="mt-2 flex flex-1 items-center justify-center border border-dashed border-line text-[10px] text-ink-faint">
+              <div className="mt-2 flex flex-1 items-center justify-center border border-dashed border-line text-[12px] min-[1700px]:text-[14px] text-ink-faint">
                 Nothing selected.
               </div>
             )}

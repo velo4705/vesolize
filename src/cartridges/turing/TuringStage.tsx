@@ -27,7 +27,7 @@ export function TuringStage({ state }: TuringStageProps) {
           {state.lastAction ? `Last action: ${state.lastAction.label}` : 'Turing machine idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
@@ -36,8 +36,8 @@ export function TuringStage({ state }: TuringStageProps) {
       <section className="flex min-h-[210px] flex-1 flex-col border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <Network className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">State graph</span>
-          <span className="ml-auto text-[10px] text-ink-faint">
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">State graph</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             state {state.state}
           </span>
         </div>
@@ -66,7 +66,7 @@ export function TuringStage({ state }: TuringStageProps) {
 
         <div className="mt-2 min-h-0 flex-1 overflow-y-auto border-t border-line">
           {state.transitions.length === 0 ? (
-            <p className="py-2 text-[11px] text-ink-faint">No transitions loaded.</p>
+            <p className="py-2 text-[13px] min-[1700px]:text-[15px] text-ink-faint">No transitions loaded.</p>
           ) : (
             state.transitions.map((transition, index) => {
               const active = state.lastTransitionIndex === index;
@@ -74,7 +74,7 @@ export function TuringStage({ state }: TuringStageProps) {
                 <div
                   key={`${transition.from}-${transition.read}-${transition.to}-${index}`}
                   className={cn(
-                    'flex flex-wrap items-center gap-1.5 border-b border-line py-1 text-[10px] last:border-b-0',
+                    'flex flex-wrap items-center gap-1.5 border-b border-line py-1 text-[12px] min-[1700px]:text-[14px] last:border-b-0',
                     active ? 'bg-signal-soft text-signal' : 'text-ink-soft',
                   )}
                 >
@@ -95,7 +95,7 @@ export function TuringStage({ state }: TuringStageProps) {
                   </span>
                   <ArrowRight className="h-2.5 w-2.5" />
                   <span>{transition.to}</span>
-                  {active && <span className="ml-auto text-[9px]">active</span>}
+                  {active && <span className="ml-auto text-[11px] min-[1700px]:text-[13px]">active</span>}
                 </div>
               );
             })
@@ -116,7 +116,7 @@ export function TuringStage({ state }: TuringStageProps) {
 
         return (
           <section key={tapeIndex} className="border border-line bg-panel p-2.5">
-            <div className="flex items-center justify-between text-[10px] text-ink-soft">
+            <div className="flex items-center justify-between text-[12px] min-[1700px]:text-[14px] text-ink-soft">
               <span>{tapes.length > 1 ? `Symbolic tape ${tapeIndex + 1}` : 'Symbolic tape'}</span>
               <span className="text-ink-faint">
                 head {tapeView.head}, visited {tapeView.minVisited} to {tapeView.maxVisited}
@@ -131,7 +131,7 @@ export function TuringStage({ state }: TuringStageProps) {
                     style={{ transform: `translateX(${HALF_WINDOW * 100}%)` }}
                   >
                     <div className="flex flex-col items-center">
-                      <span className="text-[9px] leading-none text-signal">head</span>
+                      <span className="text-[11px] min-[1700px]:text-[13px] leading-none text-signal">head</span>
                       <span className="mt-1 h-2.5 w-px bg-signal" />
                       <span className="-mt-1 h-1.5 w-1.5 rotate-45 border-b border-r border-signal" />
                     </div>
@@ -192,7 +192,7 @@ export function TuringStage({ state }: TuringStageProps) {
               </div>
             </div>
 
-            <p className="mt-1 border-t border-line pt-1.5 text-[10px] leading-4 text-ink-faint">
+            <p className="mt-1 border-t border-line pt-1.5 text-[12px] min-[1700px]:text-[14px] leading-4 text-ink-faint">
               This tape extends in both directions. A missing symbol is the blank symbol `_`.
             </p>
           </section>

@@ -25,7 +25,7 @@ export function PathfindingStage({ state }: PathfindingStageProps) {
           {state.lastAction?.detail ?? 'Pathfinder idle'}
         </span>
         {state.found && (
-          <span className="ml-auto border border-moss px-1.5 py-0.5 text-[9px] text-moss">
+          <span className="ml-auto border border-moss px-1.5 py-0.5 text-[11px] min-[1700px]:text-[13px] text-moss">
             path cost {pathCost}
           </span>
         )}
@@ -39,8 +39,8 @@ export function PathfindingStage({ state }: PathfindingStageProps) {
           ['path', state.found ? `${state.path.length} cells` : 'pending'],
         ].map(([label, value]) => (
           <div key={label} className="bg-panel px-2.5 py-2">
-            <div className="text-[10px] text-ink-faint">{label}</div>
-            <div className="mt-0.5 truncate font-mono text-[12px] text-ink">{value}</div>
+            <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">{label}</div>
+            <div className="mt-0.5 truncate font-mono text-[12px] min-[1700px]:text-[14px] text-ink">{value}</div>
           </div>
         ))}
       </div>
@@ -48,8 +48,8 @@ export function PathfindingStage({ state }: PathfindingStageProps) {
       <section className="flex min-h-[260px] flex-1 flex-col border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <Route className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">Weighted grid</span>
-          <span className="ml-auto text-[10px] text-ink-faint">
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Weighted grid</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             {state.width} by {state.height}
           </span>
         </div>
@@ -115,7 +115,7 @@ export function PathfindingStage({ state }: PathfindingStageProps) {
             )}
           </div>
 
-          <div className="mt-1 min-h-8 border-t border-line pt-1 text-[10px] text-ink-soft">
+          <div className="mt-1 min-h-8 border-t border-line pt-1 text-[12px] min-[1700px]:text-[14px] text-ink-soft">
             {inspected && inspectedKey ? (
               <>
                 cell ({inspected[0]}, {inspected[1]}): terrain{' '}
@@ -138,13 +138,13 @@ export function PathfindingStage({ state }: PathfindingStageProps) {
       </section>
 
       <section className="border border-line bg-panel p-2.5">
-        <div className="flex items-center gap-2 text-[10px] text-ink-soft">
+        <div className="flex items-center gap-2 text-[12px] min-[1700px]:text-[14px] text-ink-soft">
           <span>Priority queue</span>
           <span className="ml-auto">{state.open.length} items</span>
         </div>
         <div className="mt-1 flex gap-1 overflow-x-auto pb-1">
           {state.open.length === 0 ? (
-            <span className="text-[10px] text-ink-faint">The open set is empty.</span>
+            <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">The open set is empty.</span>
           ) : (
             [...state.open]
               .sort((left, right) => left.f - right.f || left.y - right.y || left.x - right.x)

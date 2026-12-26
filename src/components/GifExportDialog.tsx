@@ -218,7 +218,7 @@ export function GifExportDialog({
       >
         <div className="flex items-center gap-2 border-b border-line px-3 py-2">
           <Film className="h-4 w-4 text-ink-faint" />
-          <span className="text-[12px] font-medium text-ink">Export animation</span>
+          <span className="text-[12px] min-[1700px]:text-[14px] font-medium text-ink">Export animation</span>
           <button
             ref={closeRef}
             type="button"
@@ -232,7 +232,7 @@ export function GifExportDialog({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-3">
-          <div className="text-[10px] text-ink-soft">Format</div>
+          <div className="text-[12px] min-[1700px]:text-[14px] text-ink-soft">Format</div>
           <div className="mt-1 grid grid-cols-2 gap-1">
             {[
               ['gif', 'Convert to GIF'],
@@ -245,7 +245,7 @@ export function GifExportDialog({
                 disabled={generating}
                 aria-pressed={format === value}
                 className={cn(
-                  'border px-1.5 py-2 text-[10px]',
+                  'border px-1.5 py-2 text-[12px] min-[1700px]:text-[14px]',
                   format === value
                     ? 'border-ink bg-board text-ink'
                     : 'border-line bg-paper text-ink-soft',
@@ -256,10 +256,10 @@ export function GifExportDialog({
             ))}
           </div>
 
-          <div className="mt-3 text-[10px] text-ink-soft">Media speed</div>
+          <div className="mt-3 text-[12px] min-[1700px]:text-[14px] text-ink-soft">Media speed</div>
           <div className="mt-1 flex items-center gap-2 border border-line bg-paper px-2 py-1.5">
             <Gauge className="h-3 w-3 shrink-0 text-ink-faint" />
-            <span className="w-9 shrink-0 font-mono text-[10px] text-ink-soft">
+            <span className="w-9 shrink-0 font-mono text-[12px] min-[1700px]:text-[14px] text-ink-soft">
               {mediaSpeedLabel}
             </span>
             <input
@@ -274,12 +274,12 @@ export function GifExportDialog({
               className="deck-range min-w-0 flex-1"
               style={rangeStyle(mediaSpeedPercent)}
             />
-            <span className="shrink-0 text-[10px] tabular-nums text-ink-soft">
+            <span className="shrink-0 text-[12px] min-[1700px]:text-[14px] tabular-nums text-ink-soft">
               {frameDelayMs}ms/step
             </span>
           </div>
 
-          <div className="mt-3 text-[10px] text-ink-soft">Layout</div>
+          <div className="mt-3 text-[12px] min-[1700px]:text-[14px] text-ink-soft">Layout</div>
           <div className="mt-1 grid grid-cols-2 gap-1">
             {[
               ['landscape', 'Landscape (16:9)'],
@@ -292,7 +292,7 @@ export function GifExportDialog({
                 disabled={generating}
                 aria-pressed={layout === value}
                 className={cn(
-                  'border px-1.5 py-1.5 text-[9px]',
+                  'border px-1.5 py-1.5 text-[11px] min-[1700px]:text-[13px]',
                   layout === value
                     ? 'border-ink bg-board text-ink'
                     : 'border-line bg-paper text-ink-soft',
@@ -303,7 +303,7 @@ export function GifExportDialog({
             ))}
           </div>
 
-          <div className="mt-3 border border-line bg-paper p-2 text-[10px] text-ink-soft">
+          <div className="mt-3 border border-line bg-paper p-2 text-[12px] min-[1700px]:text-[14px] text-ink-soft">
             {steps.length > frameLimit
               ? `${steps.length} steps will be sampled down to ${frameLimit} frames, keeping the first and last step.`
               : `${steps.length} step${steps.length === 1 ? '' : 's'} will be rendered.`}
@@ -316,8 +316,8 @@ export function GifExportDialog({
           {steps.length > 0 && (
             <div className="mt-3 border border-line bg-paper p-2">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] text-ink-soft">Preview</span>
-                <span className="ml-auto text-[10px] tabular-nums text-ink-soft">
+                <span className="text-[12px] min-[1700px]:text-[14px] text-ink-soft">Preview</span>
+                <span className="ml-auto text-[12px] min-[1700px]:text-[14px] tabular-nums text-ink-soft">
                   Step {previewIndex} / {Math.max(0, steps.length - 1)}
                 </span>
                 <button
@@ -349,14 +349,14 @@ export function GifExportDialog({
             type="button"
             onClick={generate}
             disabled={generating || steps.length === 0}
-            className="mt-3 w-full border border-signal bg-signal px-2 py-2 text-[11px] font-medium text-panel disabled:opacity-40"
+            className="mt-3 w-full border border-signal bg-signal px-2 py-2 text-[13px] min-[1700px]:text-[15px] font-medium text-panel disabled:opacity-40"
           >
             {generating ? 'Rendering animation…' : 'Generate animation'}
           </button>
 
           {(generating || progress.total > 0) && (
             <div className="mt-3">
-              <div className="flex justify-between text-[10px] text-ink-soft">
+              <div className="flex justify-between text-[12px] min-[1700px]:text-[14px] text-ink-soft">
                 <span>
                   {generating
                     ? `Rendering frame ${progress.done} / ${progress.total}…`
@@ -378,7 +378,7 @@ export function GifExportDialog({
           )}
 
           {error && (
-            <div className="mt-3 border border-signal bg-signal-soft px-2 py-1.5 text-[10px] text-signal">
+            <div className="mt-3 border border-signal bg-signal-soft px-2 py-1.5 text-[12px] min-[1700px]:text-[14px] text-signal">
               {error}
             </div>
           )}
@@ -387,7 +387,7 @@ export function GifExportDialog({
             <a
               href={mediaUrl}
               download={`vesolize-${slug}.${extension}`}
-              className="mt-3 flex items-center justify-center gap-1.5 border border-moss bg-moss/10 px-2 py-2 text-[11px] text-moss"
+              className="mt-3 flex items-center justify-center gap-1.5 border border-moss bg-moss/10 px-2 py-2 text-[13px] min-[1700px]:text-[15px] text-moss"
             >
               <Download className="h-3.5 w-3.5" /> Download .{extension}
             </a>

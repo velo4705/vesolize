@@ -98,20 +98,20 @@ export function PlaybackDock({
         )}
       >
         <div className="flex items-center gap-2">
-          <span className="text-[10px] text-ink-soft">Narrator</span>
-          {step.error && <span className="text-[10px] text-signal">halted</span>}
+          <span className="text-[clamp(12px,0.3vw+10px,15px)] font-medium text-ink-soft">Narrator</span>
+          {step.error && <span className="text-[clamp(12px,0.3vw+10px,15px)] text-signal">halted</span>}
           {!step.error && step.isHalted && (
-            <span className="text-[10px] text-moss">complete</span>
+            <span className="text-[clamp(12px,0.3vw+10px,15px)] text-moss">complete</span>
           )}
           <button
             type="button"
             onClick={() => setExplainOpen((open) => !open)}
             aria-expanded={explainOpen}
-            className="ml-auto flex items-center gap-1 border border-line bg-paper px-1.5 py-0.5 text-[9px] text-ink-soft hover:bg-board hover:text-ink"
+            className="ml-auto flex items-center gap-1 border border-line bg-paper px-3 py-1.5 text-[clamp(11px,0.3vw+9px,14px)] text-ink-soft hover:bg-board hover:text-ink"
           >
             Explain
             <ChevronDown
-              className={cn('h-3 w-3 transition-transform', explainOpen && 'rotate-180')}
+              className={cn('h-3.5 w-3.5 transition-transform', explainOpen && 'rotate-180')}
             />
           </button>
         </div>
@@ -119,7 +119,7 @@ export function PlaybackDock({
           role="status"
           aria-live="polite"
           className={cn(
-            'mt-0.5 min-h-10 text-[13px] leading-5',
+            'mt-1.5 min-h-[2.9em] text-[clamp(16px,0.5vw+11px,22px)] leading-[1.45]',
             step.error ? 'text-signal' : 'text-ink',
           )}
         >
@@ -136,12 +136,12 @@ export function PlaybackDock({
         )}
 
         {canExtend && onExtend && (
-          <div className="mt-2 flex flex-wrap items-center gap-2 border border-signal/40 bg-signal-soft/40 px-2 py-1.5 text-[10px] text-signal">
+          <div className="mt-2 flex flex-wrap items-center gap-2 border border-signal/40 bg-signal-soft/40 px-2.5 py-2 text-[clamp(12px,0.3vw+10px,15px)] text-signal">
             <span>The trace stopped at the step cap.</span>
             <button
               type="button"
               onClick={onExtend}
-              className="ml-auto border border-signal bg-panel px-1.5 py-0.5 text-[9px] text-signal hover:bg-signal hover:text-panel"
+              className="ml-auto border border-signal bg-panel px-2 py-1 text-[clamp(11px,0.3vw+9px,14px)] text-signal hover:bg-signal hover:text-panel"
             >
               Continue (+5,000 steps)
             </button>
@@ -204,14 +204,14 @@ export function PlaybackDock({
             onSpeedChange(values.find((value) => value > speed) ?? values[0]);
           }}
           aria-label="Cycle playback speed"
-          className="min-h-11 min-w-11 border border-line bg-paper px-2 font-mono text-[10px] text-ink-soft sm:hidden"
+          className="min-h-11 min-w-11 border border-line bg-paper px-2 font-mono text-[12px] min-[1700px]:text-[14px] text-ink-soft sm:hidden"
         >
           {speedLabel}
         </button>
 
         <div className="hidden min-w-40 items-center gap-2 sm:flex">
           <Gauge className="h-3 w-3 shrink-0 text-ink-faint" />
-          <span className="w-9 shrink-0 font-mono text-[10px] text-ink-soft">{speedLabel}</span>
+          <span className="w-10 shrink-0 font-mono text-[12px] min-[1700px]:text-[14px] text-ink-soft">{speedLabel}</span>
           <input
             type="range"
             min={0.5}
@@ -241,10 +241,10 @@ export function PlaybackDock({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="border border-line px-2 py-1 text-[10px] tabular-nums text-ink-soft">
+          <span className="border border-line px-2.5 py-1.5 text-[12px] min-[1700px]:text-[14px] tabular-nums text-ink-soft">
             Step {currentIndex} / {lastIndex}
           </span>
-          <span className="w-14 text-[10px] text-ink-faint">
+          <span className="w-16 text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             {isPlaying ? 'playing' : 'paused'}
           </span>
         </div>

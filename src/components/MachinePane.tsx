@@ -71,7 +71,7 @@ export function MachinePane({
             onClick={() => setView('machine')}
             aria-pressed={view === 'machine'}
             className={cn(
-              'flex items-center gap-1 border px-1.5 py-1 text-[10px] transition-colors',
+              'flex items-center gap-1 border px-1.5 py-1 text-[12px] min-[1700px]:text-[14px] transition-colors',
               view === 'machine'
                 ? 'border-ink bg-board text-ink'
                 : 'border-line bg-panel text-ink-soft hover:bg-board hover:text-ink',
@@ -85,7 +85,7 @@ export function MachinePane({
             onClick={() => setView('log')}
             aria-pressed={view === 'log'}
             className={cn(
-              'flex items-center gap-1 border px-1.5 py-1 text-[10px] transition-colors',
+              'flex items-center gap-1 border px-1.5 py-1 text-[12px] min-[1700px]:text-[14px] transition-colors',
               view === 'log'
                 ? 'border-ink bg-board text-ink'
                 : 'border-line bg-panel text-ink-soft hover:bg-board hover:text-ink',
@@ -96,7 +96,7 @@ export function MachinePane({
           </button>
         </div>
 
-        <span className="hidden border-l border-line pl-2 font-mono text-[10px] text-ink-soft sm:inline">
+        <span className="hidden border-l border-line pl-2 font-mono text-[12px] min-[1700px]:text-[14px] text-ink-soft sm:inline">
           {metadata.dsaConceptTag}
         </span>
 
@@ -106,13 +106,13 @@ export function MachinePane({
           aria-pressed={compact}
           aria-label={compact ? 'Show full stage details' : 'Show compact stage details'}
           title={compact ? 'Show full stage details' : 'Show compact stage details'}
-          className="ml-auto border border-line bg-panel px-1.5 py-1 text-[9px] text-ink-soft hover:bg-board hover:text-ink"
+          className="ml-auto border border-line bg-panel px-1.5 py-1 text-[11px] min-[1700px]:text-[13px] text-ink-soft hover:bg-board hover:text-ink"
         >
           {compact ? 'Full details' : 'Compact'}
         </button>
         <span
           className={cn(
-            'text-[10px]',
+            'text-[12px] min-[1700px]:text-[14px]',
             step.error ? 'text-signal' : step.isHalted ? 'text-moss' : 'text-ink-faint',
           )}
         >
@@ -121,7 +121,7 @@ export function MachinePane({
       </header>
 
       {showTokenStrip && (
-        <div className="border-b border-line bg-paper px-3 py-1.5 font-mono text-[10px] text-ink-soft md:hidden">
+        <div className="border-b border-line bg-paper px-3 py-1.5 font-mono text-[12px] min-[1700px]:text-[14px] text-ink-soft md:hidden">
           {(() => {
             const span = step.activeSpan;
             const from = span ? Math.max(0, Math.min(span.from, code.length)) : 0;

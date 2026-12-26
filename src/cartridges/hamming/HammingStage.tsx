@@ -35,7 +35,7 @@ export function HammingStage({ state }: HammingStageProps) {
         <span className="font-mono text-[10px] text-ink-soft">
           {state.lastAction?.detail ?? 'Hamming frame idle'}
         </span>
-        <span className="ml-auto text-[10px] text-ink-faint">
+        <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
           {state.command ?? 'no command'}
         </span>
       </div>
@@ -43,8 +43,8 @@ export function HammingStage({ state }: HammingStageProps) {
       <section className="border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <Binary className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">7-slot bit frame</span>
-          <span className="ml-auto text-[10px] text-ink-faint">
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">7-slot bit frame</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             {state.dataInput ? `data ${state.dataInput}` : 'positions 1 to 7'}
           </span>
         </div>
@@ -81,8 +81,8 @@ export function HammingStage({ state }: HammingStageProps) {
       <div className="grid min-h-0 flex-1 gap-2.5 md:grid-cols-[minmax(0,1fr)_250px]">
         <section className="flex min-h-[240px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium text-ink">Parity circles</span>
-            <span className="ml-auto text-[10px] text-ink-faint">P1, P2, P4</span>
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Parity circles</span>
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">P1, P2, P4</span>
           </div>
 
           <div className="mt-2 min-h-0 flex-1 border border-line bg-paper p-2">
@@ -141,16 +141,16 @@ export function HammingStage({ state }: HammingStageProps) {
 
         <div className="flex min-h-0 flex-col gap-2.5">
           <section className="border border-line bg-panel p-2.5">
-            <div className="text-[11px] font-medium text-ink">Parity checks</div>
+            <div className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Parity checks</div>
             <div className="mt-1.5 space-y-1">
               {state.checks.length === 0 ? (
-                <div className="text-[10px] text-ink-faint">No checks yet.</div>
+                <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">No checks yet.</div>
               ) : (
                 state.checks.map((check) => (
                   <div
                     key={check.name}
                     className={cn(
-                      'flex items-center gap-1 border px-1.5 py-1 text-[9px]',
+                      'flex items-center gap-1 border px-1.5 py-1 text-[11px] min-[1700px]:text-[13px]',
                       check.ok
                         ? 'border-moss text-moss'
                         : 'border-signal bg-signal-soft text-signal',
@@ -167,8 +167,8 @@ export function HammingStage({ state }: HammingStageProps) {
           </section>
 
           <section className="flex min-h-[130px] flex-1 flex-col border border-line bg-panel p-2.5">
-            <div className="text-[11px] font-medium text-ink">Decode result</div>
-            <div className="mt-1.5 space-y-1 text-[10px] text-ink-soft">
+            <div className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Decode result</div>
+            <div className="mt-1.5 space-y-1 text-[12px] min-[1700px]:text-[14px] text-ink-soft">
               <div className="flex justify-between border-b border-line pb-1">
                 <span>syndrome</span>
                 <span className="font-mono text-ink">{state.syndrome ?? '-'}</span>
@@ -184,7 +184,7 @@ export function HammingStage({ state }: HammingStageProps) {
                 <span className="font-mono text-signal">{state.decoded ?? '-'}</span>
               </div>
             </div>
-            <p className="mt-auto border-t border-line pt-1.5 text-[9px] leading-4 text-ink-faint">
+            <p className="mt-auto border-t border-line pt-1.5 text-[11px] min-[1700px]:text-[13px] leading-4 text-ink-faint">
               The syndrome is the binary address P4P2P1 of the corrupted position.
             </p>
           </section>

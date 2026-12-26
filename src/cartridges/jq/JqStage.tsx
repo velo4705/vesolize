@@ -19,38 +19,38 @@ function JsonTree({ value, tone = 'normal', depth = 0 }: { value: unknown; tone?
     tone === 'match' ? 'text-moss' : tone === 'dropped' ? 'text-signal line-through' : 'text-ink-soft';
 
   if (value === null || typeof value !== 'object') {
-    return <span className={cn('font-mono text-[11px]', toneClass)}>{primitiveText(value)}</span>;
+    return <span className={cn('font-mono text-[11px] min-[1700px]:text-[13px]', toneClass)}>{primitiveText(value)}</span>;
   }
 
   if (depth > 8) {
-    return <span className="font-mono text-[11px] text-ink-faint">…</span>;
+    return <span className="font-mono text-[11px] min-[1700px]:text-[13px] text-ink-faint">…</span>;
   }
 
   if (Array.isArray(value)) {
     return (
       <div className="border-l border-line pl-2">
-        <span className="font-mono text-[11px] text-ink-faint">[</span>
+        <span className="font-mono text-[11px] min-[1700px]:text-[13px] text-ink-faint">[</span>
         {value.map((item, index) => (
           <div key={index} className="flex min-w-0 items-start gap-1">
             <span className="shrink-0 font-mono text-[10px] text-ink-faint">{index}:</span>
             <JsonTree value={item} tone={tone} depth={depth + 1} />
           </div>
         ))}
-        <span className="font-mono text-[11px] text-ink-faint">]</span>
+        <span className="font-mono text-[11px] min-[1700px]:text-[13px] text-ink-faint">]</span>
       </div>
     );
   }
 
   return (
     <div className="border-l border-line pl-2">
-      <span className="font-mono text-[11px] text-ink-faint">{'{'}</span>
+      <span className="font-mono text-[11px] min-[1700px]:text-[13px] text-ink-faint">{'{'}</span>
       {Object.entries(value as Record<string, unknown>).map(([key, item]) => (
         <div key={key} className="flex min-w-0 items-start gap-1">
           <span className="shrink-0 font-mono text-[10px] text-ink">{key}:</span>
           <JsonTree value={item} tone={tone} depth={depth + 1} />
         </div>
       ))}
-      <span className="font-mono text-[11px] text-ink-faint">{'}'}</span>
+      <span className="font-mono text-[11px] min-[1700px]:text-[13px] text-ink-faint">{'}'}</span>
     </div>
   );
 }
@@ -78,12 +78,12 @@ function JsonPanel({
       )}
     >
       <div className="flex items-center gap-2 border-b border-line pb-1">
-        <span className="text-[11px] font-medium text-ink">{title}</span>
-        <span className="ml-auto text-[10px] text-ink-faint">{values.length}</span>
+        <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">{title}</span>
+        <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">{values.length}</span>
       </div>
       <div className="mt-1.5 min-h-0 flex-1 space-y-1.5 overflow-auto">
         {values.length === 0 ? (
-          <div className="flex h-full items-center justify-center text-[10px] text-ink-faint">
+          <div className="flex h-full items-center justify-center text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             {empty}
           </div>
         ) : (
@@ -106,12 +106,12 @@ export function JqStage({ state }: JqStageProps) {
           {state.lastAction ? `Last stage: ${state.lastAction.label}` : 'jq pipeline idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
         {state.halted && (
-          <span className="border border-moss/40 px-1.5 py-0.5 text-[9px] text-moss">
+          <span className="border border-moss/40 px-1.5 py-0.5 text-[11px] min-[1700px]:text-[13px] text-moss">
             complete
           </span>
         )}
@@ -135,11 +135,11 @@ export function JqStage({ state }: JqStageProps) {
               >
                 {stage.label}
               </span>
-              <span className="text-[9px] text-ink-faint">
+              <span className="text-[11px] min-[1700px]:text-[13px] text-ink-faint">
                 {stage.inputCount} to {stage.outputCount}
               </span>
               {index < state.stages.length - 1 && (
-                <span className="px-0.5 text-[10px] text-ink-faint">|</span>
+                <span className="px-0.5 text-[12px] min-[1700px]:text-[14px] text-ink-faint">|</span>
               )}
             </div>
           );
@@ -170,12 +170,12 @@ export function JqStage({ state }: JqStageProps) {
         />
         <section className="flex min-h-[72px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2 border-b border-line pb-1">
-            <span className="text-[11px] font-medium text-ink">Results</span>
-            <span className="ml-auto text-[10px] text-ink-faint">{state.results.length}</span>
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Results</span>
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">{state.results.length}</span>
           </div>
           <div className="mt-1.5 min-h-0 flex-1 overflow-auto">
             {state.results.length === 0 ? (
-              <div className="flex h-full items-center justify-center text-[10px] text-ink-faint">
+              <div className="flex h-full items-center justify-center text-[12px] min-[1700px]:text-[14px] text-ink-faint">
                 No values survived the pipeline.
               </div>
             ) : (

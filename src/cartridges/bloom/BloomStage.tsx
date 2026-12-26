@@ -54,7 +54,7 @@ export function BloomStage({ state }: BloomStageProps) {
           {state.lastAction?.label ?? 'Bloom filter idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
@@ -63,14 +63,14 @@ export function BloomStage({ state }: BloomStageProps) {
 
       <section className="flex flex-wrap items-center gap-2 border border-line bg-panel px-2.5 py-2">
         <Fingerprint className="h-3.5 w-3.5 text-ink-faint" />
-        <span className="text-[10px] text-ink-faint">key</span>
-        <span className="font-mono text-[13px] text-ink">{state.key ?? 'none'}</span>
+        <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">key</span>
+        <span className="font-mono text-[13px] min-[1700px]:text-[15px] text-ink">{state.key ?? 'none'}</span>
         {state.command && (
           <span className="border border-line px-1.5 py-0.5 font-mono text-[9px] text-ink-soft">
             {state.command}
           </span>
         )}
-        <span className={cn('ml-auto border px-1.5 py-0.5 text-[9px]', result.className)}>
+        <span className={cn('ml-auto border px-1.5 py-0.5 text-[11px] min-[1700px]:text-[13px]', result.className)}>
           {result.text}
         </span>
       </section>
@@ -81,8 +81,8 @@ export function BloomStage({ state }: BloomStageProps) {
 
       <section className="border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-medium text-ink">Hash calculators</span>
-          <span className="ml-auto text-[10px] text-ink-faint">index mod 16</span>
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Hash calculators</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">index mod 16</span>
         </div>
 
         <div className="mt-1.5 grid grid-cols-3 gap-1.5">
@@ -96,7 +96,7 @@ export function BloomStage({ state }: BloomStageProps) {
                   hash ? statusClass(hash.status, hash.bit) : 'border-line bg-paper text-ink-faint',
                 )}
               >
-                <span className="text-[9px]">{name}</span>
+                <span className="text-[11px] min-[1700px]:text-[13px]">{name}</span>
                 <span className="font-mono text-lg font-semibold">{hash?.index ?? '-'}</span>
                 <span className="text-[8px]">
                   bit {hash?.bit ?? '-'} {hash ? `(${hash.status})` : ''}
@@ -114,8 +114,8 @@ export function BloomStage({ state }: BloomStageProps) {
       <section className="flex min-h-[190px] flex-1 flex-col border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <Binary className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">16-bit array</span>
-          <span className="ml-auto text-[10px] text-ink-faint">
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">16-bit array</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             {Math.round(state.fillRatio * 100)}% full
           </span>
         </div>
@@ -137,7 +137,7 @@ export function BloomStage({ state }: BloomStageProps) {
           ))}
         </div>
 
-        <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[9px] text-ink-faint">
+        <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
           <span className="text-moss">emerald: match</span>
           <span className="text-ochre">amber: false-positive collision</span>
           <span className="text-signal">red: missing bit</span>
@@ -146,7 +146,7 @@ export function BloomStage({ state }: BloomStageProps) {
       </section>
 
       <section className="border border-line bg-panel px-2.5 py-2">
-        <div className="flex items-center justify-between text-[10px] text-ink-soft">
+        <div className="flex items-center justify-between text-[12px] min-[1700px]:text-[14px] text-ink-soft">
           <span>Fill ratio</span>
           <span>{Math.round(state.fillRatio * 100)}%</span>
         </div>

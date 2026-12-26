@@ -34,7 +34,7 @@ export function HashRingStage({ state }: HashRingStageProps) {
         <span className="font-mono text-[10px] text-ink-soft">
           {state.lastAction?.detail ?? 'Hash ring idle'}
         </span>
-        <span className="ml-auto text-[10px] text-ink-faint">
+        <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
           {state.migrations.length} migrated
         </span>
       </div>
@@ -42,8 +42,8 @@ export function HashRingStage({ state }: HashRingStageProps) {
       <section className="flex min-h-[300px] flex-1 flex-col border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <Network className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">360° hash ring</span>
-          <span className="ml-auto text-[10px] text-ink-faint">
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">360° hash ring</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             {state.servers.length} servers, {state.keys.length} keys
           </span>
         </div>
@@ -137,7 +137,7 @@ export function HashRingStage({ state }: HashRingStageProps) {
           </svg>
         </div>
 
-        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[9px] text-ink-faint">
+        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
           <span className="text-moss">server hub</span>
           <span className="text-blueprint">key dot</span>
           <span className="text-ochre">migrated key</span>
@@ -151,17 +151,17 @@ export function HashRingStage({ state }: HashRingStageProps) {
       </section>
 
       <section className="border border-line bg-panel p-2.5">
-        <div className="flex items-center justify-between text-[10px] text-ink-soft">
+        <div className="flex items-center justify-between text-[12px] min-[1700px]:text-[14px] text-ink-soft">
           <span>Load distribution</span>
           <span>{state.keys.length} keys total</span>
         </div>
         <div className="mt-1.5 space-y-1">
           {state.servers.length === 0 ? (
-            <span className="text-[10px] text-ink-faint">No servers on the ring.</span>
+            <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">No servers on the ring.</span>
           ) : (
             state.servers.map((server) => (
               <div key={server.name} className="flex items-center gap-2">
-                <span className="w-24 shrink-0 truncate text-[9px] text-ink-soft">
+                <span className="w-24 shrink-0 truncate text-[11px] min-[1700px]:text-[13px] text-ink-soft">
                   {server.name}
                 </span>
                 <div className="h-2 flex-1 overflow-hidden bg-line">

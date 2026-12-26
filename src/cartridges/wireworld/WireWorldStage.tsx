@@ -15,11 +15,11 @@ export function WireWorldStage({ state }: WireWorldStageProps) {
           {state.lastAction?.label ?? 'WireWorld idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
-        <span className="text-[10px] text-ink-faint">{state.width} by {state.height}</span>
+        <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">{state.width} by {state.height}</span>
       </div>
 
       <div className="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-4">
@@ -30,8 +30,8 @@ export function WireWorldStage({ state }: WireWorldStageProps) {
           ['copper', `${state.copper}`],
         ].map(([label, value]) => (
           <div key={label} className="bg-panel px-2.5 py-2">
-            <div className="text-[10px] text-ink-faint">{label}</div>
-            <div className="mt-0.5 font-mono text-[12px] text-ink">{value}</div>
+            <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">{label}</div>
+            <div className="mt-0.5 font-mono text-[12px] min-[1700px]:text-[14px] text-ink">{value}</div>
           </div>
         ))}
       </div>
@@ -39,8 +39,8 @@ export function WireWorldStage({ state }: WireWorldStageProps) {
       <section className="flex min-h-[260px] flex-1 flex-col border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <Cpu className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">PCB circuit grid</span>
-          <span className="ml-auto text-[10px] text-ink-faint">8-neighbor update</span>
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">PCB circuit grid</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">8-neighbor update</span>
         </div>
 
         <div className="mt-2 min-h-0 flex-1 overflow-hidden border border-line bg-console p-1">
@@ -72,7 +72,7 @@ export function WireWorldStage({ state }: WireWorldStageProps) {
           </div>
         </div>
 
-        <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[9px] text-ink-faint">
+        <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
           <span className="flex items-center gap-1">
             <span className="h-2.5 w-2.5 bg-blueprint" /> electron head
           </span>

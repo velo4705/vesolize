@@ -25,7 +25,7 @@ function VariableChips({
   return (
     <div className="mt-1.5 space-y-1">
       {items.length === 0 ? (
-        <div className="text-[9px] text-ink-faint">No values yet.</div>
+        <div className="text-[11px] min-[1700px]:text-[13px] text-ink-faint">No values yet.</div>
       ) : (
         items.map((variable) => (
           <div
@@ -74,7 +74,7 @@ export function CryptoStage({ state }: CryptoStageProps) {
         <span className="font-mono text-[10px] text-ink-soft">
           {state.lastAction?.detail ?? 'Crypto machine idle'}
         </span>
-        <span className="ml-auto text-[10px] text-ink-faint">
+        <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
           {state.algorithm === 'rsa' ? 'RSA' : 'Diffie-Hellman'}
         </span>
       </div>
@@ -83,8 +83,8 @@ export function CryptoStage({ state }: CryptoStageProps) {
         <section className="flex min-h-[180px] min-w-0 flex-col border border-signal bg-signal-soft/25 p-2.5">
           <div className="flex items-center gap-2 border-b border-line pb-1">
             <KeyRound className="h-3.5 w-3.5 text-signal" />
-            <span className="text-[11px] font-medium text-signal">Alice</span>
-            <span className="ml-auto text-[9px] text-ink-faint">sender</span>
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-signal">Alice</span>
+            <span className="ml-auto text-[11px] min-[1700px]:text-[13px] text-ink-faint">sender</span>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             <VariableChips state={state} owner="alice" />
@@ -93,7 +93,7 @@ export function CryptoStage({ state }: CryptoStageProps) {
 
         <section className="relative flex min-h-[120px] flex-col items-center border border-ochre bg-ochre/5 p-2">
           <div className="absolute bottom-2 left-1/2 top-2 w-px bg-line" />
-          <div className="relative z-10 flex items-center gap-1 text-[9px] text-ochre">
+          <div className="relative z-10 flex items-center gap-1 text-[11px] min-[1700px]:text-[13px] text-ochre">
             <ArrowLeftRight className="h-3 w-3" />
             public wire
           </div>
@@ -109,7 +109,7 @@ export function CryptoStage({ state }: CryptoStageProps) {
                   key={`${packet.label}-${index}`}
                   className="animate-cell-pop w-full border border-ochre bg-panel px-1 py-1 text-center text-ochre"
                 >
-                  <div className="flex items-center justify-center gap-1 text-[9px]">
+                  <div className="flex items-center justify-center gap-1 text-[11px] min-[1700px]:text-[13px]">
                     <span>{packet.from === 'alice' ? '→' : '←'}</span>
                     {packet.encrypted && <Lock className="h-2.5 w-2.5" />}
                     <span>{packet.label}</span>
@@ -138,8 +138,8 @@ export function CryptoStage({ state }: CryptoStageProps) {
         <section className="flex min-h-[180px] min-w-0 flex-col border border-blueprint bg-blueprint/5 p-2.5">
           <div className="flex items-center gap-2 border-b border-line pb-1">
             <KeyRound className="h-3.5 w-3.5 text-blueprint" />
-            <span className="text-[11px] font-medium text-blueprint">Bob</span>
-            <span className="ml-auto text-[9px] text-ink-faint">receiver</span>
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-blueprint">Bob</span>
+            <span className="ml-auto text-[11px] min-[1700px]:text-[13px] text-ink-faint">receiver</span>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             <VariableChips state={state} owner="bob" />
@@ -149,7 +149,7 @@ export function CryptoStage({ state }: CryptoStageProps) {
 
       {shared.length > 0 && (
         <div className="flex flex-wrap items-center gap-1 border border-moss bg-moss/10 px-2 py-1">
-          <span className="text-[9px] text-moss">shared</span>
+          <span className="text-[11px] min-[1700px]:text-[13px] text-moss">shared</span>
           {shared.map((variable) => (
             <span
               key={variable.name}
@@ -217,14 +217,14 @@ export function CryptoStage({ state }: CryptoStageProps) {
                 {modulus ?? '-'}
               </text>
             </svg>
-            <div className="text-[9px] text-ink-faint">
+            <div className="text-[11px] min-[1700px]:text-[13px] text-ink-faint">
               result {result ?? '-'}
             </div>
           </div>
 
           <div className="min-w-0">
-            <div className="text-[10px] text-ink-faint">Modular math</div>
-            <div className="mt-1 break-words border border-line bg-paper px-2 py-1.5 font-mono text-[11px] text-ink">
+            <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">Modular math</div>
+            <div className="mt-1 break-words border border-line bg-paper px-2 py-1.5 font-mono text-[11px] min-[1700px]:text-[13px] text-ink">
               {state.activeExpression ?? 'No operation yet.'}
             </div>
             <div className="mt-1.5 flex flex-wrap gap-1">
@@ -237,7 +237,7 @@ export function CryptoStage({ state }: CryptoStageProps) {
                 </span>
               ))}
             </div>
-            <p className="mt-1.5 text-[9px] leading-4 text-ink-faint">
+            <p className="mt-1.5 text-[11px] min-[1700px]:text-[13px] leading-4 text-ink-faint">
               The clock shows where the result lands modulo the current prime or
               modulus. The wire is public; the secrets and shared result sit on the
               endpoint cards.

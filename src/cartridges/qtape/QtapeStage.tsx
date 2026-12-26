@@ -17,7 +17,7 @@ export function QtapeStage({ state }: QtapeStageProps) {
         <span className="font-mono text-[10px] text-ink-soft">
           {state.lastAction?.detail ?? 'Quantum tape idle'}
         </span>
-        <span className="ml-auto text-[10px] text-ink-faint">pointer {state.pointer}</span>
+        <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">pointer {state.pointer}</span>
       </div>
 
       <div className="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-4">
@@ -28,8 +28,8 @@ export function QtapeStage({ state }: QtapeStageProps) {
           ['last measure', state.lastMeasurement === null ? '-' : `${state.lastMeasurement}`],
         ].map(([label, value]) => (
           <div key={label} className="bg-panel px-2.5 py-2">
-            <div className="text-[10px] text-ink-faint">{label}</div>
-            <div className="mt-0.5 font-mono text-[12px] text-ink">{value}</div>
+            <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">{label}</div>
+            <div className="mt-0.5 font-mono text-[12px] min-[1700px]:text-[14px] text-ink">{value}</div>
           </div>
         ))}
       </div>
@@ -37,8 +37,8 @@ export function QtapeStage({ state }: QtapeStageProps) {
       <section className="flex min-h-[250px] flex-1 flex-col border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <Atom className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">Quantum tape</span>
-          <span className="ml-auto text-[10px] text-ink-faint">|0⟩ + |1⟩</span>
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Quantum tape</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">|0⟩ + |1⟩</span>
         </div>
 
         <div className="mt-2 flex min-h-0 flex-1 gap-1">
@@ -99,15 +99,15 @@ export function QtapeStage({ state }: QtapeStageProps) {
 
       <div className="grid gap-2.5 md:grid-cols-2">
         <section className="border border-line bg-panel p-2.5">
-          <div className="text-[11px] font-medium text-ink">Entanglement groups</div>
+          <div className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Entanglement groups</div>
           <div className="mt-1 flex flex-wrap gap-1">
             {state.groups.length === 0 ? (
-              <span className="text-[10px] text-ink-faint">No entangled groups.</span>
+              <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">No entangled groups.</span>
             ) : (
               state.groups.map((group) => (
                 <span
                   key={group.id}
-                  className="border border-moss bg-moss/10 px-1.5 py-0.5 text-[9px] text-moss"
+                  className="border border-moss bg-moss/10 px-1.5 py-0.5 text-[11px] min-[1700px]:text-[13px] text-moss"
                 >
                   G{group.id}: {group.cells.map((cell) => `#${cell}`).join(' to ')}
                 </span>
@@ -117,8 +117,8 @@ export function QtapeStage({ state }: QtapeStageProps) {
         </section>
 
         <section className="border border-line bg-panel p-2.5">
-          <div className="text-[11px] font-medium text-ink">Gates</div>
-          <div className="mt-1 flex flex-wrap gap-1 text-[9px] text-ink-soft">
+          <div className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Gates</div>
+          <div className="mt-1 flex flex-wrap gap-1 text-[11px] min-[1700px]:text-[13px] text-ink-soft">
             {[
               ['> <', 'move'],
               ['X', 'flip'],

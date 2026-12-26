@@ -46,7 +46,7 @@ export function ShortcutsPopover({ open, onClose }: ShortcutsPopoverProps) {
         className="animate-menu-in absolute right-3 top-20 flex max-h-[80vh] w-[min(92vw,20rem)] flex-col border border-line bg-panel shadow-[var(--shadow-popover)] sm:right-5"
       >
         <div className="flex items-center gap-2 border-b border-line px-3 py-2">
-          <span className="text-[12px] font-medium text-ink">Keyboard shortcuts</span>
+          <span className="text-[12px] min-[1700px]:text-[14px] font-medium text-ink">Keyboard shortcuts</span>
           <button
             ref={closeRef}
             type="button"
@@ -60,15 +60,15 @@ export function ShortcutsPopover({ open, onClose }: ShortcutsPopoverProps) {
         <div className="min-h-0 flex-1 overflow-y-auto p-3">
           <div className="space-y-1.5">
             {SHORTCUTS.map(([key, action]) => (
-              <div key={key} className="flex items-center gap-2 text-[11px] text-ink-soft">
-                <kbd className="min-w-14 border border-line bg-paper px-1.5 py-0.5 text-center font-mono text-[10px] text-ink">
+              <div key={key} className="flex items-center gap-2 text-[13px] min-[1700px]:text-[15px] text-ink-soft">
+                <kbd className="min-w-14 border border-line bg-paper px-1.5 py-0.5 text-center font-mono text-[12px] min-[1700px]:text-[14px] text-ink">
                   {key}
                 </kbd>
                 <span>{action}</span>
               </div>
             ))}
           </div>
-          <p className="mt-3 border-t border-line pt-2 text-[10px] leading-4 text-ink-faint">
+          <p className="mt-3 border-t border-line pt-2 text-[12px] min-[1700px]:text-[14px] leading-4 text-ink-faint">
             Shortcuts are ignored while typing in an editor or when a menu or dialog owns focus.
           </p>
         </div>

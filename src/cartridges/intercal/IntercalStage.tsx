@@ -30,7 +30,7 @@ function BitRow({
 
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <span className="w-10 shrink-0 text-[10px] text-ink-faint">{label}</span>
+      <span className="w-10 shrink-0 text-[12px] min-[1700px]:text-[14px] text-ink-faint">{label}</span>
       <div className="flex min-w-0 flex-1 gap-px">
         {bits.map((bit, index) => {
           const color = resultColors?.[index];
@@ -73,7 +73,7 @@ export function IntercalStage({ state, output }: IntercalStageProps) {
           {state.lastAction?.label ?? 'INTERCAL machine idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
@@ -82,10 +82,10 @@ export function IntercalStage({ state, output }: IntercalStageProps) {
       <section className="border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <Scale className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">Politeness gauge</span>
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Politeness gauge</span>
           <span
             className={cn(
-              'ml-auto text-[10px]',
+              'ml-auto text-[12px] min-[1700px]:text-[14px]',
               state.politeness.valid ? 'text-moss' : 'text-signal',
             )}
           >
@@ -103,12 +103,12 @@ export function IntercalStage({ state, output }: IntercalStageProps) {
             style={{ left: `${politenessPercent}%` }}
           />
         </div>
-        <div className="mt-1 flex justify-between text-[9px] text-ink-faint">
+        <div className="mt-1 flex justify-between text-[11px] min-[1700px]:text-[13px] text-ink-faint">
           <span>0% too rude</span>
           <span className="text-moss">20% to 33% safe</span>
           <span>100% too polite</span>
         </div>
-        <div className="mt-1 text-[10px] text-ink-soft">
+        <div className="mt-1 text-[12px] min-[1700px]:text-[14px] text-ink-soft">
           {state.politeness.please} of {state.politeness.total} statements say PLEASE.
         </div>
       </section>
@@ -117,8 +117,8 @@ export function IntercalStage({ state, output }: IntercalStageProps) {
         <section className="flex min-h-[220px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2">
             <Binary className="h-3.5 w-3.5 text-ink-faint" />
-            <span className="text-[11px] font-medium text-ink">Bit weaving</span>
-            <span className="ml-auto text-[10px] text-ink-faint">
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Bit weaving</span>
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
               {bitwise ? bitwise.kind : 'waiting'}
             </span>
           </div>
@@ -160,7 +160,7 @@ export function IntercalStage({ state, output }: IntercalStageProps) {
               </div>
             </div>
           ) : (
-            <div className="mt-2 flex flex-1 items-center justify-center border border-dashed border-line px-4 text-center text-[11px] text-ink-faint">
+            <div className="mt-2 flex flex-1 items-center justify-center border border-dashed border-line px-4 text-center text-[13px] min-[1700px]:text-[15px] text-ink-faint">
               Run an assignment with $ (mingle) or ~ (select) to weave bits here.
             </div>
           )}
@@ -168,12 +168,12 @@ export function IntercalStage({ state, output }: IntercalStageProps) {
 
         <div className="flex min-h-0 flex-col gap-2.5">
           <section className="border border-line bg-panel p-2.5">
-            <div className="text-[11px] font-medium text-ink">16-bit variables</div>
+            <div className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">16-bit variables</div>
             <div className="mt-1.5 max-h-32 space-y-1 overflow-y-auto">
               {state.variables.map((variable) => (
                 <div
                   key={variable.name}
-                  className="flex items-baseline gap-2 border-b border-line pb-1 text-[10px] last:border-b-0"
+                  className="flex items-baseline gap-2 border-b border-line pb-1 text-[12px] min-[1700px]:text-[14px] last:border-b-0"
                 >
                   <span className="w-8 text-ink-soft">{variable.name}</span>
                   <span className="font-mono text-ink">{variable.value}</span>
@@ -188,9 +188,9 @@ export function IntercalStage({ state, output }: IntercalStageProps) {
           <section className="flex min-h-[120px] flex-1 flex-col border border-line bg-console p-2.5">
             <div className="flex items-center gap-2 border-b border-console-text/15 pb-1.5">
               <Terminal className="h-3 w-3 text-console-text/55" />
-              <span className="text-[10px] text-console-text/65">Roman numeral console</span>
+              <span className="text-[12px] min-[1700px]:text-[14px] text-console-text/65">Roman numeral console</span>
             </div>
-            <div className="mt-1.5 min-h-0 flex-1 overflow-y-auto text-[12px] leading-5 text-console-text">
+            <div className="mt-1.5 min-h-0 flex-1 overflow-y-auto text-[12px] min-[1700px]:text-[14px] leading-5 text-console-text">
               {output ? (
                 <pre className="whitespace-pre-wrap break-words">{output}</pre>
               ) : (

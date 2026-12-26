@@ -126,8 +126,8 @@ export function ControllerPane({
     >
       <header className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
         <Code2 className="h-3.5 w-3.5 text-ink-soft" />
-        <span className="text-[13px] font-medium text-ink">Code Editor</span>
-        <span className="border-l border-line pl-2 font-mono text-[10px] text-ink-soft">
+        <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Code Editor</span>
+        <span className="border-l border-line pl-2 font-mono text-[12px] min-[1700px]:text-[14px] text-ink-soft">
           {metadata.name}
         </span>
         {!metadata.hasCustomEditor && (
@@ -138,24 +138,24 @@ export function ControllerPane({
               disabled={fontSize <= 13}
               aria-label="Decrease editor font size"
               title="Decrease editor font size"
-              className="h-8 min-w-8 border border-line bg-panel px-1 text-[10px] text-ink-soft hover:bg-board hover:text-ink disabled:opacity-30"
+              className="h-8 min-w-8 border border-line bg-panel px-1 text-[12px] min-[1700px]:text-[14px] text-ink-soft hover:bg-board hover:text-ink disabled:opacity-30"
             >
               A-
             </button>
-            <span className="w-5 text-center font-mono text-[9px] text-ink-faint">{fontSize}</span>
+            <span className="w-5 text-center font-mono text-[11px] min-[1700px]:text-[13px] text-ink-faint">{fontSize}</span>
             <button
               type="button"
               onClick={() => setFontSize((size) => Math.min(22, size + 1))}
               disabled={fontSize >= 22}
               aria-label="Increase editor font size"
               title="Increase editor font size"
-              className="h-8 min-w-8 border border-line bg-panel px-1 text-[10px] text-ink-soft hover:bg-board hover:text-ink disabled:opacity-30"
+              className="h-8 min-w-8 border border-line bg-panel px-1 text-[12px] min-[1700px]:text-[14px] text-ink-soft hover:bg-board hover:text-ink disabled:opacity-30"
             >
               A+
             </button>
           </div>
         )}
-        <span className="ml-auto font-mono text-[10px] text-ink-faint">
+        <span className="ml-auto font-mono text-[12px] min-[1700px]:text-[14px] text-ink-faint">
           {metadata.hasCustomEditor
             ? 'canvas'
             : `${lineCount} ${lineCount === 1 ? 'line' : 'lines'}`}
@@ -167,11 +167,11 @@ export function ControllerPane({
           <button
             type="button"
             onClick={() => setInputOpen((open) => !open)}
-            className="flex w-full items-center gap-2 whitespace-nowrap px-3 py-1.5 text-left text-[11px] text-ink-soft transition-colors hover:bg-board hover:text-ink"
+            className="flex w-full items-center gap-2 whitespace-nowrap px-3 py-1.5 text-left text-[13px] min-[1700px]:text-[15px] text-ink-soft transition-colors hover:bg-board hover:text-ink"
           >
             <Terminal className="h-3.5 w-3.5" />
             <span className="whitespace-nowrap">{metadata.inputLabel ?? 'Program input'}</span>
-            <span className="text-[10px] text-ink-faint">{stdin.length} chars</span>
+            <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">{stdin.length} chars</span>
             <ChevronDown
               className={cn(
                 'ml-auto h-3.5 w-3.5 transition-transform',
@@ -189,7 +189,7 @@ export function ControllerPane({
                 placeholder={metadata.inputPlaceholder ?? 'Type characters for the program to read...'}
                 className="w-full resize-y rounded-[3px] border border-line bg-paper px-2.5 py-2 font-mono text-xs text-ink placeholder:text-ink-faint focus:border-signal focus:outline-none"
               />
-              <p className="mt-1 text-[10px] text-ink-faint">
+              <p className="mt-1 text-[12px] min-[1700px]:text-[14px] text-ink-faint">
                 {metadata.inputHint ?? 'The program reads from this buffer when it asks for input.'}
               </p>
             </div>
@@ -251,7 +251,7 @@ export function ControllerPane({
         )}
       </div>
 
-      <footer className="flex shrink-0 items-center gap-2 border-t border-line bg-panel px-3 py-1.5 text-[10px] text-ink-faint">
+      <footer className="flex shrink-0 items-center gap-2 border-t border-line bg-panel px-3 py-1.5 text-[12px] min-[1700px]:text-[14px] text-ink-faint">
         <span>Trace runs live. Click a line number for a breakpoint.</span>
         <span className="ml-auto">{getCategoryLabel(metadata.category)}</span>
       </footer>

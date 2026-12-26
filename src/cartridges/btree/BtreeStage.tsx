@@ -54,7 +54,7 @@ export function BtreeStage({ state }: BtreeStageProps) {
           </div>
           <div className="mt-0.5 flex justify-center gap-px">
             {node.keys.length === 0 ? (
-              <span className="text-[9px] text-ink-faint">empty</span>
+              <span className="text-[11px] min-[1700px]:text-[13px] text-ink-faint">empty</span>
             ) : (
               node.keys.map((key, index) => (
                 <span
@@ -104,14 +104,14 @@ export function BtreeStage({ state }: BtreeStageProps) {
           {state.lastAction?.label ?? 'B+ tree idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
         {state.found !== null && (
           <span
             className={cn(
-              'border px-1.5 py-0.5 text-[9px]',
+              'border px-1.5 py-0.5 text-[11px] min-[1700px]:text-[13px]',
               state.found ? 'border-moss text-moss' : 'border-signal text-signal',
             )}
           >
@@ -128,8 +128,8 @@ export function BtreeStage({ state }: BtreeStageProps) {
           ['phase', state.phase],
         ].map(([label, value]) => (
           <div key={label} className="bg-panel px-2.5 py-2">
-            <div className="text-[10px] text-ink-faint">{label}</div>
-            <div className="mt-0.5 truncate font-mono text-[12px] text-ink">{value}</div>
+            <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">{label}</div>
+            <div className="mt-0.5 truncate font-mono text-[12px] min-[1700px]:text-[14px] text-ink">{value}</div>
           </div>
         ))}
       </div>
@@ -137,15 +137,15 @@ export function BtreeStage({ state }: BtreeStageProps) {
       <section className="flex min-h-[240px] flex-1 flex-col border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <GitBranch className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">B+ tree diagram</span>
-          <span className="ml-auto text-[10px] text-ink-faint">order 4, max 3 keys</span>
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">B+ tree diagram</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">order 4, max 3 keys</span>
         </div>
 
         <div className="mt-2 min-h-0 flex-1 overflow-auto border border-line bg-paper p-4">
           {state.root ? (
             <div className="flex min-w-max justify-center">{renderNode(state.root)}</div>
           ) : (
-            <div className="flex h-full min-h-[120px] items-center justify-center text-[11px] text-ink-faint">
+            <div className="flex h-full min-h-[120px] items-center justify-center text-[13px] min-[1700px]:text-[15px] text-ink-faint">
               The tree is empty.
             </div>
           )}
@@ -154,15 +154,15 @@ export function BtreeStage({ state }: BtreeStageProps) {
 
       <section className="border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-medium text-ink">Leaf chain</span>
-          <span className="ml-auto text-[10px] text-ink-faint">
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Leaf chain</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             range scan order
           </span>
         </div>
 
         <div className="mt-1.5 flex items-stretch gap-1 overflow-x-auto pb-1">
           {leaves.length === 0 ? (
-            <span className="text-[10px] text-ink-faint">No leaves.</span>
+            <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">No leaves.</span>
           ) : (
             leaves.map((leaf) => (
               <div key={leaf.id} className="flex shrink-0 items-center gap-1">
@@ -177,7 +177,7 @@ export function BtreeStage({ state }: BtreeStageProps) {
                   <div className="text-[7px] text-ink-faint">{leaf.id}</div>
                   {leaf.keys.join(', ') || 'empty'}
                 </div>
-                <span className="text-[10px] text-ink-faint">→</span>
+                <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">→</span>
               </div>
             ))
           )}

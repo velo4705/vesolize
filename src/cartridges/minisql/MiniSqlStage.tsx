@@ -62,8 +62,8 @@ export function MiniSqlStage({ state }: MiniSqlStageProps) {
             >
               <div className="flex items-center gap-2">
                 <Database className={cn('h-3 w-3', active ? 'text-signal' : 'text-ink-faint')} />
-                <span className="text-[11px] font-medium text-ink">{item.name}</span>
-                <span className="ml-auto text-[10px] text-ink-faint">
+                <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">{item.name}</span>
+                <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
                   {item.rows.length} rows
                 </span>
               </div>
@@ -98,20 +98,20 @@ export function MiniSqlStage({ state }: MiniSqlStageProps) {
           );
         })}
         {state.limit !== null && (
-          <span className="ml-auto text-[9px] text-ink-faint">limit {state.limit}</span>
+          <span className="ml-auto text-[11px] min-[1700px]:text-[13px] text-ink-faint">limit {state.limit}</span>
         )}
       </div>
 
       <section className="flex min-h-[220px] flex-1 flex-col border border-line bg-panel">
         <div className="flex items-center gap-2 border-b border-line px-2.5 py-1.5">
-          <span className="text-[11px] font-medium text-ink">Working table</span>
-          <span className="ml-auto text-[10px] text-ink-faint">
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Working table</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             {table?.name ?? state.activeTable}, {state.rows.length} visible
           </span>
         </div>
 
         <div className="min-h-0 flex-1 overflow-auto">
-          <table className="w-full border-collapse text-left text-[11px]">
+          <table className="w-full border-collapse text-left text-[13px] min-[1700px]:text-[15px]">
             <thead className="sticky top-0 z-10 bg-panel">
               <tr>
                 {state.allColumns.map((column) => {

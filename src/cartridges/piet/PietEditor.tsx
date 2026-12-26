@@ -64,8 +64,8 @@ export function PietEditor({ code, onChange }: CustomEditorProps) {
   return (
     <div className="h-full overflow-y-auto bg-paper p-2.5">
       <div className="flex items-center gap-2">
-        <span className="text-[11px] font-medium text-ink">Pixel palette</span>
-        <span className="ml-auto text-[10px] text-ink-faint">
+        <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Pixel palette</span>
+        <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
           {grid.width} by {grid.height}
         </span>
       </div>
@@ -89,7 +89,7 @@ export function PietEditor({ code, onChange }: CustomEditorProps) {
       </div>
 
       <div className="mt-2 flex flex-wrap items-end gap-1.5 border-y border-line py-2">
-        <label className="text-[10px] text-ink-soft">
+        <label className="text-[12px] min-[1700px]:text-[14px] text-ink-soft">
           width
           <input
             type="number"
@@ -97,10 +97,10 @@ export function PietEditor({ code, onChange }: CustomEditorProps) {
             max={64}
             value={draftWidth}
             onChange={(event) => setDraftWidth(Number(event.target.value))}
-            className="ml-1 w-12 border border-line bg-panel px-1 py-0.5 font-mono text-[10px] text-ink focus:border-signal focus:outline-none"
+            className="ml-1 w-12 border border-line bg-panel px-1 py-0.5 font-mono text-[12px] min-[1700px]:text-[14px] text-ink focus:border-signal focus:outline-none"
           />
         </label>
-        <label className="text-[10px] text-ink-soft">
+        <label className="text-[12px] min-[1700px]:text-[14px] text-ink-soft">
           height
           <input
             type="number"
@@ -108,13 +108,13 @@ export function PietEditor({ code, onChange }: CustomEditorProps) {
             max={64}
             value={draftHeight}
             onChange={(event) => setDraftHeight(Number(event.target.value))}
-            className="ml-1 w-12 border border-line bg-panel px-1 py-0.5 font-mono text-[10px] text-ink focus:border-signal focus:outline-none"
+            className="ml-1 w-12 border border-line bg-panel px-1 py-0.5 font-mono text-[12px] min-[1700px]:text-[14px] text-ink focus:border-signal focus:outline-none"
           />
         </label>
         <button
           type="button"
           onClick={applySize}
-          className="border border-line bg-panel px-1.5 py-0.5 text-[10px] text-ink-soft hover:bg-board hover:text-ink"
+          className="border border-line bg-panel px-1.5 py-0.5 text-[12px] min-[1700px]:text-[14px] text-ink-soft hover:bg-board hover:text-ink"
         >
           resize
         </button>
@@ -125,7 +125,7 @@ export function PietEditor({ code, onChange }: CustomEditorProps) {
             setJsonOpen((open) => !open);
             setJsonError(null);
           }}
-          className="ml-auto border border-line bg-panel px-1.5 py-0.5 text-[10px] text-ink-soft hover:bg-board hover:text-ink"
+          className="ml-auto border border-line bg-panel px-1.5 py-0.5 text-[12px] min-[1700px]:text-[14px] text-ink-soft hover:bg-board hover:text-ink"
         >
           {jsonOpen ? 'hide grid text' : 'grid text'}
         </button>
@@ -138,31 +138,31 @@ export function PietEditor({ code, onChange }: CustomEditorProps) {
             onChange={(event) => setJsonDraft(event.target.value)}
             rows={4}
             spellCheck={false}
-            className="w-full resize-y border border-line bg-panel px-2 py-1.5 font-mono text-[10px] text-ink focus:border-signal focus:outline-none"
+            className="w-full resize-y border border-line bg-panel px-2 py-1.5 font-mono text-[12px] min-[1700px]:text-[14px] text-ink focus:border-signal focus:outline-none"
             placeholder="Paste JSON or a numeric grid."
           />
           <div className="mt-1 flex items-center gap-1.5">
             <button
               type="button"
               onClick={applyJson}
-              className="border border-line bg-panel px-1.5 py-0.5 text-[10px] text-ink-soft hover:bg-board hover:text-ink"
+              className="border border-line bg-panel px-1.5 py-0.5 text-[12px] min-[1700px]:text-[14px] text-ink-soft hover:bg-board hover:text-ink"
             >
               apply grid
             </button>
             <button
               type="button"
               onClick={() => setJsonDraft(serializePietGrid(grid))}
-              className="border border-line bg-panel px-1.5 py-0.5 text-[10px] text-ink-soft hover:bg-board hover:text-ink"
+              className="border border-line bg-panel px-1.5 py-0.5 text-[12px] min-[1700px]:text-[14px] text-ink-soft hover:bg-board hover:text-ink"
             >
               copy current
             </button>
-            {jsonError && <span className="text-[10px] text-signal">{jsonError}</span>}
+            {jsonError && <span className="text-[12px] min-[1700px]:text-[14px] text-signal">{jsonError}</span>}
           </div>
         </div>
       )}
 
       {parsed.error && (
-        <div className="mt-2 border border-signal/40 bg-signal-soft/50 px-2 py-1.5 text-[10px] text-signal">
+        <div className="mt-2 border border-signal/40 bg-signal-soft/50 px-2 py-1.5 text-[12px] min-[1700px]:text-[14px] text-signal">
           {parsed.error}
         </div>
       )}

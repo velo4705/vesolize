@@ -48,11 +48,11 @@ export function RaftStage({ state }: RaftStageProps) {
           {state.lastAction?.label ?? 'Cluster idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
-        <span className="text-[10px] text-ink-faint">term {state.term}</span>
+        <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">term {state.term}</span>
       </div>
 
       <div className="grid grid-cols-3 gap-px border border-line bg-line">
@@ -62,8 +62,8 @@ export function RaftStage({ state }: RaftStageProps) {
           ['committed', `${state.committed}`],
         ].map(([label, value]) => (
           <div key={label} className="bg-panel px-2.5 py-2">
-            <div className="text-[10px] text-ink-faint">{label}</div>
-            <div className="mt-0.5 truncate font-mono text-[12px] text-ink">{value}</div>
+            <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">{label}</div>
+            <div className="mt-0.5 truncate font-mono text-[12px] min-[1700px]:text-[14px] text-ink">{value}</div>
           </div>
         ))}
       </div>
@@ -71,8 +71,8 @@ export function RaftStage({ state }: RaftStageProps) {
       <section className="flex min-h-[300px] flex-1 flex-col border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <Network className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">Cluster topology</span>
-          <span className="ml-auto text-[10px] text-ink-faint">5 nodes</span>
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Cluster topology</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">5 nodes</span>
         </div>
 
         <div className="relative mt-2 min-h-[240px] flex-1">
@@ -149,7 +149,7 @@ export function RaftStage({ state }: RaftStageProps) {
                 style={{ left: `${point.x}%`, top: `${point.y}%` }}
               >
                 <div className="flex items-center justify-center gap-1">
-                  <span className="text-[10px] font-semibold">{node.id}</span>
+                  <span className="text-[12px] min-[1700px]:text-[14px] font-semibold">{node.id}</span>
                   {node.partitioned && <span className="text-[7px]">isolated</span>}
                 </div>
                 <div className="truncate text-[8px]">{node.role}</div>
@@ -164,7 +164,7 @@ export function RaftStage({ state }: RaftStageProps) {
 
         <div className="mt-1 flex min-h-8 flex-wrap gap-1 border-t border-line pt-1.5">
           {state.messages.length === 0 ? (
-            <span className="text-[9px] text-ink-faint">No messages on the wire.</span>
+            <span className="text-[11px] min-[1700px]:text-[13px] text-ink-faint">No messages on the wire.</span>
           ) : (
             state.messages.slice(0, 10).map((message, index) => (
               <span
@@ -191,18 +191,18 @@ export function RaftStage({ state }: RaftStageProps) {
       <section className="border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <Database className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">Replicated logs</span>
-          <span className="ml-auto text-[10px] text-ink-faint">committed entries are green</span>
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Replicated logs</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">committed entries are green</span>
         </div>
 
         <div className="mt-1.5 space-y-1">
           {state.nodes.map((node) => (
             <div key={node.id} className="flex items-center gap-2">
-              <span className="w-6 shrink-0 text-[9px] text-ink-soft">{node.id}</span>
+              <span className="w-6 shrink-0 text-[11px] min-[1700px]:text-[13px] text-ink-soft">{node.id}</span>
               <span className="w-14 shrink-0 truncate text-[8px] text-ink-faint">{node.role}</span>
               <div className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto">
                 {node.log.length === 0 ? (
-                  <span className="text-[9px] text-ink-faint">no entries</span>
+                  <span className="text-[11px] min-[1700px]:text-[13px] text-ink-faint">no entries</span>
                 ) : (
                   node.log.map((entry, index) => (
                     <span

@@ -46,7 +46,7 @@ export function OrcaStage({ state, output }: OrcaStageProps) {
           {state.lastAction?.label ?? 'ORCA idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
@@ -60,8 +60,8 @@ export function OrcaStage({ state, output }: OrcaStageProps) {
           ['output', `${output.length} chars`],
         ].map(([label, value]) => (
           <div key={label} className="bg-panel px-2.5 py-2">
-            <div className="text-[10px] text-ink-faint">{label}</div>
-            <div className="mt-0.5 font-mono text-[12px] text-ink">{value}</div>
+            <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">{label}</div>
+            <div className="mt-0.5 font-mono text-[12px] min-[1700px]:text-[14px] text-ink">{value}</div>
           </div>
         ))}
       </div>
@@ -69,8 +69,8 @@ export function OrcaStage({ state, output }: OrcaStageProps) {
       <div className="grid min-h-0 flex-1 gap-2.5 md:grid-cols-[minmax(0,1fr)_200px]">
         <section className="flex min-h-[240px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium text-ink">Livecoding matrix</span>
-            <span className="ml-auto text-[10px] text-ink-faint">
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Livecoding matrix</span>
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
               {state.width} by {state.height}
             </span>
           </div>
@@ -116,7 +116,7 @@ export function OrcaStage({ state, output }: OrcaStageProps) {
             </div>
           </div>
 
-          <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[9px] text-ink-faint">
+          <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
             <span className="text-signal">active operator</span>
             <span className="text-ochre">bang pulse</span>
             <span>click a cell to inspect its ports</span>
@@ -124,19 +124,19 @@ export function OrcaStage({ state, output }: OrcaStageProps) {
         </section>
 
         <section className="flex min-h-[180px] flex-col border border-line bg-panel p-2.5">
-          <div className="text-[11px] font-medium text-ink">Port inspector</div>
+          <div className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Port inspector</div>
 
           {selected ? (
             <>
-              <div className="mt-1.5 flex items-center justify-between border border-line bg-paper px-2 py-1.5 text-[10px] text-ink-soft">
+              <div className="mt-1.5 flex items-center justify-between border border-line bg-paper px-2 py-1.5 text-[12px] min-[1700px]:text-[14px] text-ink-soft">
                 <span>
                   cell {selected.x}, {selected.y}
                 </span>
-                <span className="font-mono text-[12px] text-ink">
+                <span className="font-mono text-[12px] min-[1700px]:text-[14px] text-ink">
                   {selectedChar === ' ' ? '·' : selectedChar}
                 </span>
               </div>
-              <p className="mt-1 text-[10px] leading-4 text-ink-faint">
+              <p className="mt-1 text-[12px] min-[1700px]:text-[14px] leading-4 text-ink-faint">
                 {OPERATOR_NOTES[selectedChar] ?? 'A data cell or empty space.'}
               </p>
 
@@ -158,7 +158,7 @@ export function OrcaStage({ state, output }: OrcaStageProps) {
                     <div
                       key={index}
                       className={cn(
-                        'flex aspect-square flex-col items-center justify-center bg-paper text-[10px]',
+                        'flex aspect-square flex-col items-center justify-center bg-paper text-[12px] min-[1700px]:text-[14px]',
                         port.dir === 'C' ? 'text-signal' : 'text-ink-soft',
                       )}
                     >
@@ -170,7 +170,7 @@ export function OrcaStage({ state, output }: OrcaStageProps) {
               </div>
             </>
           ) : (
-            <div className="mt-2 flex flex-1 items-center justify-center border border-dashed border-line px-3 text-center text-[10px] text-ink-faint">
+            <div className="mt-2 flex flex-1 items-center justify-center border border-dashed border-line px-3 text-center text-[12px] min-[1700px]:text-[14px] text-ink-faint">
               Click a grid cell to see its north, east, south, and west ports.
             </div>
           )}

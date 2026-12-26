@@ -29,7 +29,7 @@ export function CuckooStage({ state }: CuckooStageProps) {
 
   const renderTable = (table: 1 | 2, slots: Array<string | null>) => (
     <section className="flex min-h-[260px] min-w-0 flex-col border border-line bg-panel p-2">
-      <div className="flex items-center gap-2 border-b border-line pb-1 text-[10px] text-ink-soft">
+      <div className="flex items-center gap-2 border-b border-line pb-1 text-[12px] min-[1700px]:text-[14px] text-ink-soft">
         <Hash className="h-3 w-3 text-ink-faint" />
         <span>T{table}</span>
         <span className="ml-auto font-mono text-ink-faint">
@@ -65,13 +65,13 @@ export function CuckooStage({ state }: CuckooStageProps) {
         <span className="font-mono text-[10px] text-ink-soft">
           {state.lastAction?.detail ?? 'Cuckoo table idle'}
         </span>
-        <span className="ml-auto text-[10px] text-ink-faint">
+        <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
           key {state.key ?? '-'}
         </span>
         {state.found !== null && (
           <span
             className={cn(
-              'border px-1.5 py-0.5 text-[9px]',
+              'border px-1.5 py-0.5 text-[11px] min-[1700px]:text-[13px]',
               state.found ? 'border-moss text-moss' : 'border-signal text-signal',
             )}
           >
@@ -79,7 +79,7 @@ export function CuckooStage({ state }: CuckooStageProps) {
           </span>
         )}
         {state.cycle && (
-          <span className="border border-signal bg-signal-soft px-1.5 py-0.5 text-[9px] text-signal">
+          <span className="border border-signal bg-signal-soft px-1.5 py-0.5 text-[11px] min-[1700px]:text-[13px] text-signal">
             rehash cycle
           </span>
         )}
@@ -93,8 +93,8 @@ export function CuckooStage({ state }: CuckooStageProps) {
           ['h1 / h2', `${state.h1 ?? '-'} / ${state.h2 ?? '-'}`],
         ].map(([label, value]) => (
           <div key={label} className="bg-panel px-2.5 py-2">
-            <div className="text-[10px] text-ink-faint">{label}</div>
-            <div className="mt-0.5 truncate font-mono text-[12px] text-ink">{value}</div>
+            <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">{label}</div>
+            <div className="mt-0.5 truncate font-mono text-[12px] min-[1700px]:text-[14px] text-ink">{value}</div>
           </div>
         ))}
       </div>
@@ -141,15 +141,15 @@ export function CuckooStage({ state }: CuckooStageProps) {
       </div>
 
       <section className="border border-line bg-panel p-2.5">
-        <div className="text-[10px] text-ink-soft">Eviction chain</div>
+        <div className="text-[12px] min-[1700px]:text-[14px] text-ink-soft">Eviction chain</div>
         <div className="mt-1 flex flex-wrap gap-1">
           {state.bounces.length === 0 ? (
-            <span className="text-[9px] text-ink-faint">No kicks on this step.</span>
+            <span className="text-[11px] min-[1700px]:text-[13px] text-ink-faint">No kicks on this step.</span>
           ) : (
             state.bounces.map((bounce, index) => (
               <span
                 key={`${bounce.key}-${index}`}
-                className="border border-signal bg-signal-soft px-1.5 py-0.5 text-[9px] text-signal"
+                className="border border-signal bg-signal-soft px-1.5 py-0.5 text-[11px] min-[1700px]:text-[13px] text-signal"
               >
                 {bounce.key}: T{bounce.fromTable}[{bounce.fromSlot}] to T
                 {bounce.toTable}[{bounce.toSlot}]

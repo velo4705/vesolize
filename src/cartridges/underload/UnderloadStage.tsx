@@ -21,7 +21,7 @@ export function UnderloadStage({ state }: UnderloadStageProps) {
           {state.lastAction ? `Last op: ${state.lastAction.label}` : 'Underload idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
@@ -34,8 +34,8 @@ export function UnderloadStage({ state }: UnderloadStageProps) {
           ['ip', `${state.ip}`],
         ].map(([label, value]) => (
           <div key={label} className="bg-panel px-2.5 py-2">
-            <div className="text-[10px] text-ink-faint">{label}</div>
-            <div className="mt-0.5 font-mono text-[12px] text-ink">{value}</div>
+            <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">{label}</div>
+            <div className="mt-0.5 font-mono text-[12px] min-[1700px]:text-[14px] text-ink">{value}</div>
           </div>
         ))}
       </div>
@@ -44,13 +44,13 @@ export function UnderloadStage({ state }: UnderloadStageProps) {
         <section className="flex min-h-[220px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2 border-b border-line pb-1">
             <Layers className="h-3.5 w-3.5 text-ink-faint" />
-            <span className="text-[11px] font-medium text-ink">String-capsule stack</span>
-            <span className="ml-auto text-[10px] text-ink-faint">top first</span>
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">String-capsule stack</span>
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">top first</span>
           </div>
 
           <div className="mt-1.5 flex min-h-0 flex-1 flex-col justify-end gap-1.5 overflow-y-auto pr-1">
             {reversed.length === 0 ? (
-              <div className="m-auto border border-dashed border-line px-5 py-6 text-center text-[11px] text-ink-faint">
+              <div className="m-auto border border-dashed border-line px-5 py-6 text-center text-[13px] min-[1700px]:text-[15px] text-ink-faint">
                 The string stack is empty.
               </div>
             ) : (
@@ -68,18 +68,18 @@ export function UnderloadStage({ state }: UnderloadStageProps) {
                   <div className="flex items-center gap-2">
                     <span
                       className={cn(
-                        'shrink-0 text-[9px]',
+                        'shrink-0 text-[11px] min-[1700px]:text-[13px]',
                         index === 0 ? 'text-panel' : 'text-ink-faint',
                       )}
                     >
                       {index === 0 ? 'top' : index}
                     </span>
-                    <span className="min-w-0 flex-1 truncate font-mono text-[11px]">
+                    <span className="min-w-0 flex-1 truncate font-mono text-[11px] min-[1700px]:text-[13px]">
                       "{value.length > MAX_STACK_TEXT ? `${value.slice(0, MAX_STACK_TEXT)}…` : value}"
                     </span>
                     <span
                       className={cn(
-                        'shrink-0 text-[9px]',
+                        'shrink-0 text-[11px] min-[1700px]:text-[13px]',
                         index === 0 ? 'text-panel' : 'text-ink-faint',
                       )}
                     >
@@ -95,15 +95,15 @@ export function UnderloadStage({ state }: UnderloadStageProps) {
         <section className="flex min-h-[220px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2 border-b border-line pb-1">
             <Code2 className="h-3.5 w-3.5 text-ink-faint" />
-            <span className="text-[11px] font-medium text-ink">Active instruction stream</span>
-            <span className="ml-auto text-[10px] text-ink-faint">
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Active instruction stream</span>
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
               {state.ip} / {state.streamLength}
             </span>
           </div>
 
           <div className="mt-1.5 min-h-0 flex-1 overflow-y-auto">
             {windowStart > 0 && (
-              <div className="text-center text-[9px] text-ink-faint">…</div>
+              <div className="text-center text-[11px] min-[1700px]:text-[13px] text-ink-faint">…</div>
             )}
             {state.streamWindow.map((token) => (
               <div
@@ -127,7 +127,7 @@ export function UnderloadStage({ state }: UnderloadStageProps) {
               </div>
             ))}
             {windowEnd < state.streamLength - 1 && (
-              <div className="text-center text-[9px] text-ink-faint">…</div>
+              <div className="text-center text-[11px] min-[1700px]:text-[13px] text-ink-faint">…</div>
             )}
           </div>
         </section>

@@ -29,7 +29,7 @@ export function BctStage({ state }: BctStageProps) {
           {state.lastAction ? `Last command: ${state.lastAction.label}` : 'Tag machine idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
@@ -43,8 +43,8 @@ export function BctStage({ state }: BctStageProps) {
           ['last appended', state.lastAction?.appended ? '1 bit' : 'none'],
         ].map(([label, value]) => (
           <div key={label} className="bg-panel px-2.5 py-2">
-            <div className="text-[10px] text-ink-faint">{label}</div>
-            <div className="mt-0.5 font-mono text-[12px] text-ink">{value}</div>
+            <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">{label}</div>
+            <div className="mt-0.5 font-mono text-[12px] min-[1700px]:text-[14px] text-ink">{value}</div>
           </div>
         ))}
       </div>
@@ -52,8 +52,8 @@ export function BctStage({ state }: BctStageProps) {
       <section className="border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <RotateCw className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">Program ring</span>
-          <span className="ml-auto text-[10px] text-ink-faint">
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Program ring</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             {state.program.length} bits, pointer wraps
           </span>
         </div>
@@ -65,7 +65,7 @@ export function BctStage({ state }: BctStageProps) {
               <div
                 key={`${index}-${bit}`}
                 className={cn(
-                  'flex h-8 w-8 shrink-0 items-center justify-center border font-mono text-[12px]',
+                  'flex h-8 w-8 shrink-0 items-center justify-center border font-mono text-[12px] min-[1700px]:text-[14px]',
                   active
                     ? 'border-signal bg-signal text-panel'
                     : 'border-line bg-paper text-ink-soft',
@@ -82,13 +82,13 @@ export function BctStage({ state }: BctStageProps) {
 
       <section className="flex min-h-[180px] flex-1 flex-col border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-medium text-ink">Data queue</span>
-          <span className="ml-auto text-[10px] text-ink-faint">
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Data queue</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             {state.data.length} bits
           </span>
         </div>
 
-        <div className="mt-1 flex items-center justify-between text-[10px] text-ink-faint">
+        <div className="mt-1 flex items-center justify-between text-[12px] min-[1700px]:text-[14px] text-ink-faint">
           <span className="flex items-center gap-1">
             <ArrowLeft className="h-3 w-3" />
             front exits here
@@ -101,7 +101,7 @@ export function BctStage({ state }: BctStageProps) {
 
         <div className="mt-2 flex min-h-0 flex-1 items-center overflow-x-auto border border-line bg-paper p-2">
           {state.data.length === 0 ? (
-            <div className="flex h-full w-full items-center justify-center text-[11px] text-ink-faint">
+            <div className="flex h-full w-full items-center justify-center text-[13px] min-[1700px]:text-[15px] text-ink-faint">
               The queue is empty, so the machine halted.
             </div>
           ) : (
@@ -114,11 +114,11 @@ export function BctStage({ state }: BctStageProps) {
                 return (
                   <div key={`${index}-${bit}`} className="flex shrink-0 items-center gap-1">
                     {showOmitted && (
-                      <span className="px-1 text-[10px] text-ink-faint">… {omitted} …</span>
+                      <span className="px-1 text-[12px] min-[1700px]:text-[14px] text-ink-faint">… {omitted} …</span>
                     )}
                     <div
                       className={cn(
-                        'flex h-8 w-8 items-center justify-center border font-mono text-[12px]',
+                        'flex h-8 w-8 items-center justify-center border font-mono text-[12px] min-[1700px]:text-[14px]',
                         isFront
                           ? 'border-signal bg-signal text-panel'
                           : isNew
@@ -136,7 +136,7 @@ export function BctStage({ state }: BctStageProps) {
           )}
         </div>
 
-        <p className="mt-1.5 border-t border-line pt-1.5 text-[10px] leading-4 text-ink-faint">
+        <p className="mt-1.5 border-t border-line pt-1.5 text-[12px] min-[1700px]:text-[14px] leading-4 text-ink-faint">
           A 0 command drops the front bit. A 1 command keeps it and may append the next
           program bit when the front bit is 1.
         </p>

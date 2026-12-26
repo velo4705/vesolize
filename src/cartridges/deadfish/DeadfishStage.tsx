@@ -22,7 +22,7 @@ export function DeadfishStage({ state }: DeadfishStageProps) {
           {state.lastAction ? `Last action: ${state.lastAction.char}` : 'Accumulator idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
@@ -32,7 +32,7 @@ export function DeadfishStage({ state }: DeadfishStageProps) {
         <section className="flex min-h-[240px] flex-col border border-line bg-panel p-3">
           <div className="flex items-center gap-2">
             <Gauge className="h-3.5 w-3.5 text-ink-faint" />
-            <span className="text-[11px] font-medium text-ink">Accumulator</span>
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Accumulator</span>
             <span className="ml-auto font-mono text-[10px] text-ink-faint">{hex}</span>
           </div>
 
@@ -40,7 +40,7 @@ export function DeadfishStage({ state }: DeadfishStageProps) {
             <div className="font-mono text-6xl font-semibold tabular-nums text-signal sm:text-7xl">
               {value}
             </div>
-            <div className="mt-1 text-[11px] text-ink-soft">current value</div>
+            <div className="mt-1 text-[13px] min-[1700px]:text-[15px] text-ink-soft">current value</div>
           </div>
 
           <div>
@@ -53,7 +53,7 @@ export function DeadfishStage({ state }: DeadfishStageProps) {
                 style={{ left: `${markerPercent}%` }}
               />
             </div>
-            <div className="mt-1 flex justify-between text-[10px] text-ink-faint">
+            <div className="mt-1 flex justify-between text-[12px] min-[1700px]:text-[14px] text-ink-faint">
               <span>-1 resets</span>
               <span className={outsideResetWindow ? 'text-signal' : undefined}>
                 {outsideResetWindow ? 'outside reset window' : 'reset window'}
@@ -66,8 +66,8 @@ export function DeadfishStage({ state }: DeadfishStageProps) {
         <section className="flex min-h-[180px] flex-col border border-line bg-panel p-3">
           <div className="flex items-center gap-2">
             <History className="h-3.5 w-3.5 text-ink-faint" />
-            <span className="text-[11px] font-medium text-ink">Recent values</span>
-            <span className="ml-auto text-[10px] text-ink-faint">
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Recent values</span>
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
               {state.history.length} kept
             </span>
           </div>
@@ -78,7 +78,7 @@ export function DeadfishStage({ state }: DeadfishStageProps) {
                 <div
                   key={`${state.history.length - index}-${entry}`}
                   className={cn(
-                    'flex items-center gap-2 border px-2 py-1.5 font-mono text-[11px]',
+                    'flex items-center gap-2 border px-2 py-1.5 font-mono text-[11px] min-[1700px]:text-[13px]',
                     index === 0
                       ? 'border-signal bg-signal text-panel'
                       : 'border-line bg-paper text-ink-soft',
@@ -86,7 +86,7 @@ export function DeadfishStage({ state }: DeadfishStageProps) {
                 >
                   <span
                     className={cn(
-                      'w-4 text-[9px]',
+                      'w-4 text-[11px] min-[1700px]:text-[13px]',
                       index === 0 ? 'text-panel' : 'text-ink-faint',
                     )}
                   >
@@ -98,7 +98,7 @@ export function DeadfishStage({ state }: DeadfishStageProps) {
             </div>
           </div>
 
-          <p className="mt-2 border-t border-line pt-1.5 text-[10px] leading-4 text-ink-faint">
+          <p className="mt-2 border-t border-line pt-1.5 text-[12px] min-[1700px]:text-[14px] leading-4 text-ink-faint">
             The newest value is at the top. A value of -1 or 256 resets to 0 after the command.
           </p>
         </section>

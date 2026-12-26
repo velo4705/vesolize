@@ -15,17 +15,17 @@ export function ArnoldcStage({ state, output }: ArnoldcStageProps) {
           {state.lastAction ? `Last action: ${state.lastAction.label}` : 'Action script idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
-        <span className="text-[10px] text-ink-faint">pc {state.pc}</span>
+        <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">pc {state.pc}</span>
       </div>
 
       <section className="border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-medium text-ink">Chopper accumulator</span>
-          <span className="ml-auto text-[10px] text-ink-faint">
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Chopper accumulator</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             {state.chopperVar ? `staging ${state.chopperVar}` : 'idle'}
           </span>
         </div>
@@ -33,7 +33,7 @@ export function ArnoldcStage({ state, output }: ArnoldcStageProps) {
           <div className="font-mono text-4xl font-semibold tabular-nums text-signal">
             {state.accumulator}
           </div>
-          <div className="pb-1 text-[10px] text-ink-faint">
+          <div className="pb-1 text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             {state.chopperVar ? `will assign to ${state.chopperVar}` : 'waiting for GET TO THE CHOPPER'}
           </div>
         </div>
@@ -42,15 +42,15 @@ export function ArnoldcStage({ state, output }: ArnoldcStageProps) {
       <div className="grid min-h-0 flex-1 gap-2.5 md:grid-cols-[minmax(0,1fr)_240px]">
         <section className="flex min-h-[200px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium text-ink">Variable board</span>
-            <span className="ml-auto text-[10px] text-ink-faint">
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Variable board</span>
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
               {state.variables.length} declared
             </span>
           </div>
 
           <div className="mt-2 grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-3">
             {state.variables.length === 0 ? (
-              <div className="col-span-full flex items-center justify-center border border-dashed border-line px-4 py-8 text-[11px] text-ink-faint">
+              <div className="col-span-full flex items-center justify-center border border-dashed border-line px-4 py-8 text-[13px] min-[1700px]:text-[15px] text-ink-faint">
                 No variables declared yet.
               </div>
             ) : (
@@ -64,7 +64,7 @@ export function ArnoldcStage({ state, output }: ArnoldcStageProps) {
                       : 'border-line bg-paper text-ink',
                   )}
                 >
-                  <span className="truncate text-[9px] text-ink-faint">{variable.name}</span>
+                  <span className="truncate text-[11px] min-[1700px]:text-[13px] text-ink-faint">{variable.name}</span>
                   <span className="font-mono text-lg font-semibold tabular-nums">
                     {variable.value}
                   </span>
@@ -77,15 +77,15 @@ export function ArnoldcStage({ state, output }: ArnoldcStageProps) {
         <section className="flex min-h-[150px] flex-col border border-line bg-console p-2.5">
           <div className="flex items-center gap-2 border-b border-console-text/15 pb-1.5">
             <Terminal className="h-3 w-3 text-console-text/55" />
-            <span className="text-[10px] text-console-text/65">Dramatic console</span>
+            <span className="text-[12px] min-[1700px]:text-[14px] text-console-text/65">Dramatic console</span>
           </div>
           <div className="mt-1.5 min-h-0 flex-1 overflow-y-auto">
             {output ? (
-              <pre className="whitespace-pre-wrap break-words font-mono text-[11px] leading-5 text-console-text">
+              <pre className="whitespace-pre-wrap break-words font-mono text-[11px] min-[1700px]:text-[13px] leading-5 text-console-text">
                 {output}
               </pre>
             ) : (
-              <span className="font-sans text-[11px] text-console-text/55">
+              <span className="font-sans text-[13px] min-[1700px]:text-[15px] text-console-text/55">
                 TALK TO THE HAND writes here.
               </span>
             )}

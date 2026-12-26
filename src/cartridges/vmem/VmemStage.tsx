@@ -31,9 +31,9 @@ function Panel({
         active ? 'border-signal' : 'border-line',
       )}
     >
-      <div className="flex items-center gap-1 border-b border-line pb-1 text-[10px] text-ink-soft">
+      <div className="flex items-center gap-1 border-b border-line pb-1 text-[12px] min-[1700px]:text-[14px] text-ink-soft">
         <span className="font-medium text-ink">{title}</span>
-        {meta && <span className="ml-auto text-[9px] text-ink-faint">{meta}</span>}
+        {meta && <span className="ml-auto text-[11px] min-[1700px]:text-[13px] text-ink-faint">{meta}</span>}
       </div>
       <div className="mt-1.5 min-h-0 flex-1 overflow-y-auto">{children}</div>
     </section>
@@ -54,7 +54,7 @@ export function VmemStage({ state }: VmemStageProps) {
           {state.lastAction?.label ?? 'Memory system idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
@@ -62,7 +62,7 @@ export function VmemStage({ state }: VmemStageProps) {
 
       <section className="border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-medium text-ink">Address splitter</span>
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Address splitter</span>
           <span className="ml-auto font-mono text-[10px] text-ink-faint">
             {state.address === null
               ? '--'
@@ -84,7 +84,7 @@ export function VmemStage({ state }: VmemStageProps) {
             </div>
           ))}
         </div>
-        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-ink-faint">
+        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
           <span className="text-ochre">VPN {state.virtualPage ?? '-'} ({vpnBits})</span>
           <span className="text-blueprint">
             offset {state.offset ?? '-'} ({offsetBits})
@@ -96,7 +96,7 @@ export function VmemStage({ state }: VmemStageProps) {
       </section>
 
       <section className="border border-line bg-panel p-2.5">
-        <div className="flex items-center justify-between text-[10px] text-ink-soft">
+        <div className="flex items-center justify-between text-[12px] min-[1700px]:text-[14px] text-ink-soft">
           <span>TLB hit rate</span>
           <span>{Math.round(tlbRate * 100)}%</span>
         </div>
@@ -106,7 +106,7 @@ export function VmemStage({ state }: VmemStageProps) {
             style={{ transform: `scaleX(${tlbRate})` }}
           />
         </div>
-        <div className="mt-1 flex flex-wrap justify-between gap-x-3 text-[9px] text-ink-faint">
+        <div className="mt-1 flex flex-wrap justify-between gap-x-3 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
           <span>{state.tlbHits} TLB hits</span>
           <span>{state.tlbMisses} TLB misses</span>
           <span>{state.pageFaults} page faults</span>
@@ -128,7 +128,7 @@ export function VmemStage({ state }: VmemStageProps) {
                 <div
                   key={entry.index}
                   className={cn(
-                    'border px-1.5 py-1 text-[9px]',
+                    'border px-1.5 py-1 text-[11px] min-[1700px]:text-[13px]',
                     active
                       ? 'border-moss bg-moss/10 text-moss'
                       : entry.virtualPage === null
@@ -217,7 +217,7 @@ export function VmemStage({ state }: VmemStageProps) {
               <div
                 key={frame.frame}
                 className={cn(
-                  'border px-1.5 py-1 text-[9px]',
+                  'border px-1.5 py-1 text-[11px] min-[1700px]:text-[13px]',
                   state.evictedFrame === frame.frame
                     ? 'border-signal bg-signal-soft text-signal'
                     : frame.virtualPage === null
@@ -242,10 +242,10 @@ export function VmemStage({ state }: VmemStageProps) {
           </div>
 
           <div data-stage-secondary="true" className="mt-2 border-t border-line pt-1">
-            <div className="text-[9px] text-ink-faint">Disk swap</div>
+            <div className="text-[11px] min-[1700px]:text-[13px] text-ink-faint">Disk swap</div>
             <div className="mt-1 flex flex-wrap gap-1">
               {state.disk.length === 0 ? (
-                <span className="text-[9px] text-ink-faint">No swapped pages.</span>
+                <span className="text-[11px] min-[1700px]:text-[13px] text-ink-faint">No swapped pages.</span>
               ) : (
                 state.disk.map((page) => (
                   <span

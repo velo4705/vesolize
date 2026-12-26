@@ -35,9 +35,9 @@ export function SchedulerStage({ state }: SchedulerStageProps) {
         <span className="font-mono text-[10px] text-ink-soft">
           {state.lastAction?.detail ?? 'Scheduler idle'}
         </span>
-        <span className="ml-auto text-[10px] text-ink-faint">time {state.time}</span>
+        <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">time {state.time}</span>
         {state.avgWaiting !== null && (
-          <span className="border border-moss px-1.5 py-0.5 text-[9px] text-moss">
+          <span className="border border-moss px-1.5 py-0.5 text-[11px] min-[1700px]:text-[13px] text-moss">
             avg wait {state.avgWaiting.toFixed(2)}
           </span>
         )}
@@ -45,14 +45,14 @@ export function SchedulerStage({ state }: SchedulerStageProps) {
 
       <div className="grid gap-2.5 md:grid-cols-2">
         <section className="border border-line bg-panel p-2.5">
-          <div className="flex items-center gap-2 text-[10px] text-ink-soft">
+          <div className="flex items-center gap-2 text-[12px] min-[1700px]:text-[14px] text-ink-soft">
             <List className="h-3.5 w-3.5 text-ink-faint" />
             Ready queue
             <span className="ml-auto">{state.ready.length}</span>
           </div>
           <div className="mt-1.5 flex flex-wrap gap-1">
             {state.ready.length === 0 ? (
-              <span className="text-[10px] text-ink-faint">empty</span>
+              <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">empty</span>
             ) : (
               state.ready.map((id, index) => (
                 <span
@@ -67,7 +67,7 @@ export function SchedulerStage({ state }: SchedulerStageProps) {
         </section>
 
         <section className="border border-line bg-panel p-2.5">
-          <div className="flex items-center gap-2 text-[10px] text-ink-soft">
+          <div className="flex items-center gap-2 text-[12px] min-[1700px]:text-[14px] text-ink-soft">
             <Cpu className="h-3.5 w-3.5 text-ink-faint" />
             CPU core
             <span className="ml-auto">
@@ -81,20 +81,20 @@ export function SchedulerStage({ state }: SchedulerStageProps) {
       </div>
 
       <section className="border border-line bg-panel p-2.5">
-        <div className="flex items-center gap-2 text-[10px] text-ink-soft">
+        <div className="flex items-center gap-2 text-[12px] min-[1700px]:text-[14px] text-ink-soft">
           <Clock className="h-3.5 w-3.5 text-ink-faint" />
           Gantt timeline
           <span className="ml-auto">{state.time} ticks</span>
         </div>
         <div className="mt-1.5 flex min-h-8 overflow-hidden border border-line">
           {runs.length === 0 ? (
-            <span className="px-2 py-1 text-[10px] text-ink-faint">no ticks yet</span>
+            <span className="px-2 py-1 text-[12px] min-[1700px]:text-[14px] text-ink-faint">no ticks yet</span>
           ) : (
             runs.map((run, index) => (
               <div
                 key={`${run.id}-${index}`}
                 className={cn(
-                  'flex items-center justify-center border-r border-line px-1 text-[9px] last:border-r-0',
+                  'flex items-center justify-center border-r border-line px-1 text-[11px] min-[1700px]:text-[13px] last:border-r-0',
                   run.id === null ? 'bg-panel text-ink-faint' : GANTT[indexOf(run.id)],
                 )}
                 style={{ flexGrow: run.length }}
@@ -108,9 +108,9 @@ export function SchedulerStage({ state }: SchedulerStageProps) {
       </section>
 
       <section className="flex min-h-[160px] flex-1 flex-col border border-line bg-panel p-2.5">
-        <div className="text-[11px] font-medium text-ink">Process metrics</div>
+        <div className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Process metrics</div>
         <div className="mt-1.5 min-h-0 flex-1 overflow-auto">
-          <table className="w-full border-collapse text-left text-[10px]">
+          <table className="w-full border-collapse text-left text-[12px] min-[1700px]:text-[14px]">
             <thead className="sticky top-0 bg-paper text-ink-faint">
               <tr>
                 {['proc', 'arr', 'burst', 'left', 'state', 'done', 'wait'].map((head) => (

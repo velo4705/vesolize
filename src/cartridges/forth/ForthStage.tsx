@@ -20,7 +20,7 @@ function PanelHeader({
   return (
     <div className="flex items-center gap-2">
       <span className="text-ink-faint">{icon}</span>
-      <span className="text-[11px] font-medium text-ink">{title}</span>
+      <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">{title}</span>
       {meta && <span className="ml-auto font-mono text-[10px] text-ink-faint">{meta}</span>}
     </div>
   );
@@ -37,17 +37,17 @@ export function ForthStage({ state }: ForthStageProps) {
           {state.lastAction ? `Last action: ${state.lastAction.label}` : 'Stack machine idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
         {state.currentWord && (
-          <span className="border-l border-line pl-2 text-[10px] text-blueprint">
+          <span className="border-l border-line pl-2 text-[12px] min-[1700px]:text-[14px] text-blueprint">
             running {state.currentWord}
           </span>
         )}
         {state.callDepth > 0 && (
-          <span className="text-[10px] text-ink-faint">
+          <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             depth {state.callDepth}
           </span>
         )}
@@ -60,7 +60,7 @@ export function ForthStage({ state }: ForthStageProps) {
             title="Data stack"
             meta={`depth ${state.dataStack.length}`}
           />
-          <div className="mt-1 flex items-center gap-1.5 text-[10px] text-ink-faint">
+          <div className="mt-1 flex items-center gap-1.5 text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             <ArrowDown className="h-3 w-3" />
             new items drop in at the top
           </div>
@@ -69,8 +69,8 @@ export function ForthStage({ state }: ForthStageProps) {
             {reversedStack.length === 0 ? (
               <div className="m-auto flex flex-col items-center gap-1.5 border border-dashed border-line px-6 py-7 text-center">
                 <Box className="h-4 w-4 text-ink-faint" />
-                <p className="text-[11px] text-ink-soft">The data stack is empty.</p>
-                <p className="text-[10px] text-ink-faint">push a number to begin</p>
+                <p className="text-[13px] min-[1700px]:text-[15px] text-ink-soft">The data stack is empty.</p>
+                <p className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">push a number to begin</p>
               </div>
             ) : (
               reversedStack.map((value, reversedIndex) => {
@@ -103,7 +103,7 @@ export function ForthStage({ state }: ForthStageProps) {
                     </span>
                     <span className="font-mono text-base font-semibold tabular-nums">{value}</span>
                     {isTop && (
-                      <span className="ml-auto text-[9px] text-panel">top</span>
+                      <span className="ml-auto text-[11px] min-[1700px]:text-[13px] text-panel">top</span>
                     )}
                   </div>
                 );
@@ -123,13 +123,13 @@ export function ForthStage({ state }: ForthStageProps) {
             />
 
             {state.loops.length === 0 ? (
-              <p className="mt-1.5 text-[11px] text-ink-faint">No loop frames.</p>
+              <p className="mt-1.5 text-[13px] min-[1700px]:text-[15px] text-ink-faint">No loop frames.</p>
             ) : (
               <div className="mt-1.5 border-y border-line">
                 {state.loops.map((loop, index) => (
                   <div
                     key={`${index}-${loop.limit}-${loop.index}`}
-                    className="flex items-center gap-2 border-b border-line py-1.5 text-[10px] tabular-nums last:border-b-0"
+                    className="flex items-center gap-2 border-b border-line py-1.5 text-[12px] min-[1700px]:text-[14px] tabular-nums last:border-b-0"
                   >
                     <span className="text-ink-faint">loop {index + 1}</span>
                     <span className="text-ink-soft">limit</span>
@@ -144,7 +144,7 @@ export function ForthStage({ state }: ForthStageProps) {
             <div className="mt-1.5 font-mono text-[10px] text-ink-faint">
               [ {state.returnStack.join(' ')} ]
             </div>
-            <p className="mt-0.5 text-[10px] leading-4 text-ink-faint">
+            <p className="mt-0.5 text-[12px] min-[1700px]:text-[14px] leading-4 text-ink-faint">
               DO pushes a limit and index. LOOP increments and pops them.
             </p>
           </section>
@@ -159,14 +159,14 @@ export function ForthStage({ state }: ForthStageProps) {
             <div className="mt-1.5 min-h-0 flex-1 overflow-y-auto">
               {state.userWords.length === 0 ? (
                 <div className="border border-dashed border-line px-2.5 py-2.5">
-                  <p className="text-[11px] text-ink-soft">No custom words yet.</p>
+                  <p className="text-[13px] min-[1700px]:text-[15px] text-ink-soft">No custom words yet.</p>
                   <p className="mt-0.5 font-mono text-[10px] text-ink-faint">: NAME ... ;</p>
                 </div>
               ) : (
                 state.userWords.map((word) => (
                   <div
                     key={word.name}
-                    className="border-b border-line py-1.5 font-mono text-[11px] last:border-b-0"
+                    className="border-b border-line py-1.5 font-mono text-[11px] min-[1700px]:text-[13px] last:border-b-0"
                   >
                     <span className="text-signal">: {word.name}</span>{' '}
                     <span className="text-ink-soft">{word.body}</span>{' '}
@@ -176,7 +176,7 @@ export function ForthStage({ state }: ForthStageProps) {
               )}
             </div>
 
-            <p className="mt-1.5 max-h-16 overflow-y-auto border-t border-line pt-1.5 text-[9px] leading-4 text-ink-faint">
+            <p className="mt-1.5 max-h-16 overflow-y-auto border-t border-line pt-1.5 text-[11px] min-[1700px]:text-[13px] leading-4 text-ink-faint">
               built-ins:{' '}
               <span className="font-mono">{FORTH_BUILTIN_WORDS.join(' ')}</span>
             </p>

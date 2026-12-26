@@ -12,7 +12,7 @@ function AstTree({ node }: { node: AstView }) {
     return (
       <span
         className={cn(
-          'border px-1.5 py-0.5 font-mono text-[11px]',
+          'border px-1.5 py-0.5 font-mono text-[11px] min-[1700px]:text-[13px]',
           node.kind === 'number'
             ? 'border-blueprint bg-blueprint/5 text-blueprint'
             : 'border-line bg-paper text-ink',
@@ -47,30 +47,30 @@ export function ParserStage({ state }: ParserStageProps) {
   return (
     <div className="flex h-full flex-col gap-2.5">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="text-[10px] text-ink-soft">
+        <span className="text-[12px] min-[1700px]:text-[14px] text-ink-soft">
           phase: {state.phase}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.label}: {state.lastAction.detail}
           </p>
         )}
-        <span className="text-[10px] text-ink-faint">
+        <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">
           scan {state.scanIndex} / {state.source.length}
         </span>
       </div>
 
       <section className="border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-medium text-ink">Token ribbon</span>
-          <span className="ml-auto text-[10px] text-ink-faint">
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Token ribbon</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             {state.tokens.length} tokens
           </span>
         </div>
 
         <div className="mt-1.5 flex flex-wrap gap-1">
           {state.tokens.length === 0 ? (
-            <span className="text-[10px] text-ink-faint">No tokens yet.</span>
+            <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">No tokens yet.</span>
           ) : (
             state.tokens.map((token) => (
               <span
@@ -101,14 +101,14 @@ export function ParserStage({ state }: ParserStageProps) {
       <div className="grid gap-2.5 sm:grid-cols-2">
         <section className="min-h-[100px] border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium text-ink">Operand stack</span>
-            <span className="ml-auto text-[10px] text-ink-faint">
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Operand stack</span>
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
               {state.operandStack.length}
             </span>
           </div>
           <div className="mt-1.5 flex min-h-[62px] flex-wrap content-start gap-1 overflow-auto">
             {state.operandStack.length === 0 ? (
-              <span className="text-[10px] text-ink-faint">empty</span>
+              <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">empty</span>
             ) : (
               state.operandStack.map((node) => <AstTree key={node.id} node={node} />)
             )}
@@ -117,26 +117,26 @@ export function ParserStage({ state }: ParserStageProps) {
 
         <section className="min-h-[100px] border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium text-ink">Operator stack</span>
-            <span className="ml-auto text-[10px] text-ink-faint">
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Operator stack</span>
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
               {state.operatorStack.length}
             </span>
           </div>
           <div className="mt-1.5 flex min-h-[62px] flex-wrap content-start items-start gap-1 overflow-auto">
             {state.operatorStack.length === 0 ? (
-              <span className="text-[10px] text-ink-faint">empty</span>
+              <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">empty</span>
             ) : (
               state.operatorStack.map((operator, index) => (
                 <span
                   key={`${operator}-${index}`}
-                  className="border border-ochre bg-ochre/5 px-1.5 py-0.5 font-mono text-[11px] text-ochre"
+                  className="border border-ochre bg-ochre/5 px-1.5 py-0.5 font-mono text-[11px] min-[1700px]:text-[13px] text-ochre"
                 >
                   {operator}
                 </span>
               ))
             )}
           </div>
-          <div className="mt-1 border-t border-line pt-1 text-[9px] text-ink-faint">
+          <div className="mt-1 border-t border-line pt-1 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
             binding power: || 1, &amp;&amp; 2, comparisons 3, + - 4, * / 5, ^ 6, unary 7
           </div>
         </section>
@@ -145,8 +145,8 @@ export function ParserStage({ state }: ParserStageProps) {
       <section className="flex min-h-[200px] flex-1 flex-col border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <Braces className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">AST tree</span>
-          <span className="ml-auto flex items-center gap-1 text-[9px] text-ink-faint">
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">AST tree</span>
+          <span className="ml-auto flex items-center gap-1 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
             bottom-up <ArrowRight className="h-3 w-3" /> one root
           </span>
         </div>
@@ -155,7 +155,7 @@ export function ParserStage({ state }: ParserStageProps) {
           {state.ast ? (
             <AstTree node={state.ast} />
           ) : (
-            <span className="text-[11px] text-ink-faint">
+            <span className="text-[13px] min-[1700px]:text-[15px] text-ink-faint">
               The tree appears when the expression reduces to one root.
             </span>
           )}

@@ -17,11 +17,11 @@ export function GpuStage({ state }: GpuStageProps) {
           {state.activeInstruction ?? 'Warp idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
-        <span className="text-[10px] text-ink-faint">pc {state.pc}</span>
+        <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">pc {state.pc}</span>
       </div>
 
       <div className="grid grid-cols-3 gap-px border border-line bg-line">
@@ -31,8 +31,8 @@ export function GpuStage({ state }: GpuStageProps) {
           ['memory words', `${state.memory.length}`],
         ].map(([label, value]) => (
           <div key={label} className="bg-panel px-2.5 py-2">
-            <div className="text-[10px] text-ink-faint">{label}</div>
-            <div className="mt-0.5 font-mono text-[12px] text-ink">{value}</div>
+            <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">{label}</div>
+            <div className="mt-0.5 font-mono text-[12px] min-[1700px]:text-[14px] text-ink">{value}</div>
           </div>
         ))}
       </div>
@@ -40,8 +40,8 @@ export function GpuStage({ state }: GpuStageProps) {
       <section className="flex min-h-[260px] flex-1 flex-col border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <Cpu className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">Warp lanes</span>
-          <span className="ml-auto text-[10px] text-ink-faint">
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Warp lanes</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             8 lanes, one instruction stream
           </span>
         </div>
@@ -65,13 +65,13 @@ export function GpuStage({ state }: GpuStageProps) {
               <div className="mt-1 space-y-0.5 font-mono text-[8px]">
                 <div className="flex justify-between gap-0.5">
                   <span className="text-ink-faint">R0</span>
-                  <span className="truncate text-[10px] text-ink" title={`${lane.r0}`}>
+                  <span className="truncate text-[12px] min-[1700px]:text-[14px] text-ink" title={`${lane.r0}`}>
                     {lane.r0}
                   </span>
                 </div>
                 <div className="flex justify-between gap-0.5">
                   <span className="text-ink-faint">R1</span>
-                  <span className="truncate text-[10px] text-ink" title={`${lane.r1}`}>
+                  <span className="truncate text-[12px] min-[1700px]:text-[14px] text-ink" title={`${lane.r1}`}>
                     {lane.r1}
                   </span>
                 </div>
@@ -94,7 +94,7 @@ export function GpuStage({ state }: GpuStageProps) {
           ))}
         </div>
 
-        <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[9px] text-ink-faint">
+        <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
           <span>exec 1 = active</span>
           <span>exec 0 = masked by divergence</span>
         </div>
@@ -103,13 +103,13 @@ export function GpuStage({ state }: GpuStageProps) {
       <section className="border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <MemoryStick className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">Global memory</span>
-          <span className="ml-auto text-[10px] text-ink-faint">{state.memory.length} words</span>
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Global memory</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">{state.memory.length} words</span>
         </div>
 
         <div className="mt-1.5 flex min-h-10 flex-wrap gap-1">
           {state.memory.length === 0 ? (
-            <span className="text-[10px] text-ink-faint">No stores yet.</span>
+            <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">No stores yet.</span>
           ) : (
             state.memory.map((entry) => (
               <span

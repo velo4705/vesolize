@@ -68,35 +68,38 @@ export function StepExplainer({
   const command = findCheatCommand(token, metadata.cheatSheet);
   const changes = stateChanges(previousStep, step);
 
+  // Type scales with viewport width (clamp floors keep mobile sizes), so
+  // text stays legible on large/high-resolution displays instead of
+  // shrinking relative to the screen.
   return (
-    <div className="mt-2 border-t border-line pt-2">
-      <div className="grid gap-2 sm:grid-cols-3">
-        <section className="border border-line bg-paper p-2">
-          <div className="text-[11px] text-ink-faint">Active command</div>
-          <div className="mt-1 flex items-center gap-1.5">
-            <code className="border border-blueprint bg-blueprint/5 px-1.5 py-0.5 font-mono text-[12px] text-blueprint">
+    <div className="mt-3 border-t border-line pt-3">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <section className="border border-line bg-paper p-3">
+          <div className="text-[clamp(12px,0.3vw+10px,15px)] font-medium text-ink-faint">Active command</div>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <code className="border border-blueprint bg-blueprint/5 px-2 py-1 font-mono text-[clamp(15px,0.4vw+12px,19px)] text-blueprint">
               {token || 'machine tick'}
             </code>
             {command?.label && (
-              <span className="truncate text-[12px] text-ink-soft">{command.label}</span>
+              <span className="text-[clamp(14px,0.4vw+11px,17px)] text-ink-soft">{command.label}</span>
             )}
           </div>
-          <p className="mt-1 text-[11px] leading-5 text-ink-faint">
+          <p className="mt-2 text-[clamp(14px,0.5vw+10px,18px)] leading-[1.55] text-ink-faint">
             {command?.description ?? 'This step has no source token. It is a machine transition.'}
           </p>
         </section>
 
-        <section className="border border-line bg-paper p-2">
-          <div className="text-[11px] text-ink-faint">What changed</div>
+        <section className="border border-line bg-paper p-3">
+          <div className="text-[clamp(12px,0.3vw+10px,15px)] font-medium text-ink-faint">What changed</div>
           {changes.length === 0 ? (
-            <p className="mt-1 text-[11px] leading-5 text-ink-faint">
+            <p className="mt-2 text-[clamp(14px,0.5vw+10px,18px)] leading-[1.55] text-ink-faint">
               No visible machine field changed, or this is the first step.
             </p>
           ) : (
-            <div className="mt-1 space-y-0.5">
+            <div className="mt-2 space-y-1.5">
               {changes.map((change) => (
-                <div key={change.key} className="flex items-center gap-1 text-[11px]">
-                  <span className="w-20 shrink-0 truncate text-ink-faint">{change.key}</span>
+                <div key={change.key} className="flex items-center gap-1.5 text-[clamp(13px,0.4vw+10px,17px)] leading-[1.55]">
+                  <span className="w-28 shrink-0 truncate text-ink-faint">{change.key}</span>
                   <span className="truncate text-ink-soft">{change.from}</span>
                   <span className="shrink-0 text-ink-faint">→</span>
                   <span className="truncate text-ink">{change.to}</span>
@@ -106,10 +109,10 @@ export function StepExplainer({
           )}
         </section>
 
-        <section className="border border-moss/40 bg-moss/5 p-2">
-          <div className="text-[11px] text-moss">Concept</div>
-          <div className="mt-0.5 text-[12px] font-medium text-ink">{metadata.dsaConceptTag}</div>
-          <p className="mt-1 text-[11px] leading-5 text-ink-soft">{metadata.dsaTakeaway}</p>
+        <section className="border border-moss/40 bg-moss/5 p-3">
+          <div className="text-[clamp(12px,0.3vw+10px,15px)] font-medium text-moss">Concept</div>
+          <div className="mt-1 text-[clamp(15px,0.4vw+12px,19px)] font-medium text-ink">{metadata.dsaConceptTag}</div>
+          <p className="mt-1.5 text-[clamp(14px,0.5vw+10px,18px)] leading-[1.55] text-ink-soft">{metadata.dsaTakeaway}</p>
         </section>
       </div>
     </div>

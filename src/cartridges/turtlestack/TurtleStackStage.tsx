@@ -26,7 +26,7 @@ export function TurtleStackStage({ state }: TurtleStackStageProps) {
         <span className="font-mono text-[10px] text-ink-soft">
           {state.lastAction?.detail ?? 'Turtle idle'}
         </span>
-        <span className="ml-auto text-[10px] text-ink-faint">
+        <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
           {state.segments.length} segments
         </span>
       </div>
@@ -34,8 +34,8 @@ export function TurtleStackStage({ state }: TurtleStackStageProps) {
       <div className="grid min-h-0 flex-1 gap-2.5 md:grid-cols-[minmax(0,1fr)_180px]">
         <section className="flex min-h-[260px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium text-ink">Vector drawing canvas</span>
-            <span className="ml-auto text-[10px] text-ink-faint">SVG</span>
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Vector drawing canvas</span>
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">SVG</span>
           </div>
           <div className="mt-2 min-h-0 flex-1 border border-line bg-paper p-2">
             <svg viewBox={viewBox} className="h-full w-full" aria-hidden="true">
@@ -64,8 +64,8 @@ export function TurtleStackStage({ state }: TurtleStackStageProps) {
         </section>
 
         <section className="flex min-h-[180px] flex-col border border-line bg-panel p-2.5">
-          <div className="text-[11px] font-medium text-ink">Turtle state</div>
-          <div className="mt-1.5 space-y-1 text-[10px] text-ink-soft">
+          <div className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Turtle state</div>
+          <div className="mt-1.5 space-y-1 text-[12px] min-[1700px]:text-[14px] text-ink-soft">
             {[
               ['x', state.turtle.x.toFixed(1)],
               ['y', state.turtle.y.toFixed(1)],
@@ -83,13 +83,13 @@ export function TurtleStackStage({ state }: TurtleStackStageProps) {
       </div>
 
       <section className="border border-line bg-panel p-2.5">
-        <div className="flex items-center gap-2 text-[10px] text-ink-soft">
+        <div className="flex items-center gap-2 text-[12px] min-[1700px]:text-[14px] text-ink-soft">
           <span>Parameter stack</span>
           <span className="ml-auto">{state.stack.length} items</span>
         </div>
         <div className="mt-1 flex min-h-8 gap-1 overflow-x-auto pb-1">
           {state.stack.length === 0 ? (
-            <span className="text-[10px] text-ink-faint">empty</span>
+            <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">empty</span>
           ) : (
             state.stack.map((value, index) => (
               <span

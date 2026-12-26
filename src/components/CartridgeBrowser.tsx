@@ -117,7 +117,7 @@ export function CartridgeBrowser({
             <h2 id="cartridge-browser-title" className="text-[15px] font-semibold text-ink">
               Cartridge browser
             </h2>
-            <p className="mt-0.5 text-[10px] text-ink-soft">
+            <p className="mt-0.5 text-[12px] min-[1700px]:text-[14px] text-ink-soft">
               Search by language or computer-science concept.
             </p>
           </div>
@@ -139,7 +139,7 @@ export function CartridgeBrowser({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search cartridges or concepts..."
-              className="min-w-0 flex-1 bg-transparent text-[12px] text-ink placeholder:text-ink-faint focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent text-[clamp(14px,0.3vw+12px,16px)] text-ink placeholder:text-ink-faint focus:outline-none"
             />
             {query && (
               <button
@@ -161,7 +161,7 @@ export function CartridgeBrowser({
                 onClick={() => setTab(item.id)}
                 aria-pressed={tab === item.id}
                 className={cn(
-                  'border px-2 py-1 text-[10px] transition-colors',
+                  'border px-2 py-1 text-[12px] min-[1700px]:text-[14px] transition-colors',
                   tab === item.id
                     ? 'border-ink bg-board text-ink'
                     : 'border-line bg-panel text-ink-soft hover:bg-board hover:text-ink',
@@ -183,7 +183,7 @@ export function CartridgeBrowser({
                   onClick={() => setSort(id)}
                   aria-pressed={sort === id}
                   className={cn(
-                    'border px-1.5 py-1 text-[9px] transition-colors',
+                    'border px-1.5 py-1 text-[11px] min-[1700px]:text-[13px] transition-colors',
                     sort === id
                       ? 'border-signal bg-signal-soft text-signal'
                       : 'border-line bg-panel text-ink-soft hover:bg-board hover:text-ink',
@@ -198,7 +198,7 @@ export function CartridgeBrowser({
 
         <div className="min-h-0 flex-1 overflow-y-auto p-2.5 sm:p-3">
           {sorted.length === 0 ? (
-            <div className="flex min-h-[180px] items-center justify-center border border-dashed border-line px-4 text-center text-[11px] text-ink-faint">
+            <div className="flex min-h-[180px] items-center justify-center border border-dashed border-line px-4 text-center text-[13px] min-[1700px]:text-[15px] text-ink-faint">
               No cartridges match "{query}".
             </div>
           ) : (
@@ -218,7 +218,7 @@ export function CartridgeBrowser({
                     )}
                   >
                     <span className="flex items-start gap-2">
-                      <span className="min-w-0 flex-1 text-[12px] font-medium text-ink">
+                      <span className="min-w-0 flex-1 text-[clamp(13px,0.35vw+11px,16px)] font-medium text-ink">
                         {item.name}
                       </span>
                       <span
@@ -230,7 +230,7 @@ export function CartridgeBrowser({
                         {item.difficulty}
                       </span>
                     </span>
-                    <span className="mt-1 flex items-center gap-2 text-[9px] text-ink-faint">
+                    <span className="mt-1 flex items-center gap-2 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
                       {getCategoryLabel(item.category)}
                       {(item.featuredRank ?? 999) <= 12 && (
                         <span className="inline-flex items-center gap-0.5 border border-ochre bg-ochre/10 px-1 py-0.5 text-[8px] text-ochre shadow-[0_0_8px_-3px_currentColor]">
@@ -244,10 +244,10 @@ export function CartridgeBrowser({
                         </span>
                       )}
                     </span>
-                    <span className="mt-1 line-clamp-2 text-[10px] leading-4 text-ink-soft">
+                    <span className="mt-1 line-clamp-2 text-[clamp(12px,0.3vw+10px,14px)] leading-[1.5] text-ink-soft">
                       {item.dsaConceptTag}
                     </span>
-                    <span className="mt-auto line-clamp-2 pt-2 text-[9px] leading-4 text-ink-faint">
+                    <span className="mt-auto line-clamp-2 pt-2 text-[11px] min-[1700px]:text-[13px] leading-4 text-ink-faint">
                       {item.summary}
                     </span>
                   </button>
@@ -257,7 +257,7 @@ export function CartridgeBrowser({
           )}
         </div>
 
-        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-line px-3 py-2 text-[9px] text-ink-faint sm:px-4">
+        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-line px-3 py-2 text-[11px] min-[1700px]:text-[13px] text-ink-faint sm:px-4">
           <span>{sorted.length} shown</span>
           <span>Escape closes</span>
         </footer>

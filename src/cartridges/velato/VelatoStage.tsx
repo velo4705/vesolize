@@ -40,7 +40,7 @@ export function VelatoStage({ state }: VelatoStageProps) {
           {state.lastAction ? `Last command: ${state.lastAction.label}` : 'Velato idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
@@ -48,18 +48,18 @@ export function VelatoStage({ state }: VelatoStageProps) {
 
       <section className="border border-line bg-panel p-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-medium text-ink">Interval</span>
-          <span className="border border-blueprint bg-blueprint/5 px-2 py-0.5 text-[11px] text-blueprint">
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Interval</span>
+          <span className="border border-blueprint bg-blueprint/5 px-2 py-0.5 text-[13px] min-[1700px]:text-[15px] text-blueprint">
             root {state.rootNote}
           </span>
           {state.interval !== null && (
-            <span className="border border-moss bg-moss/10 px-2 py-0.5 text-[11px] text-moss">
+            <span className="border border-moss bg-moss/10 px-2 py-0.5 text-[13px] min-[1700px]:text-[15px] text-moss">
               {state.interval >= 0 ? '+' : ''}
               {state.interval} semitones → {state.command}
             </span>
           )}
           {state.currentNote && (
-            <span className="ml-auto text-[10px] text-ink-faint">
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
               target {state.currentNote}
             </span>
           )}
@@ -69,8 +69,8 @@ export function VelatoStage({ state }: VelatoStageProps) {
       <section className="border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <Music className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">Piano keyboard</span>
-          <span className="ml-auto text-[10px] text-ink-faint">C4 to B5</span>
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Piano keyboard</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">C4 to B5</span>
         </div>
 
         <div className="mt-2 flex h-20 items-end gap-px overflow-hidden border border-line bg-paper p-1">
@@ -103,7 +103,7 @@ export function VelatoStage({ state }: VelatoStageProps) {
 
       <div className="grid min-h-0 flex-1 gap-2.5 md:grid-cols-[minmax(0,1fr)_190px]">
         <section className="flex min-h-[180px] flex-col border border-line bg-panel p-2.5">
-          <div className="text-[11px] font-medium text-ink">Command map</div>
+          <div className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Command map</div>
           <div className="mt-1.5 min-h-0 flex-1 space-y-1 overflow-y-auto">
             {COMMANDS.map(([interval, label]) => {
               const active = state.interval === interval;
@@ -111,7 +111,7 @@ export function VelatoStage({ state }: VelatoStageProps) {
                 <div
                   key={interval}
                   className={cn(
-                    'flex items-center gap-2 border px-2 py-1.5 text-[10px]',
+                    'flex items-center gap-2 border px-2 py-1.5 text-[12px] min-[1700px]:text-[14px]',
                     active
                       ? 'border-moss bg-moss/10 text-moss'
                       : 'border-line bg-paper text-ink-soft',
@@ -129,15 +129,15 @@ export function VelatoStage({ state }: VelatoStageProps) {
         <section className="flex min-h-[180px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2">
             <Layers className="h-3.5 w-3.5 text-ink-faint" />
-            <span className="text-[11px] font-medium text-ink">Stack</span>
-            <span className="ml-auto text-[10px] text-ink-faint">
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Stack</span>
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
               depth {state.stack.length}
             </span>
           </div>
 
           <div className="mt-2 flex min-h-0 flex-1 flex-col justify-end gap-1 overflow-y-auto pr-1">
             {reversedStack.length === 0 ? (
-              <div className="m-auto border border-dashed border-line px-3 py-4 text-center text-[10px] text-ink-faint">
+              <div className="m-auto border border-dashed border-line px-3 py-4 text-center text-[12px] min-[1700px]:text-[14px] text-ink-faint">
                 The stack is empty.
               </div>
             ) : (
@@ -145,7 +145,7 @@ export function VelatoStage({ state }: VelatoStageProps) {
                 <div
                   key={`${index}-${value}`}
                   className={cn(
-                    'animate-stack-drop flex items-center justify-between border px-2 py-1.5 font-mono text-[11px]',
+                    'animate-stack-drop flex items-center justify-between border px-2 py-1.5 font-mono text-[11px] min-[1700px]:text-[13px]',
                     index === 0
                       ? 'border-signal bg-signal text-panel'
                       : 'border-line bg-paper text-ink-soft',

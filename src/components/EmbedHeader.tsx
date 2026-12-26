@@ -18,10 +18,10 @@ export function EmbedHeader({
   return (
     <header className="flex h-8 shrink-0 items-center gap-2 border-b border-line bg-panel px-2">
       <BrandMark className="h-5 w-5 text-ink" />
-      <span className="shrink-0 text-[11px] font-semibold tracking-[-0.03em] text-ink">
+      <span className="shrink-0 text-[13px] min-[1700px]:text-[15px] font-semibold tracking-[-0.03em] text-ink">
         v<span className="text-signal">ESO</span>lize
       </span>
-      <span className="min-w-0 truncate border-l border-line pl-2 text-[9px] text-ink-soft">
+      <span className="min-w-0 truncate border-l border-line pl-2 text-[11px] min-[1700px]:text-[13px] text-ink-soft">
         {label}
       </span>
 

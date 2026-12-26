@@ -72,7 +72,7 @@ function GithubMark({ className }: { className?: string }) {
 }
 
 const triggerClass =
-  'flex items-center gap-2 rounded-[3px] border border-line bg-panel px-2.5 py-2 text-[13px] text-ink transition-colors hover:bg-board';
+  'flex items-center gap-2 rounded-[3px] border border-line bg-panel px-2.5 py-2 text-[13px] min-[1700px]:text-[15px] text-ink transition-colors hover:bg-board';
 
 export function AppHeader({
   cartridge,
@@ -129,7 +129,7 @@ export function AppHeader({
           <h1 className="truncate text-[20px] font-semibold leading-none tracking-[-0.045em] text-ink">
             vesolize
           </h1>
-          <p className="mt-1 hidden text-[10px] leading-none text-ink-soft sm:block">
+          <p className="mt-1 hidden text-[12px] min-[1700px]:text-[14px] leading-none text-ink-soft sm:block">
             code as a controller
           </p>
         </div>
@@ -163,7 +163,7 @@ export function AppHeader({
         >
           <Cpu className="h-3.5 w-3.5 shrink-0 text-ink-soft" />
           <span className="max-w-28 truncate">{cartridge.name}</span>
-          <span className="hidden border-l border-line pl-2 font-mono text-[10px] text-ink-soft md:inline">
+          <span className="hidden border-l border-line pl-2 font-mono text-[12px] min-[1700px]:text-[14px] text-ink-soft md:inline">
             {cartridge.dsaConceptTag}
           </span>
           <ChevronDown className="h-3.5 w-3.5 shrink-0 text-ink-soft" />
@@ -171,7 +171,7 @@ export function AppHeader({
 
         {subCartridges.length > 0 && (
           <>
-            <span className="shrink-0 text-[10px] text-ink-faint">/</span>
+            <span className="shrink-0 text-[12px] min-[1700px]:text-[14px] text-ink-faint">/</span>
             <select
               value={activeSub?.id ?? subCartridges[0].id}
               onChange={(event) => {
@@ -180,7 +180,7 @@ export function AppHeader({
               }}
               aria-label="Cartridge variant"
               title={activeSub?.badge ? `${activeSub.name}: ${activeSub.badge}` : activeSub?.name}
-              className="h-10 w-auto min-w-[8.5rem] max-w-[11rem] shrink-0 rounded-[3px] border border-line bg-panel px-2 text-[11px] text-ink focus:border-signal focus:outline-none sm:min-w-[10rem] sm:text-[12px]"
+              className="h-10 w-auto min-w-[8.5rem] max-w-[11rem] shrink-0 rounded-[3px] border border-line bg-panel px-2 text-[13px] min-[1700px]:text-[15px] text-ink focus:border-signal focus:outline-none sm:min-w-[10rem] sm:text-[12px]"
             >
               {subCartridges.map((sub) => (
                 <option key={sub.id} value={sub.id}>
@@ -231,13 +231,13 @@ export function AppHeader({
                     )}
                   >
                     <span className="flex items-center gap-2">
-                      <span className="font-mono text-[10px] text-ink-faint">
+                      <span className="font-mono text-[12px] min-[1700px]:text-[14px] text-ink-faint">
                         {String(index + 1).padStart(2, '0')}
                       </span>
-                      <span className="text-[13px] font-medium text-ink">{example.title}</span>
+                      <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">{example.title}</span>
                       {selected && <Check className="ml-auto h-3.5 w-3.5 text-signal" />}
                     </span>
-                    <span className="line-clamp-1 pl-6 text-[11px] text-ink-soft">
+                    <span className="line-clamp-1 pl-6 text-[13px] min-[1700px]:text-[15px] text-ink-soft">
                       {example.description}
                     </span>
                   </button>
@@ -303,14 +303,14 @@ export function AppHeader({
               aria-label="Theme and accessibility settings"
               className="animate-menu-in absolute right-0 top-[calc(100%+6px)] z-50 w-72 border border-line bg-panel p-2.5 shadow-[var(--shadow-popover)]"
             >
-              <div className="text-[10px] font-medium text-ink-soft">Theme</div>
+              <div className="text-[12px] min-[1700px]:text-[14px] font-medium text-ink-soft">Theme</div>
               <div className="mt-1 grid grid-cols-2 gap-1">
                 <button
                   type="button"
                   onClick={() => onThemeChange('light')}
                   aria-pressed={theme === 'light'}
                   className={cn(
-                    'flex items-center justify-center gap-1 border px-1.5 py-1.5 text-[9px]',
+                    'flex items-center justify-center gap-1 border px-1.5 py-1.5 text-[11px] min-[1700px]:text-[13px]',
                     theme === 'light'
                       ? 'border-ink bg-board text-ink'
                       : 'border-line bg-paper text-ink-soft',
@@ -323,7 +323,7 @@ export function AppHeader({
                   onClick={() => onThemeChange('dark')}
                   aria-pressed={theme === 'dark'}
                   className={cn(
-                    'flex items-center justify-center gap-1 border px-1.5 py-1.5 text-[9px]',
+                    'flex items-center justify-center gap-1 border px-1.5 py-1.5 text-[11px] min-[1700px]:text-[13px]',
                     theme === 'dark'
                       ? 'border-ink bg-board text-ink'
                       : 'border-line bg-paper text-ink-soft',
@@ -339,7 +339,7 @@ export function AppHeader({
                   role="switch"
                   aria-checked={colorblind}
                   onClick={onToggleColorblind}
-                  className="flex w-full items-center justify-between gap-2 whitespace-nowrap border border-line bg-paper px-2 py-1.5 text-[10px] text-ink"
+                  className="flex w-full items-center justify-between gap-2 whitespace-nowrap border border-line bg-paper px-2 py-1.5 text-[12px] min-[1700px]:text-[14px] text-ink"
                 >
                   <span>Colorblind / contrast</span>
                   <span
@@ -357,7 +357,7 @@ export function AppHeader({
                   role="switch"
                   aria-checked={reducedMotion}
                   onClick={onToggleReducedMotion}
-                  className="mt-1 flex w-full items-center justify-between gap-2 border border-line bg-paper px-2 py-1.5 text-[10px] text-ink"
+                  className="mt-1 flex w-full items-center justify-between gap-2 border border-line bg-paper px-2 py-1.5 text-[12px] min-[1700px]:text-[14px] text-ink"
                 >
                   <span>Reduced motion</span>
                   <span
@@ -372,7 +372,7 @@ export function AppHeader({
               </div>
 
               <div className="mt-3 border-t border-line pt-2">
-                <div className="flex items-center justify-between text-[10px] text-ink-soft">
+                <div className="flex items-center justify-between text-[12px] min-[1700px]:text-[14px] text-ink-soft">
                   <span>Max steps</span>
                   <span className="font-mono text-ink">{maxSteps.toLocaleString()}</span>
                 </div>
@@ -397,7 +397,7 @@ export function AppHeader({
               </div>
 
               <div className="mt-3 border-t border-line pt-2">
-                <div className="flex items-center gap-1 text-[9px]">
+                <div className="flex items-center gap-1 text-[11px] min-[1700px]:text-[13px]">
                   <span
                     className={cn(
                       'border px-1 py-0.5',
@@ -416,7 +416,7 @@ export function AppHeader({
                   type="button"
                   onClick={onResyncOffline}
                   disabled={offlineSyncing}
-                  className="mt-1 w-full border border-line bg-paper px-1.5 py-1 text-[9px] text-ink-soft hover:bg-board hover:text-ink disabled:opacity-40"
+                  className="mt-1 w-full border border-line bg-paper px-1.5 py-1 text-[11px] min-[1700px]:text-[13px] text-ink-soft hover:bg-board hover:text-ink disabled:opacity-40"
                 >
                   {offlineSyncing ? 'Re-syncing…' : 'Re-sync Offline Cache'}
                 </button>
@@ -447,7 +447,7 @@ export function AppHeader({
             aria-expanded={shareOpen}
             aria-label="Share and export"
             title="Share and export"
-            className="flex h-10 items-center gap-1.5 rounded-[3px] border border-ink bg-transparent px-3 text-[13px] font-medium text-ink transition-colors hover:bg-ink hover:text-panel"
+            className="flex h-10 items-center gap-1.5 rounded-[3px] border border-ink bg-transparent px-3 text-[13px] min-[1700px]:text-[15px] font-medium text-ink transition-colors hover:bg-ink hover:text-panel"
           >
             <Share2 className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Share</span>
@@ -459,7 +459,7 @@ export function AppHeader({
               className="animate-menu-in absolute right-0 top-[calc(100%+6px)] z-50 w-64 border border-line bg-panel p-1 shadow-[var(--shadow-popover)]"
             >
               {shareUrlLength > 2000 && (
-                <div className="mb-1 border border-ochre/50 bg-ochre/10 px-2 py-1.5 text-[9px] leading-4 text-ochre">
+                <div className="mb-1 border border-ochre/50 bg-ochre/10 px-2 py-1.5 text-[11px] min-[1700px]:text-[13px] leading-4 text-ochre">
                   This link is {shareUrlLength.toLocaleString()} characters. A long snippet may be
                   better as a `.vesolize.json` file or a public Gist.
                 </div>
@@ -471,7 +471,7 @@ export function AppHeader({
                   setShareOpen(false);
                   onShare();
                 }}
-                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[11px] text-ink-soft hover:bg-board hover:text-ink"
+                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[13px] min-[1700px]:text-[15px] text-ink-soft hover:bg-board hover:text-ink"
               >
                 <Share2 className="h-3.5 w-3.5" /> Copy share link
               </button>
@@ -482,7 +482,7 @@ export function AppHeader({
                   setShareOpen(false);
                   onCopyEmbed();
                 }}
-                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[11px] text-ink-soft hover:bg-board hover:text-ink"
+                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[13px] min-[1700px]:text-[15px] text-ink-soft hover:bg-board hover:text-ink"
               >
                 Copy iframe Embed
               </button>
@@ -493,7 +493,7 @@ export function AppHeader({
                   setShareOpen(false);
                   onExportTrace();
                 }}
-                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[11px] text-ink-soft hover:bg-board hover:text-ink"
+                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[13px] min-[1700px]:text-[15px] text-ink-soft hover:bg-board hover:text-ink"
               >
                 Export trace (.md)
               </button>
@@ -504,7 +504,7 @@ export function AppHeader({
                   setShareOpen(false);
                   onExportGif();
                 }}
-                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[11px] text-ink-soft hover:bg-board hover:text-ink"
+                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[13px] min-[1700px]:text-[15px] text-ink-soft hover:bg-board hover:text-ink"
               >
                 Export GIF / Video
               </button>
@@ -515,7 +515,7 @@ export function AppHeader({
                   setShareOpen(false);
                   onExportJson();
                 }}
-                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[11px] text-ink-soft hover:bg-board hover:text-ink"
+                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[13px] min-[1700px]:text-[15px] text-ink-soft hover:bg-board hover:text-ink"
               >
                 Download .vesolize.json
               </button>
@@ -523,7 +523,7 @@ export function AppHeader({
                 type="button"
                 role="menuitem"
                 onClick={() => importRef.current?.click()}
-                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[11px] text-ink-soft hover:bg-board hover:text-ink"
+                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[13px] min-[1700px]:text-[15px] text-ink-soft hover:bg-board hover:text-ink"
               >
                 Import .vesolize.json
               </button>
@@ -541,7 +541,7 @@ export function AppHeader({
                     })
                     .catch(() => undefined);
                 }}
-                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[11px] text-ink-soft hover:bg-board hover:text-ink"
+                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-[13px] min-[1700px]:text-[15px] text-ink-soft hover:bg-board hover:text-ink"
               >
                 Load Gist ID
               </button>
@@ -601,7 +601,7 @@ export function AppHeader({
             className="animate-menu-in absolute bottom-0 left-0 right-0 max-h-[88vh] overflow-y-auto border-t border-line bg-panel p-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
           >
             <div className="flex items-center gap-2 border-b border-line pb-2">
-              <span className="text-[12px] font-medium text-ink">Menu</span>
+              <span className="text-[12px] min-[1700px]:text-[14px] font-medium text-ink">Menu</span>
               <button
                 ref={mobileCloseRef}
                 type="button"
@@ -615,7 +615,7 @@ export function AppHeader({
 
             {subCartridges.length > 0 && (
               <div className="mt-2">
-                <div className="text-[9px] text-ink-faint">Variant / dialect</div>
+                <div className="text-[11px] min-[1700px]:text-[13px] text-ink-faint">Variant / dialect</div>
                 <select
                   value={activeSub?.id ?? subCartridges[0].id}
                   onChange={(event) => {
@@ -623,7 +623,7 @@ export function AppHeader({
                     setMobileMenuOpen(false);
                   }}
                   aria-label="Cartridge variant"
-                  className="mt-1 h-10 w-full border border-line bg-paper px-2 text-[12px] text-ink"
+                  className="mt-1 h-10 w-full border border-line bg-paper px-2 text-[12px] min-[1700px]:text-[14px] text-ink"
                 >
                   {subCartridges.map((sub) => (
                     <option key={sub.id} value={sub.id}>
@@ -635,7 +635,7 @@ export function AppHeader({
             )}
 
             <div className="mt-3">
-              <div className="text-[9px] text-ink-faint">Examples</div>
+              <div className="text-[11px] min-[1700px]:text-[13px] text-ink-faint">Examples</div>
               <div className="mt-1 grid grid-cols-2 gap-1">
                 {examples.slice(0, 8).map((example) => (
                   <button
@@ -646,7 +646,7 @@ export function AppHeader({
                       setMobileMenuOpen(false);
                     }}
                     className={cn(
-                      'border px-1.5 py-1.5 text-left text-[9px]',
+                      'border px-1.5 py-1.5 text-left text-[11px] min-[1700px]:text-[13px]',
                       activeExample?.id === example.id
                         ? 'border-signal bg-signal-soft text-signal'
                         : 'border-line bg-paper text-ink-soft',
@@ -665,7 +665,7 @@ export function AppHeader({
                   onInfo();
                   setMobileMenuOpen(false);
                 }}
-                className="border border-line bg-paper px-1.5 py-2 text-[10px] text-ink-soft"
+                className="border border-line bg-paper px-1.5 py-2 text-[12px] min-[1700px]:text-[14px] text-ink-soft"
               >
                 INFO Cheat Sheet
               </button>
@@ -675,21 +675,21 @@ export function AppHeader({
                   onRandom();
                   setMobileMenuOpen(false);
                 }}
-                className="border border-line bg-paper px-1.5 py-2 text-[10px] text-ink-soft"
+                className="border border-line bg-paper px-1.5 py-2 text-[12px] min-[1700px]:text-[14px] text-ink-soft"
               >
                 Random Machine
               </button>
             </div>
 
             <div className="mt-3 border-t border-line pt-2">
-              <div className="text-[9px] text-ink-faint">Accessibility / theme</div>
+              <div className="text-[11px] min-[1700px]:text-[13px] text-ink-faint">Accessibility / theme</div>
               <div className="mt-1 grid grid-cols-2 gap-1">
                 <button
                   type="button"
                   onClick={() => onThemeChange('light')}
                   aria-pressed={theme === 'light'}
                   className={cn(
-                    'border px-1.5 py-1.5 text-[9px]',
+                    'border px-1.5 py-1.5 text-[11px] min-[1700px]:text-[13px]',
                     theme === 'light'
                       ? 'border-ink bg-board text-ink'
                       : 'border-line bg-paper text-ink-soft',
@@ -702,7 +702,7 @@ export function AppHeader({
                   onClick={() => onThemeChange('dark')}
                   aria-pressed={theme === 'dark'}
                   className={cn(
-                    'border px-1.5 py-1.5 text-[9px]',
+                    'border px-1.5 py-1.5 text-[11px] min-[1700px]:text-[13px]',
                     theme === 'dark'
                       ? 'border-ink bg-board text-ink'
                       : 'border-line bg-paper text-ink-soft',
@@ -721,7 +721,7 @@ export function AppHeader({
                   role="switch"
                   aria-checked={checked as boolean}
                   onClick={toggle as () => void}
-                  className="mt-1 flex w-full items-center justify-between border border-line bg-paper px-2 py-1.5 text-[9px] text-ink"
+                  className="mt-1 flex w-full items-center justify-between border border-line bg-paper px-2 py-1.5 text-[11px] min-[1700px]:text-[13px] text-ink"
                 >
                   <span>{label as string}</span>
                   <span className={(checked as boolean) ? 'text-moss' : 'text-ink-faint'}>
@@ -731,7 +731,7 @@ export function AppHeader({
               ))}
 
               <div className="mt-2 border-t border-line pt-2">
-                <div className="flex items-center justify-between text-[9px] text-ink-soft">
+                <div className="flex items-center justify-between text-[11px] min-[1700px]:text-[13px] text-ink-soft">
                   <span>Max steps</span>
                   <span className="font-mono text-ink">{maxSteps.toLocaleString()}</span>
                 </div>
@@ -756,7 +756,7 @@ export function AppHeader({
               </div>
 
               <div className="mt-2 border-t border-line pt-2">
-                <div className="flex items-center gap-1 text-[9px]">
+                <div className="flex items-center gap-1 text-[11px] min-[1700px]:text-[13px]">
                   <span
                     className={cn(
                       'border px-1 py-0.5',
@@ -773,14 +773,14 @@ export function AppHeader({
                   type="button"
                   onClick={onResyncOffline}
                   disabled={offlineSyncing}
-                  className="mt-1 w-full border border-line bg-paper px-1.5 py-1 text-[9px] text-ink-soft disabled:opacity-40"
+                  className="mt-1 w-full border border-line bg-paper px-1.5 py-1 text-[11px] min-[1700px]:text-[13px] text-ink-soft disabled:opacity-40"
                 >
                   {offlineSyncing ? 'Re-syncing…' : 'Re-sync Offline Cache'}
                 </button>
               </div>
             </div>
 
-            <div className="mt-3 flex items-center gap-2 border-t border-line pt-2 text-[9px] text-ink-faint">
+            <div className="mt-3 flex items-center gap-2 border-t border-line pt-2 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
               <a
                 href="https://github.com/velo4705/vesolize"
                 target="_blank"

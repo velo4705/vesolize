@@ -786,8 +786,8 @@ export default function App() {
                 aria-pressed={mobileView === view}
                 className={
                   mobileView === view
-                    ? 'flex-1 bg-signal px-2 py-1 text-[10px] font-medium text-panel'
-                    : 'flex-1 px-2 py-1 text-[10px] text-ink-soft'
+                    ? 'flex-1 bg-signal px-2 py-1 text-[12px] min-[1700px]:text-[14px] font-medium text-panel'
+                    : 'flex-1 px-2 py-1 text-[12px] min-[1700px]:text-[14px] text-ink-soft'
                 }
               >
                 {view === 'machine' ? 'Machine' : view === 'code' ? 'Code' : 'Split'}
@@ -798,7 +798,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setMobileView('code')}
-              className="border border-ink bg-panel px-2 py-1 text-[10px] font-medium text-ink"
+              className="border border-ink bg-panel px-2 py-1 text-[12px] min-[1700px]:text-[14px] font-medium text-ink"
             >
               Edit Code
             </button>
@@ -857,7 +857,7 @@ export default function App() {
                 playStart();
               }
             }}
-            className="fixed bottom-44 right-4 z-40 flex items-center gap-1.5 border border-signal bg-signal px-3 py-2 text-[11px] font-medium text-panel shadow-[var(--shadow-popover)] md:hidden"
+            className="fixed bottom-44 right-4 z-40 flex items-center gap-1.5 border border-signal bg-signal px-3 py-2 text-[13px] min-[1700px]:text-[15px] font-medium text-panel shadow-[var(--shadow-popover)] md:hidden"
           >
             <Play className="h-3.5 w-3.5" /> Visualize
           </button>

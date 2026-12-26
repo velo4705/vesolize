@@ -49,7 +49,7 @@ export function LifeStage({ state }: LifeStageProps) {
           {state.lastAction?.label ?? 'Life idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
@@ -63,8 +63,8 @@ export function LifeStage({ state }: LifeStageProps) {
           ['died', `${state.died.length}`],
         ].map(([label, value]) => (
           <div key={label} className="bg-panel px-2.5 py-2">
-            <div className="text-[10px] text-ink-faint">{label}</div>
-            <div className="mt-0.5 font-mono text-[12px] text-ink">{value}</div>
+            <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">{label}</div>
+            <div className="mt-0.5 font-mono text-[12px] min-[1700px]:text-[14px] text-ink">{value}</div>
           </div>
         ))}
       </div>
@@ -72,8 +72,8 @@ export function LifeStage({ state }: LifeStageProps) {
       <div className="grid min-h-0 flex-1 gap-2.5 md:grid-cols-[minmax(0,1fr)_180px]">
         <section className="flex min-h-[220px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium text-ink">Cellular grid</span>
-            <span className="ml-auto text-[10px] text-ink-faint">
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Cellular grid</span>
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
               {width} by {height} view
             </span>
           </div>
@@ -118,7 +118,7 @@ export function LifeStage({ state }: LifeStageProps) {
             </div>
           </div>
 
-          <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[9px] text-ink-faint">
+          <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
             <span className="flex items-center gap-1">
               <span className="h-2.5 w-2.5 border border-line bg-ink" /> alive
             </span>
@@ -133,14 +133,14 @@ export function LifeStage({ state }: LifeStageProps) {
         </section>
 
         <section className="flex min-h-[180px] flex-col border border-line bg-panel p-2.5">
-          <div className="text-[11px] font-medium text-ink">Cell inspector</div>
+          <div className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Cell inspector</div>
 
           {hover ? (
             <>
-              <div className="mt-1.5 border border-line bg-paper px-2 py-1.5 text-[10px] text-ink-soft">
+              <div className="mt-1.5 border border-line bg-paper px-2 py-1.5 text-[12px] min-[1700px]:text-[14px] text-ink-soft">
                 cell {hover.x}, {hover.y}
               </div>
-              <div className="mt-1 flex items-center justify-between text-[10px] text-ink-soft">
+              <div className="mt-1 flex items-center justify-between text-[12px] min-[1700px]:text-[14px] text-ink-soft">
                 <span>{hoverAlive ? 'alive' : 'dead'}</span>
                 <span>{hoverNeighbors} neighbours</span>
               </div>
@@ -170,13 +170,13 @@ export function LifeStage({ state }: LifeStageProps) {
                 })}
               </div>
 
-              <p className="mt-2 border-t border-line pt-1.5 text-[10px] leading-4 text-ink-faint">
+              <p className="mt-2 border-t border-line pt-1.5 text-[12px] min-[1700px]:text-[14px] leading-4 text-ink-faint">
                 A live cell with 2 or 3 neighbours survives. A dead cell with exactly 3
                 neighbours is born.
               </p>
             </>
           ) : (
-            <div className="mt-2 flex flex-1 items-center justify-center border border-dashed border-line px-3 text-center text-[10px] text-ink-faint">
+            <div className="mt-2 flex flex-1 items-center justify-center border border-dashed border-line px-3 text-center text-[12px] min-[1700px]:text-[14px] text-ink-faint">
               Hover a grid cell to see its coordinates, state, and eight neighbours.
             </div>
           )}

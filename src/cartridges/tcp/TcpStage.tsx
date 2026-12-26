@@ -38,7 +38,7 @@ function StateColumn({
         ) : (
           <Server className="h-3.5 w-3.5 text-ink-faint" />
         )}
-        <span className="text-[11px] font-medium text-ink">{title}</span>
+        <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">{title}</span>
         <span
           className={cn(
             'ml-auto font-mono text-[9px]',
@@ -54,7 +54,7 @@ function StateColumn({
           <div
             key={item}
             className={cn(
-              'flex flex-1 items-center gap-1.5 border-b border-line px-1.5 text-[9px] last:border-b-0',
+              'flex flex-1 items-center gap-1.5 border-b border-line px-1.5 text-[11px] min-[1700px]:text-[13px] last:border-b-0',
               item === active
                 ? tone === 'client'
                   ? 'bg-signal-soft text-signal'
@@ -89,12 +89,12 @@ export function TcpStage({ state }: TcpStageProps) {
           {state.lastAction?.label ?? 'Network idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
         {state.dropNext && (
-          <span className="border border-signal px-1.5 py-0.5 text-[9px] text-signal">
+          <span className="border border-signal px-1.5 py-0.5 text-[11px] min-[1700px]:text-[13px] text-signal">
             next packet drops
           </span>
         )}
@@ -109,7 +109,7 @@ export function TcpStage({ state }: TcpStageProps) {
           ['retries', `${state.retransmits}`],
         ].map(([label, value]) => (
           <div key={label} className="bg-panel px-2 py-1.5">
-            <div className="text-[9px] text-ink-faint">{label}</div>
+            <div className="text-[11px] min-[1700px]:text-[13px] text-ink-faint">{label}</div>
             <div className="mt-0.5 truncate font-mono text-[10px] text-ink">{value}</div>
           </div>
         ))}
@@ -125,13 +125,13 @@ export function TcpStage({ state }: TcpStageProps) {
 
         <section className="relative flex min-h-[180px] flex-col items-center border border-line bg-panel p-2 md:min-h-0">
           <div className="absolute bottom-2 left-1/2 top-2 w-px bg-line" />
-          <div className="relative z-10 flex items-center gap-1 text-[9px] text-ink-faint">
+          <div className="relative z-10 flex items-center gap-1 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
             <ArrowLeftRight className="h-3 w-3" />
             wire
           </div>
           <div className="relative z-10 mt-2 flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5 overflow-y-auto">
             {state.packets.length === 0 ? (
-              <div className="border border-dashed border-line bg-panel px-2 py-3 text-center text-[9px] text-ink-faint">
+              <div className="border border-dashed border-line bg-panel px-2 py-3 text-center text-[11px] min-[1700px]:text-[13px] text-ink-faint">
                 wire quiet
               </div>
             ) : (
@@ -147,7 +147,7 @@ export function TcpStage({ state }: TcpStageProps) {
                         : 'border-blueprint bg-blueprint/10 text-blueprint',
                   )}
                 >
-                  <div className="flex items-center justify-center gap-1 text-[9px]">
+                  <div className="flex items-center justify-center gap-1 text-[11px] min-[1700px]:text-[13px]">
                     <span>{packet.from === 'client' ? '→' : '←'}</span>
                     <span>{packet.type}</span>
                   </div>

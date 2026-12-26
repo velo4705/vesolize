@@ -44,7 +44,7 @@ export function DeadlockStage({ state }: DeadlockStageProps) {
         <span className="font-mono text-[10px] text-ink-soft">
           {state.lastAction?.detail ?? 'Lock graph idle'}
         </span>
-        <span className="ml-auto text-[10px] text-ink-faint">
+        <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
           {state.threads.length} threads, {state.mutexes.length} mutexes
         </span>
       </div>
@@ -53,13 +53,13 @@ export function DeadlockStage({ state }: DeadlockStageProps) {
         <section className="flex min-h-[280px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2">
             <Network className="h-3.5 w-3.5 text-ink-faint" />
-            <span className="text-[11px] font-medium text-ink">Resource allocation graph</span>
-            <span className="ml-auto text-[10px] text-ink-faint">bipartite</span>
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Resource allocation graph</span>
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">bipartite</span>
           </div>
 
           <div className="mt-2 min-h-0 flex-1 border border-line bg-paper p-2">
             {state.threads.length === 0 && state.mutexes.length === 0 ? (
-              <div className="flex h-full min-h-[160px] items-center justify-center text-[11px] text-ink-faint">
+              <div className="flex h-full min-h-[160px] items-center justify-center text-[13px] min-[1700px]:text-[15px] text-ink-faint">
                 No threads or mutexes yet.
               </div>
             ) : (
@@ -175,7 +175,7 @@ export function DeadlockStage({ state }: DeadlockStageProps) {
             )}
           </div>
 
-          <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[9px] text-ink-faint">
+          <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
             <span className="text-moss">solid: held by</span>
             <span className="text-blueprint">dashed: waiting for</span>
             <span className="text-signal">red: cycle</span>
@@ -191,10 +191,10 @@ export function DeadlockStage({ state }: DeadlockStageProps) {
                 : 'border-moss bg-moss/10 text-moss',
             )}
           >
-            <div className="text-[11px] font-semibold">
+            <div className="text-[13px] min-[1700px]:text-[15px] font-semibold">
               {state.deadlockCycle ? 'DEADLOCK DETECTED' : 'No deadlock'}
             </div>
-            <div className="mt-1 break-words text-[9px] leading-4">
+            <div className="mt-1 break-words text-[11px] min-[1700px]:text-[13px] leading-4">
               {state.deadlockCycle
                 ? state.deadlockCycle.join(' → ')
                 : 'The wait-for graph has no cycle.'}
@@ -202,8 +202,8 @@ export function DeadlockStage({ state }: DeadlockStageProps) {
           </section>
 
           <section className="flex min-h-[120px] flex-1 flex-col border border-line bg-panel p-2.5">
-            <div className="text-[11px] font-medium text-ink">Ownership</div>
-            <div className="mt-1 space-y-1 overflow-y-auto text-[9px]">
+            <div className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Ownership</div>
+            <div className="mt-1 space-y-1 overflow-y-auto text-[11px] min-[1700px]:text-[13px]">
               {Object.keys(state.owners).length === 0 ? (
                 <span className="text-ink-faint">No mutex is held.</span>
               ) : (
@@ -221,8 +221,8 @@ export function DeadlockStage({ state }: DeadlockStageProps) {
           </section>
 
           <section className="flex min-h-[120px] flex-1 flex-col border border-line bg-panel p-2.5">
-            <div className="text-[11px] font-medium text-ink">Waiting</div>
-            <div className="mt-1 space-y-1 overflow-y-auto text-[9px]">
+            <div className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Waiting</div>
+            <div className="mt-1 space-y-1 overflow-y-auto text-[11px] min-[1700px]:text-[13px]">
               {Object.keys(state.waiting).length === 0 ? (
                 <span className="text-ink-faint">No thread is blocked.</span>
               ) : (

@@ -16,7 +16,7 @@ function Atom({ node }: { node: SkiNodeView }) {
         : node.label === 'I'
           ? 'border-moss bg-moss/10 text-moss'
           : 'border-line bg-paper text-ink-soft';
-  return <span className={cn('border px-1.5 py-0.5 font-mono text-[11px]', tone)}>{node.label}</span>;
+  return <span className={cn('border px-1.5 py-0.5 font-mono text-[11px] min-[1700px]:text-[13px]', tone)}>{node.label}</span>;
 }
 
 function TreeNode({
@@ -55,9 +55,9 @@ export function SkiStage({ state }: SkiStageProps) {
         <span className="font-mono text-[10px] text-ink-soft">
           {state.lastAction?.detail ?? 'SKI reducer idle'}
         </span>
-        <span className="ml-auto text-[10px] text-ink-faint">step {state.step}</span>
+        <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">step {state.step}</span>
         {state.halted && (
-          <span className="border border-moss px-1.5 py-0.5 text-[9px] text-moss">
+          <span className="border border-moss px-1.5 py-0.5 text-[11px] min-[1700px]:text-[13px] text-moss">
             normal form
           </span>
         )}
@@ -66,8 +66,8 @@ export function SkiStage({ state }: SkiStageProps) {
       <section className="flex min-h-[260px] flex-1 flex-col border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <GitBranch className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">Application tree</span>
-          <span className="ml-auto text-[10px] text-ink-faint">leftmost outermost</span>
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Application tree</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">leftmost outermost</span>
         </div>
 
         <div className="mt-2 min-h-0 flex-1 overflow-auto border border-line bg-paper p-3">
@@ -78,15 +78,15 @@ export function SkiStage({ state }: SkiStageProps) {
       </section>
 
       <section className="min-h-[92px] border border-line bg-panel p-2.5">
-        <div className="text-[10px] text-ink-faint">Last reduction</div>
+        <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">Last reduction</div>
         {state.lastReduction ? (
-          <div className="mt-1 space-y-0.5 text-[10px]">
+          <div className="mt-1 space-y-0.5 text-[12px] min-[1700px]:text-[14px]">
             <div className="text-signal">{state.lastReduction.rule} rule</div>
             <div className="break-words text-ink-soft">from: {state.lastReduction.from}</div>
             <div className="break-words text-moss">to: {state.lastReduction.to}</div>
           </div>
         ) : (
-          <p className="mt-1 text-[10px] text-ink-faint">No reduction has run yet.</p>
+          <p className="mt-1 text-[12px] min-[1700px]:text-[14px] text-ink-faint">No reduction has run yet.</p>
         )}
       </section>
     </div>

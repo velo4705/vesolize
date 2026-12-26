@@ -77,7 +77,7 @@ function LogRow({
       <div className="flex flex-wrap items-center gap-1.5">
         <span
           className={cn(
-            'border px-1 py-0.5 font-mono text-[9px]',
+            'border px-1 py-0.5 font-mono text-[11px] min-[1700px]:text-[13px]',
             current ? 'border-signal text-signal' : 'border-line text-ink-faint',
           )}
         >
@@ -96,30 +96,30 @@ function LogRow({
           {step.error ? 'error' : step.isHalted ? 'halt' : 'step'}
         </span>
         {token && (
-          <code className="max-w-40 truncate border border-blueprint/40 bg-blueprint/5 px-1 py-0.5 font-mono text-[9px] text-blueprint">
+          <code className="max-w-40 truncate border border-blueprint/40 bg-blueprint/5 px-1 py-0.5 font-mono text-[11px] min-[1700px]:text-[13px] text-blueprint">
             {token}
           </code>
         )}
-        {!token && <span className="text-[9px] text-ink-faint">machine tick</span>}
+        {!token && <span className="text-[11px] min-[1700px]:text-[13px] text-ink-faint">machine tick</span>}
         <button
           type="button"
           onClick={onSelect}
-          className="ml-auto border border-line px-1 py-0.5 text-[9px] text-ink-soft hover:bg-board hover:text-ink"
+          className="ml-auto border border-line px-1 py-0.5 text-[11px] min-[1700px]:text-[13px] text-ink-soft hover:bg-board hover:text-ink"
         >
           go to step
         </button>
         <button
           type="button"
           onClick={() => setStateOpen((open) => !open)}
-          className="border border-line px-1 py-0.5 text-[9px] text-ink-soft hover:bg-board hover:text-ink"
+          className="border border-line px-1 py-0.5 text-[11px] min-[1700px]:text-[13px] text-ink-soft hover:bg-board hover:text-ink"
         >
           {stateOpen ? 'hide state' : 'machine state'}
         </button>
       </div>
 
-      <p className="mt-1 text-[11px] leading-5 text-ink">{step.narration}</p>
+      <p className="mt-1 text-[clamp(13px,0.4vw+11px,16px)] leading-[1.6] text-ink">{step.narration}</p>
 
-      <div className="mt-0.5 flex flex-wrap gap-x-3 text-[9px] text-ink-faint">
+      <div className="mt-0.5 flex flex-wrap gap-x-3 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
         <span>
           output {deltaText ? `+${delta.length}: ${deltaText.slice(0, 110)}${deltaText.length > 110 ? '…' : ''}` : 'unchanged'}
         </span>
@@ -127,7 +127,7 @@ function LogRow({
       </div>
 
       {stateOpen && (
-        <pre className="mt-1.5 max-h-56 overflow-auto border border-line bg-paper p-2 font-mono text-[9px] leading-4 text-ink-soft">
+        <pre className="mt-1.5 max-h-56 overflow-auto border border-line bg-paper p-2 font-mono text-[11px] min-[1700px]:text-[13px] leading-4 text-ink-soft">
           {statePreview(step.machineState)}
         </pre>
       )}
@@ -179,12 +179,12 @@ export function RunLogPanel({
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 items-center gap-2 border-b border-line px-2.5 py-1.5">
         <List className="h-3.5 w-3.5 text-ink-faint" />
-        <span className="text-[11px] font-medium text-ink">Step log</span>
-        <span className="text-[10px] text-ink-faint">{steps.length} entries</span>
+        <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Step log</span>
+        <span className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">{steps.length} entries</span>
         <button
           type="button"
           onClick={copyLog}
-          className="ml-auto flex items-center gap-1 border border-line bg-panel px-1.5 py-0.5 text-[9px] text-ink-soft hover:bg-board hover:text-ink"
+          className="ml-auto flex items-center gap-1 border border-line bg-panel px-1.5 py-0.5 text-[11px] min-[1700px]:text-[13px] text-ink-soft hover:bg-board hover:text-ink"
         >
           {copied ? <Check className="h-3 w-3 text-moss" /> : <Copy className="h-3 w-3" />}
           {copied ? 'copied' : 'copy log'}

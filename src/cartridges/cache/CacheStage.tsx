@@ -33,7 +33,7 @@ export function CacheStage({ state }: CacheStageProps) {
           {state.lastAction?.label ?? 'Cache idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
@@ -42,7 +42,7 @@ export function CacheStage({ state }: CacheStageProps) {
       <section data-stage-secondary="true" className="border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <Cpu className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">Address splitter</span>
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Address splitter</span>
           <span className="ml-auto font-mono text-[10px] text-ink-faint">{hexAddress}</span>
         </div>
 
@@ -51,7 +51,7 @@ export function CacheStage({ state }: CacheStageProps) {
             <div
               key={index}
               className={cn(
-                'flex h-8 flex-1 items-center justify-center border-r border-line font-mono text-[11px] last:border-r-0',
+                'flex h-8 flex-1 items-center justify-center border-r border-line font-mono text-[11px] min-[1700px]:text-[13px] last:border-r-0',
                 cell.kind === 'tag'
                   ? 'bg-ochre/10 text-ochre'
                   : cell.kind === 'set'
@@ -64,7 +64,7 @@ export function CacheStage({ state }: CacheStageProps) {
           ))}
         </div>
 
-        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-ink-faint">
+        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
           <span className="text-ochre">tag {state.tag ?? '-'} ({state.tagBits} bits)</span>
           <span className="text-blueprint">
             set {state.setIndex ?? '-'} ({state.indexBits} bits)
@@ -81,8 +81,8 @@ export function CacheStage({ state }: CacheStageProps) {
           ['hit rate', `${Math.round(state.hitRate * 100)}%`],
         ].map(([label, value]) => (
           <div key={label} className="bg-panel px-2.5 py-2">
-            <div className="text-[10px] text-ink-faint">{label}</div>
-            <div className="mt-0.5 font-mono text-[12px] text-ink">{value}</div>
+            <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">{label}</div>
+            <div className="mt-0.5 font-mono text-[12px] min-[1700px]:text-[14px] text-ink">{value}</div>
           </div>
         ))}
       </div>
@@ -90,15 +90,15 @@ export function CacheStage({ state }: CacheStageProps) {
       <section className="flex min-h-[220px] flex-1 flex-col border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <Database className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">Set-associative cache</span>
-          <span className="ml-auto text-[10px] text-ink-faint">
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Set-associative cache</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             {state.setCount} sets × {state.ways} ways
           </span>
         </div>
 
         <div className="mt-2 flex min-h-0 flex-1 flex-col border border-line">
           <div
-            className="grid border-b border-line bg-paper text-[9px] text-ink-faint"
+            className="grid border-b border-line bg-paper text-[11px] min-[1700px]:text-[13px] text-ink-faint"
             style={{ gridTemplateColumns: `48px repeat(${state.ways}, minmax(0, 1fr))` }}
           >
             <div className="px-2 py-1.5">set</div>
@@ -116,7 +116,7 @@ export function CacheStage({ state }: CacheStageProps) {
                 className="grid min-h-0 flex-1 border-b border-line last:border-b-0"
                 style={{ gridTemplateColumns: `48px repeat(${state.ways}, minmax(0, 1fr))` }}
               >
-                <div className="flex items-center px-2 font-mono text-[11px] text-ink-soft">
+                <div className="flex items-center px-2 font-mono text-[11px] min-[1700px]:text-[13px] text-ink-soft">
                   {set.index}
                 </div>
                 {set.lines.map((line, way) => {
@@ -125,7 +125,7 @@ export function CacheStage({ state }: CacheStageProps) {
                     <div
                       key={way}
                       className={cn(
-                        'flex flex-col justify-center border-l border-line px-2 py-1 text-[10px]',
+                        'flex flex-col justify-center border-l border-line px-2 py-1 text-[12px] min-[1700px]:text-[14px]',
                         active
                           ? state.hit
                             ? 'bg-moss/10 text-moss'
@@ -139,14 +139,14 @@ export function CacheStage({ state }: CacheStageProps) {
                         <>
                           <div className="flex items-center gap-1">
                             <span className="text-[8px] text-ink-faint">tag</span>
-                            <span className="text-[11px] text-ink">{line.tag}</span>
+                            <span className="text-[13px] min-[1700px]:text-[15px] text-ink">{line.tag}</span>
                             {line.dirty && (
                               <span className="ml-auto border border-current px-0.5 text-[8px]">
                                 W
                               </span>
                             )}
                           </div>
-                          <div className="truncate text-[9px]">
+                          <div className="truncate text-[11px] min-[1700px]:text-[13px]">
                             block {line.block}, age {line.age}
                           </div>
                         </>
@@ -162,7 +162,7 @@ export function CacheStage({ state }: CacheStageProps) {
         </div>
 
         {state.evicted && (
-          <p className="mt-1.5 border-t border-line pt-1.5 text-[10px] text-signal">
+          <p className="mt-1.5 border-t border-line pt-1.5 text-[12px] min-[1700px]:text-[14px] text-signal">
             Evicted tag {state.evicted.tag} from set {state.evicted.set}, way{' '}
             {state.evicted.way}
             {state.evicted.dirty ? ' (dirty)' : ''}.
@@ -171,7 +171,7 @@ export function CacheStage({ state }: CacheStageProps) {
       </section>
 
       <section className="border border-line bg-panel p-2.5">
-        <div className="flex items-center justify-between text-[10px] text-ink-soft">
+        <div className="flex items-center justify-between text-[12px] min-[1700px]:text-[14px] text-ink-soft">
           <span>Hit-rate gauge</span>
           <span>{Math.round(state.hitRate * 100)}%</span>
         </div>
@@ -181,7 +181,7 @@ export function CacheStage({ state }: CacheStageProps) {
             style={{ transform: `scaleX(${state.hitRate})` }}
           />
         </div>
-        <div className="mt-1 flex justify-between text-[9px] text-ink-faint">
+        <div className="mt-1 flex justify-between text-[11px] min-[1700px]:text-[13px] text-ink-faint">
           <span>{state.hits} hits</span>
           <span>{state.misses} misses</span>
         </div>

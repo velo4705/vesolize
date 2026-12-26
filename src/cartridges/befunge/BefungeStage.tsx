@@ -30,7 +30,7 @@ export function BefungeStage({ state }: BefungeStageProps) {
           {state.lastAction ? `Last action: ${state.lastAction.char}` : 'Playfield idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
@@ -40,8 +40,8 @@ export function BefungeStage({ state }: BefungeStageProps) {
         <section className="flex min-h-[250px] flex-col border border-line bg-panel p-2.5">
           <div className="flex items-center gap-2">
             <LayoutGrid className="h-3.5 w-3.5 text-ink-faint" />
-            <span className="text-[11px] font-medium text-ink">Playfield</span>
-            <span className="ml-auto text-[10px] text-ink-faint">
+            <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Playfield</span>
+            <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
               ip {state.ip.x}, {state.ip.y}
             </span>
           </div>
@@ -90,7 +90,7 @@ export function BefungeStage({ state }: BefungeStageProps) {
             </div>
           </div>
 
-          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[9px] text-ink-faint">
+          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-1.5 text-[11px] min-[1700px]:text-[13px] text-ink-faint">
             <span className="text-signal">instruction pointer</span>
             <span>last cell</span>
             <span className="ml-auto">
@@ -103,14 +103,14 @@ export function BefungeStage({ state }: BefungeStageProps) {
           <section className="flex min-h-[150px] flex-1 flex-col border border-line bg-panel p-2.5">
             <div className="flex items-center gap-2">
               <Layers className="h-3.5 w-3.5 text-ink-faint" />
-              <span className="text-[11px] font-medium text-ink">Stack</span>
-              <span className="ml-auto text-[10px] text-ink-faint">
+              <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Stack</span>
+              <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
                 depth {state.stack.length}
               </span>
             </div>
             <div className="mt-1.5 min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
               {reversedStack.length === 0 ? (
-                <div className="flex h-full items-center justify-center border border-dashed border-line px-3 text-center text-[10px] text-ink-faint">
+                <div className="flex h-full items-center justify-center border border-dashed border-line px-3 text-center text-[12px] min-[1700px]:text-[14px] text-ink-faint">
                   The stack is empty.
                 </div>
               ) : (
@@ -118,7 +118,7 @@ export function BefungeStage({ state }: BefungeStageProps) {
                   <div
                     key={`${index}-${value}`}
                     className={cn(
-                      'flex items-center justify-between border px-2 py-1 font-mono text-[11px]',
+                      'flex items-center justify-between border px-2 py-1 font-mono text-[11px] min-[1700px]:text-[13px]',
                       index === 0
                         ? 'border-signal bg-signal text-panel'
                         : 'border-line bg-paper text-ink-soft',
@@ -137,9 +137,9 @@ export function BefungeStage({ state }: BefungeStageProps) {
           <section className="border border-line bg-panel p-2.5">
             <div className="flex items-center gap-2">
               <Compass className="h-3.5 w-3.5 text-ink-faint" />
-              <span className="text-[11px] font-medium text-ink">Pointer</span>
+              <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Pointer</span>
             </div>
-            <div className="mt-1.5 space-y-1 text-[10px] text-ink-soft">
+            <div className="mt-1.5 space-y-1 text-[12px] min-[1700px]:text-[14px] text-ink-soft">
               <div className="flex justify-between border-b border-line pb-1">
                 <span>direction</span>
                 <span className="text-signal">

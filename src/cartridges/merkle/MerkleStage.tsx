@@ -42,7 +42,7 @@ export function MerkleStage({ state }: MerkleStageProps) {
             {isRoot && <span className="text-ink">root</span>}
           </span>
           {node.data !== undefined && (
-            <span className="max-w-full truncate text-[9px] text-ink" title={node.data}>
+            <span className="max-w-full truncate text-[11px] min-[1700px]:text-[13px] text-ink" title={node.data}>
               {node.data}
             </span>
           )}
@@ -71,7 +71,7 @@ export function MerkleStage({ state }: MerkleStageProps) {
         <span className="font-mono text-[10px] text-ink-soft">
           {state.lastAction?.detail ?? 'Merkle tree idle'}
         </span>
-        <span className="ml-auto text-[10px] text-ink-faint">
+        <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
           root {state.root ?? '-'}
         </span>
       </div>
@@ -84,8 +84,8 @@ export function MerkleStage({ state }: MerkleStageProps) {
           ['proof', state.proofValid === null ? 'pending' : state.proofValid ? 'valid' : 'invalid'],
         ].map(([label, value]) => (
           <div key={label} className="bg-panel px-2.5 py-2">
-            <div className="text-[10px] text-ink-faint">{label}</div>
-            <div className="mt-0.5 truncate font-mono text-[12px] text-ink">{value}</div>
+            <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">{label}</div>
+            <div className="mt-0.5 truncate font-mono text-[12px] min-[1700px]:text-[14px] text-ink">{value}</div>
           </div>
         ))}
       </div>
@@ -93,8 +93,8 @@ export function MerkleStage({ state }: MerkleStageProps) {
       <section className="flex min-h-[260px] flex-1 flex-col border border-line bg-panel p-2.5">
         <div className="flex items-center gap-2">
           <GitBranch className="h-3.5 w-3.5 text-ink-faint" />
-          <span className="text-[11px] font-medium text-ink">Binary hash tree</span>
-          <span className="ml-auto text-[10px] text-ink-faint">
+          <span className="text-[13px] min-[1700px]:text-[15px] font-medium text-ink">Binary hash tree</span>
+          <span className="ml-auto text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             {state.tree ? 'hashes bubble upward' : 'empty'}
           </span>
         </div>
@@ -103,7 +103,7 @@ export function MerkleStage({ state }: MerkleStageProps) {
           {state.tree ? (
             <div className="flex min-w-max justify-center">{renderNode(state.tree)}</div>
           ) : (
-            <div className="flex h-full min-h-[120px] items-center justify-center text-[11px] text-ink-faint">
+            <div className="flex h-full min-h-[120px] items-center justify-center text-[13px] min-[1700px]:text-[15px] text-ink-faint">
               Run DATA to grow the tree.
             </div>
           )}
@@ -111,23 +111,23 @@ export function MerkleStage({ state }: MerkleStageProps) {
       </section>
 
       <section className="border border-line bg-panel p-2.5">
-        <div className="text-[10px] text-ink-faint">Inclusion proof</div>
+        <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">Inclusion proof</div>
         {state.proofValid === null ? (
-          <p className="mt-1 text-[10px] text-ink-faint">
+          <p className="mt-1 text-[12px] min-[1700px]:text-[14px] text-ink-faint">
             Run PROOF &lt;index&gt; to collect sibling hashes.
           </p>
         ) : (
           <div className="mt-1 flex flex-wrap items-center gap-1">
             <span
               className={cn(
-                'border px-1.5 py-0.5 text-[9px]',
+                'border px-1.5 py-0.5 text-[11px] min-[1700px]:text-[13px]',
                 state.proofValid ? 'border-moss text-moss' : 'border-signal text-signal',
               )}
             >
               {state.proofValid ? 'valid against root' : 'invalid proof'}
             </span>
             {state.proof.length === 0 ? (
-              <span className="text-[9px] text-ink-faint">single leaf, no siblings</span>
+              <span className="text-[11px] min-[1700px]:text-[13px] text-ink-faint">single leaf, no siblings</span>
             ) : (
               state.proof.map((id) => (
                 <span

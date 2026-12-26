@@ -39,13 +39,13 @@ export function ConsoleScreen({ output, previousOutput, error }: ConsoleScreenPr
     >
       <div className="flex items-center gap-2 px-3 py-1.5">
         <Terminal className="h-3 w-3 text-console-text/55" />
-        <span className="text-[11px] text-console-text/65">Output</span>
-        <span className="ml-auto text-[11px] text-console-text/55">
+        <span className="text-[13px] min-[1700px]:text-[15px] text-console-text/65">Output</span>
+        <span className="ml-auto text-[13px] min-[1700px]:text-[15px] text-console-text/55">
           {output.length} chars
         </span>
       </div>
       {error && (
-        <div className="mx-3 mb-2 flex items-start gap-2 border border-signal/50 bg-signal/15 px-2.5 py-2 text-[11px] text-alert-text">
+        <div className="mx-3 mb-2 flex items-start gap-2 border border-signal/50 bg-signal/15 px-2.5 py-2 text-[13px] min-[1700px]:text-[15px] text-alert-text">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span className="leading-5">{error}</span>
         </div>
@@ -53,7 +53,7 @@ export function ConsoleScreen({ output, previousOutput, error }: ConsoleScreenPr
       <div
         ref={scrollRef}
         aria-live="polite"
-        className="h-36 overflow-y-auto px-3 pb-3 text-[22px] leading-9 text-console-text/75"
+        className="h-36 overflow-y-auto px-3 pb-3 text-[clamp(21px,0.8vw+14px,30px)] leading-[1.5] text-console-text/75"
       >
         {output.length === 0 ? (
           <span className="inline-flex items-center gap-1 font-sans text-console-text/55">

@@ -12,8 +12,8 @@ interface BrainfuckStageProps {
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 bg-panel px-2.5 py-2">
-      <div className="text-[10px] text-ink-faint">{label}</div>
-      <div className="mt-0.5 truncate font-mono text-[12px] text-ink">{value}</div>
+      <div className="text-[12px] min-[1700px]:text-[14px] text-ink-faint">{label}</div>
+      <div className="mt-0.5 truncate font-mono text-[12px] min-[1700px]:text-[14px] text-ink">{value}</div>
     </div>
   );
 }
@@ -43,7 +43,7 @@ export function BrainfuckStage({ state }: BrainfuckStageProps) {
           {state.lastAction ? `Last action: ${state.lastAction.char}` : 'Tape idle'}
         </span>
         {state.lastAction && (
-          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-soft">
+          <p className="min-w-0 flex-1 truncate text-[13px] min-[1700px]:text-[15px] text-ink-soft">
             {state.lastAction.detail}
           </p>
         )}
@@ -57,7 +57,7 @@ export function BrainfuckStage({ state }: BrainfuckStageProps) {
       </div>
 
       <div className="min-h-0 flex-1 border border-line bg-panel">
-        <div className="flex items-center justify-between gap-3 border-b border-line px-2.5 py-1.5 text-[10px] text-ink-soft">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-2.5 py-1.5 text-[12px] min-[1700px]:text-[14px] text-ink-soft">
           <span>Memory tape</span>
           <span className="text-ink-faint">
             window {windowStart} to {windowStart + WINDOW_SIZE - 1}
@@ -75,7 +75,7 @@ export function BrainfuckStage({ state }: BrainfuckStageProps) {
               }}
             >
               <div className="flex h-full flex-col items-center justify-end pb-0.5">
-                <span className="text-[9px] leading-none text-signal">ptr</span>
+                <span className="text-[11px] min-[1700px]:text-[13px] leading-none text-signal">ptr</span>
                 <span className="mt-1 h-2.5 w-px bg-signal" />
                 <span className="h-0 w-0 border-l-[5px] border-r-[5px] border-t-[6px] border-l-transparent border-r-transparent border-t-signal" />
               </div>
@@ -147,7 +147,7 @@ export function BrainfuckStage({ state }: BrainfuckStageProps) {
       </div>
 
       <div className="border border-line bg-panel p-2.5">
-        <div className="flex items-center justify-between text-[10px] text-ink-soft">
+        <div className="flex items-center justify-between text-[12px] min-[1700px]:text-[14px] text-ink-soft">
           <span>Tape footprint</span>
           <span className="text-ink-faint">
             {state.minVisited} to {state.maxVisited}
@@ -162,7 +162,7 @@ export function BrainfuckStage({ state }: BrainfuckStageProps) {
             style={{ left: `${pointerPercent}%` }}
           />
         </div>
-        <div className="mt-1 flex justify-between text-[10px] text-ink-faint">
+        <div className="mt-1 flex justify-between text-[12px] min-[1700px]:text-[14px] text-ink-faint">
           <span>min {state.minVisited}</span>
           {state.inputLength > 0 && (
             <span>
